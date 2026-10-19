@@ -19,7 +19,7 @@ const DEMO_MODE = (() => {
   return location.protocol === 'file:' || ['localhost', '127.0.0.1', ''].includes(location.hostname);
 })();
 const IS_LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
-const API_BASE = window.CONECT_API_BASE || (IS_LOCAL_HOST && location.port !== '3333' ? 'http://localhost:3333/api' : '/api');
+const API_BASE = window.CONECT_API_BASE || (IS_LOCAL_HOST && location.port !== '3333' ? 'http://localhost:3333/api' : 'https://conect-tea.onrender.com/api');
 const DEMO_VERSION = '2.0-catalogo-v10';
 const STORE = `conectTea:demo:v${DEMO_VERSION}`;
 
