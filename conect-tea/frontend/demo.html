@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modo demonstração — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=demo" />
+<style>
+.demo-wrap{max-width:900px;margin:0 auto;padding:60px 22px}.demo-card{padding:32px}.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}.demo-account{padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}.demo-account code{font-family:monospace}.demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.demo-note{margin-top:22px;padding:16px;border-radius:16px;background:var(--brand-100);color:var(--ink);font-size:14px}.demo-list{margin:20px 0 0;padding-left:20px;line-height:1.8}@media(max-width:700px){.demo-grid{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+<script src="js/theme.js?v=demo"></script>
+<script src="js/font-scale.js?v=demo"></script>
+<script src="js/reduce-motion.js?v=demo"></script>
+<script src="js/icons.js?v=demo"></script>
+<script src="js/catalog.js?v=1"></script>
+<script src="js/api.js?v=4"></script>
+<div class="demo-wrap">
+  <div class="card demo-card">
+    <span class="tag">MODO DEMONSTRAÇÃO</span>
+    <h1 style="margin:14px 0 8px">Teste o Conect TEA sem banco de dados</h1>
+    <p>Esta versão simula o backend inteiro no navegador. Os dados ficam somente no localStorage deste navegador.</p>
+
+    <div class="demo-grid">
+      <div class="demo-account">
+        <h3>👤 Usuário</h3>
+        <p>Email: <code>demo@conecttea.local</code><br>Senha: <code>123456</code></p>
+        <div class="demo-actions"><button class="btn btn-primary" id="login-user">Entrar como usuário</button></div>
+      </div>
+      <div class="demo-account">
+        <h3>🛡️ Administrador</h3>
+        <p>Email: <code>admin@conecttea.local</code><br>Senha: <code>123456</code></p>
+        <div class="demo-actions"><button class="btn btn-primary" id="login-admin">Entrar como admin</button></div>
+      </div>
+    </div>
+
+    <div class="demo-note"><strong>Você consegue testar:</strong>
+      <ul class="demo-list">
+        <li>Login e cadastro</li>
+        <li>Painel e estatísticas</li>
+        <li>Biblioteca, busca e filtros</li>
+        <li>Favoritos e histórico</li>
+        <li>Chat com respostas simuladas da IA</li>
+        <li>Checklist e lembretes</li>
+        <li>Modo foco, cronômetro, respiração, sons e modo crise</li>
+        <li>Perfil, senha, tema, fonte e preferências</li>
+        <li>Criação/edição/exclusão de recursos como admin</li>
+        <li>Área administrativa e gerenciamento de usuários</li>
+      </ul>
+    </div>
+
+    <div class="demo-actions" style="margin-top:26px">
+      <a class="btn btn-ghost" href="index.html">Voltar ao Conect TEA</a>
+      <button class="btn btn-ghost" id="reset">Limpar todos os dados da demo</button>
+    </div>
+  </div>
+</div>
+<script>
+function enter(id){const token='demo-token-'+id;localStorage.setItem('conectTea:token',token);const users=JSON.parse(localStorage.getItem('conectTea:demo:v1.0'));const u=users.users.find(x=>x.id===id);localStorage.setItem('conectTea:user',JSON.stringify({id:u.id,name:u.name,email:u.email,role:u.role,avatarUrl:u.avatarUrl,phone:u.phone,birthDate:u.birthDate,bio:u.bio}));location.href='painel.html';}
+document.getElementById('login-user').onclick=()=>enter(2);
+document.getElementById('login-admin').onclick=()=>enter(1);
+document.getElementById('reset').onclick=async()=>{if(await confirmConectTea({title:'Resetar demonstração?',message:'Isso apagará os dados locais de teste e restaurará as contas e conteúdos de demonstração.',confirmText:'Resetar dados',cancelText:'Cancelar',danger:true})) window.resetConectTeaDemo();};
+</script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

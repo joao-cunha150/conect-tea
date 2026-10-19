@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const toolsController = require('../controllers/toolsController');
+const { requireAuth } = require('../middlewares/auth');
+router.use(requireAuth);
+router.get('/reminders', toolsController.listReminders);
+router.post('/reminders', toolsController.createReminder);
+router.put('/reminders/:id/toggle', toolsController.toggleReminder);
+router.delete('/reminders/:id', toolsController.deleteReminder);
+router.get('/checklist', toolsController.listChecklist);
+router.post('/checklist', toolsController.createChecklistItem);
+router.put('/checklist/:id/toggle', toolsController.toggleChecklistItem);
+router.delete('/checklist/:id', toolsController.deleteChecklistItem);
+module.exports = router;

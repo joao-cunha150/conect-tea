@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chat — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=9" />
+<link rel="stylesheet" href="css/conect-v10.css?v=10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div id="topnav"></div>
+  <main class="app-main cc-main">
+    <div class="cc-shell">
+
+      <aside class="cc-side" aria-label="Conversas">
+        <button class="cc-new" id="btn-new-chat" type="button"></button>
+        <label class="cc-search"><span id="chat-search-icon"></span><input id="conversation-search" placeholder="Buscar conversas…" aria-label="Buscar conversas" /></label>
+        <div class="cc-list" id="conversation-list"></div>
+        <p class="cc-side-foot">Conteúdo educativo. Não substitui avaliação ou atendimento profissional.</p>
+      </aside>
+
+      <section class="cc-panel">
+        <header class="cc-head">
+          <div class="cc-head-title">
+            <div class="cc-avatar" id="chat-ai-avatar"></div>
+            <div><strong>Conect IA</strong><span class="cc-status" id="ai-status"><i></i> Verificando conexão…</span></div>
+          </div>
+          <div class="cc-head-actions">
+            <button class="cc-icon-btn" id="btn-clear-chat" type="button" title="Limpar conversa" aria-label="Limpar conversa"><span id="chat-clear-icon"></span></button>
+            <button class="cc-text-btn" id="btn-chat-help" type="button">Como usar</button>
+          </div>
+        </header>
+
+        <div class="cc-stream" id="chat-messages" aria-live="polite"></div>
+
+        <form class="cc-composer" id="chat-form">
+          <div class="cc-box">
+            <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Escreva sua pergunta…" aria-label="Mensagem"></textarea>
+            <div class="cc-box-bar">
+              <span class="cc-hint"><span id="chat-counter">0/4000</span> · Enter envia · Shift+Enter quebra linha</span>
+              <button type="submit" class="cc-send" id="chat-send" aria-label="Enviar mensagem"></button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/topnav.js?v=8"></script>
+  <script src="js/experience.js?v=3"></script>
+  <script src="js/resource-card.js?v=3"></script>
+  <script>document.getElementById('chat-clear-icon').innerHTML=ICONS.trash;document.getElementById('chat-ai-avatar').innerHTML=ICONS.star;document.getElementById('chat-search-icon').innerHTML=ICONS.search;</script>
+  <script src="js/pages/chat.js?v=4"></script>
+  <script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biblioteca — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=9" />
+<link rel="stylesheet" href="css/conect-v10.css?v=10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div id="topnav"></div>
+  <main class="app-main">
+    <div class="vx-page" style="gap:24px">
+
+      <div class="vx-head">
+        <div>
+          <span class="vx-eyebrow">Biblioteca</span>
+          <h2>Biblioteca de recursos</h2>
+          <p>Artigos, vídeos, livros, podcasts, cartilhas e PDFs organizados por tema. Materiais externos abrem na fonte original.</p>
+        </div>
+        <button class="vx-btn vx-btn-primary" id="btn-new-resource" style="display:none"></button>
+      </div>
+
+      <div class="vx-search">
+        <span id="search-icon"></span>
+        <input id="search-input" type="search" placeholder="Buscar por título, tema ou assunto…" aria-label="Buscar na Biblioteca" />
+      </div>
+
+      <div class="lx-controls">
+        <div><div class="lx-label">Tema</div><div class="lx-row" id="lib-tabs"></div></div>
+        <div><div class="lx-label">Formato</div><div class="lx-row" id="lib-type-tabs"></div></div>
+        <div class="lx-filters">
+          <select id="audience-filter" aria-label="Filtrar público">
+            <option value="">Todos os públicos</option><option value="pessoa">Pessoa autista</option><option value="familia">Famílias e cuidadores</option><option value="escola">Escola e educação</option><option value="profissional">Profissionais</option>
+          </select>
+          <select id="duration-filter" aria-label="Filtrar duração">
+            <option value="">Qualquer duração</option><option value="short">Até 5 min</option><option value="medium">6 a 10 min</option><option value="long">Mais de 10 min</option>
+          </select>
+          <select id="sort-filter" aria-label="Ordenar biblioteca">
+            <option value="recent">Mais recentes</option><option value="popular">Mais acessados</option><option value="shortest">Mais rápidos</option><option value="az">A–Z</option>
+          </select>
+          <a class="vx-btn" href="chat.html?novo=1" style="min-height:46px">✦ Pedir ajuda à IA</a>
+          <button class="vx-btn" id="btn-clear-library-filters" style="min-height:46px">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div class="lx-bar"><span class="lx-count" id="library-result-count">Carregando recursos…</span></div>
+
+      <div class="lx-empty" id="empty-state"></div>
+      <div class="rc-grid" id="resource-grid"></div>
+    </div>
+  </main>
+
+  <div id="modal-root"></div>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/topnav.js?v=8"></script>
+  <script src="js/experience.js?v=3"></script>
+  <script src="js/resource-card.js?v=3"></script>
+  <script src="js/resource-form-modal.js?v=3"></script>
+  <script src="js/pages/biblioteca.js?v=4"></script>
+  <script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

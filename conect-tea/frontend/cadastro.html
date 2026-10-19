@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Criar conta — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/conect-v10.css?v=10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div class="auth-screen">
+    <div class="auth-panel">
+      <div class="auth-panel-top">
+        <a href="index.html" class="auth-panel-brand" id="panel-brand"></a>
+      </div>
+      <div class="auth-community-pill" id="community-pill"></div>
+      <div class="auth-panel-copy">
+        <h2>Crie sua conta e comece a <span>transformar</span> conhecimento em apoio.</h2>
+        <p>Cadastro rápido, simples e seguro para acessar conteúdos, conversar com a IA e muito mais.</p>
+      </div>
+      <div class="auth-illustration" id="illustration"></div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-form-box">
+        <p class="auth-top-link">Já tem uma conta? <a href="entrar.html">Entrar</a></p>
+        <h1>Criar conta</h1>
+        <p class="subtitle">Preencha seus dados para se cadastrar.</p>
+
+        <div id="alert-box"></div>
+
+        <form id="register-form">
+          <div>
+            <label class="label" for="name">Nome completo</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-user"></span>
+              <input id="name" class="input" placeholder="Digite seu nome completo" required />
+            </div>
+          </div>
+          <div>
+            <label class="label" for="email">Email</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-mail"></span>
+              <input id="email" type="email" class="input" placeholder="Digite seu email" required />
+            </div>
+          </div>
+          <div>
+            <label class="label" for="password">Senha</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-lock1"></span>
+              <input id="password" type="password" class="input" placeholder="Digite sua senha" required />
+              <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
+            </div>
+          </div>
+          <div>
+            <label class="label" for="confirm">Confirme sua senha</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-lock2"></span>
+              <input id="confirm" type="password" class="input" placeholder="Confirme sua senha" required />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Criar conta</button>
+        </form>
+
+        <p class="auth-switch">Já tem uma conta? <a href="entrar.html">Entrar</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script>
+    redirectIfLoggedIn();
+
+    document.getElementById('panel-brand').innerHTML = ICONS.logoPuzzle + 'CONECT TEA';
+    document.getElementById('community-pill').innerHTML = ICONS.users + ' Faça parte da nossa comunidade';
+    document.getElementById('icon-user').innerHTML = ICONS.user;
+    document.getElementById('icon-mail').innerHTML = ICONS.mail;
+    document.getElementById('icon-lock1').innerHTML = ICONS.lock;
+    document.getElementById('icon-lock2').innerHTML = ICONS.lock;
+    document.getElementById('toggle-password').innerHTML = ICONS.eye;
+    document.getElementById('illustration').innerHTML = window.conectPuzzleSvg('auth-puzzle');
+
+    let showPassword = false;
+    document.getElementById('toggle-password').onclick = () => {
+      showPassword = !showPassword;
+      document.getElementById('password').type = showPassword ? 'text' : 'password';
+      document.getElementById('toggle-password').innerHTML = showPassword ? ICONS.eyeOff : ICONS.eye;
+    };
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert('alert-box');
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      if (password !== confirm) return showAlert('alert-box', 'error', 'As senhas não coincidem.');
+      if (password.length < 6) return showAlert('alert-box', 'error', 'A senha deve ter pelo menos 6 caracteres.');
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Criando conta…';
+      try {
+        await register(document.getElementById('name').value, document.getElementById('email').value, password);
+        location.href = 'painel.html';
+      } catch (err) {
+        showAlert('alert-box', 'error', err.message || 'Não foi possível criar sua conta.');
+        btn.disabled = false;
+        btn.textContent = 'Criar conta';
+      }
+    });
+  </script>
+<script src="js/app-enhancements.js?v=1">
+</script>
+</body>
+</html>

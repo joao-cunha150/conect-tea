@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conect TEA — Apoio, informação e acolhimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/conect-v10.css?v=10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+
+  <header class="landing-nav">
+    <div class="landing-nav-inner">
+      <a href="index.html" class="topnav-brand" id="landing-brand"></a>
+      <div class="landing-nav-actions">
+        <a href="entrar.html" class="btn btn-ghost btn-sm">Entrar</a>
+        <a href="cadastro.html" class="btn btn-primary btn-sm">Começar agora</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-hero">
+    <h1>Conectando famílias ao conhecimento sobre autismo</h1>
+    <p class="lead">Sua plataforma completa de informações, apoio e comunidade para navegar no espectro autista com confiança.</p>
+    <div class="landing-cta">
+      <a href="cadastro.html" class="btn btn-primary" id="cta-conversa"></a>
+      <a href="entrar.html" class="btn btn-ghost" id="cta-biblioteca"></a>
+    </div>
+    <div class="landing-pills">
+      <span class="landing-pill" style="background:#F2B84B33;color:#8A5A00">Crises sensoriais</span>
+      <span class="landing-pill" style="background:#F2B84B;color:#402A00">Comunicação</span>
+      <span class="landing-pill" style="background:#54B27A33;color:#1E6B41">Rotina</span>
+      <span class="landing-pill" style="background:#54B27A33;color:#1E6B41">Direitos</span>
+    </div>
+  </section>
+
+  <section class="landing-grid" id="landing-cards"></section>
+
+  <footer class="landing-footer">© <span id="year"></span> Conect TEA — Apoio, informação e acolhimento.</footer>
+
+  <script>
+    document.getElementById('landing-brand').innerHTML = ICONS.logoPuzzle + '<span>CONECT <b>TEA</b></span>';
+    document.getElementById('cta-conversa').innerHTML = ICONS.messageCircle + ' Iniciar conversa';
+    document.getElementById('cta-biblioteca').innerHTML = ICONS.bookOpen + ' Biblioteca';
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const cards = [
+      { icon: ICONS.puzzle, bg: '#467DD833', title: 'Conectando Autismo', text: 'Conectando pessoas com autismo por meio de informações, apoio e recursos para navegar melhor no espectro autista.' },
+      { icon: ICONS.search, bg: '#8B6FD633', title: 'Plataforma Completa', text: 'Uma plataforma completa com informações, apoio e uma comunidade voltada ao espectro autista.' },
+      { icon: ICONS.calendar, bg: '#54B27A33', title: 'Rotina e Organização', text: 'Ferramentas para ajudar na criação e organização de rotinas, promovendo mais autonomia no dia a dia.' },
+      { icon: ICONS.volume, bg: '#F2B84B33', title: 'Percepções Sensoriais', text: 'Conteúdos e recursos sobre estímulos sensoriais, ajudando na compreensão e adaptação às diferentes sensibilidades.' },
+      { icon: ICONS.bookOpen, bg: '#F0806B33', title: 'Galeria do Autismo', text: 'Um espaço para compartilhar experiências, histórias e conteúdos de pessoas dentro do espectro autista.' },
+      { icon: ICONS.users, bg: '#467DD833', title: 'Comunidade e Apoio', text: 'Conecte-se com outras pessoas e comunidades para trocar experiências e receber apoio dentro do espectro autista.' },
+    ];
+    document.getElementById('landing-cards').innerHTML = cards.map(c => `
+      <div class="card landing-card">
+        <div class="landing-card-icon" style="background:${c.bg}">${c.icon}</div>
+        <h4>${c.title}</h4>
+        <p>${c.text}</p>
+      </div>`).join('');
+
+    if (localStorage.getItem('conectTea:token')) {
+      document.getElementById('cta-conversa').href = 'painel.html';
+      document.getElementById('cta-biblioteca').href = 'painel.html';
+    }
+  </script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

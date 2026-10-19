@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recuperar senha — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/conect-v10.css?v=10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div class="auth-screen">
+    <div class="auth-panel">
+      <div class="auth-panel-top">
+        <a href="index.html" class="auth-panel-brand" id="panel-brand"></a>
+      </div>
+      <div class="auth-panel-copy" style="margin-top: 60px">
+        <h2>Vamos recuperar seu <span>acesso</span>.</h2>
+        <p>Informe o email da sua conta e enviaremos as instruções para redefinir sua senha.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-form-box">
+        <h1>Recuperar senha</h1>
+        <p class="subtitle">Digite o email cadastrado na sua conta.</p>
+
+        <div id="alert-box"></div>
+        <p id="dev-token-hint" style="display:none;font-size:12.5px;color:var(--ink-faint)"></p>
+
+        <form id="forgot-form">
+          <div>
+            <label class="label" for="email">Email</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-mail"></span>
+              <input id="email" type="email" class="input" placeholder="voce@email.com" required />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Enviar instruções</button>
+        </form>
+
+        <p class="auth-switch">Lembrou sua senha? <a href="entrar.html">Voltar para o login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script>
+    document.getElementById('panel-brand').innerHTML = ICONS.logoPuzzle + 'CONECT TEA';
+    document.getElementById('icon-mail').innerHTML = ICONS.mail;
+
+    document.getElementById('forgot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert('alert-box');
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+      try {
+        const data = await api.post('/auth/forgot-password', { email: document.getElementById('email').value });
+        showAlert('alert-box', 'success', data.message);
+        if (data.devToken) {
+          const hint = document.getElementById('dev-token-hint');
+          hint.style.display = 'block';
+          hint.innerHTML = `Modo desenvolvimento — <a href="redefinir-senha.html?token=${data.devToken}">redefinir agora</a>`;
+        }
+      } catch (err) {
+        showAlert('alert-box', 'error', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar instruções';
+      }
+    });
+  </script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>
