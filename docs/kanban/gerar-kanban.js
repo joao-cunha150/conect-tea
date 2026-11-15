@@ -1,0 +1,107 @@
+// Gera docs/06-kanban.md e docs/kanban/kanban.csv a partir da lista abaixo.
+const fs = require('fs'), path = require('path');
+const F = { 1: 'Fase 1 · Descoberta e planejamento', 2: 'Fase 2 · Fundação (arquitetura, banco, login)', 3: 'Fase 3 · Funcionalidades centrais', 4: 'Fase 4 · Experiência, acessibilidade e IA', 5: 'Fase 5 · Qualidade e entrega', 6: 'Fase 6 · Evolução futura' };
+const OK = 'Concluído', DOING = 'Em andamento', BACK = 'Backlog';
+// [épico, título, descrição, critérios de aceite, tipo, prioridade, pontos, fase, status, evidência]
+const C = [
+['E01 Descoberta e documentação','Definir problema, objetivos e escopo','Descrever o problema (informação dispersa e pouco confiável sobre TEA), objetivo geral e específicos, público-alvo e o que fica fora do escopo.','Documento com problema, objetivos, público, justificativa e escopo aprovado pelo orientador.','Documentação','Alta',3,1,OK,'docs/01-visao-geral.md'],
+['E01 Descoberta e documentação','Levantar requisitos funcionais e não funcionais','Listar requisitos numerados (RF/RNF), com prioridade, e ligar cada um a tela, endpoint e teste.','Tabela de requisitos com rastreabilidade para tela e teste; sem requisito sem dono.','Documentação','Alta',3,1,OK,'docs/02-requisitos.md'],
+['E01 Descoberta e documentação','Mapear aplicações de referência e escolher a stack','Comparar alternativas (SPA com framework x HTML/JS puro; MySQL x NoSQL) e justificar a stack adotada.','Justificativa registrada na seção de arquitetura.','Documentação','Média',2,1,OK,'docs/03-arquitetura.md'],
+['E01 Descoberta e documentação','Entrevistar/observar o público-alvo (famílias, professores, pessoas autistas)','Realizar entrevistas curtas ou questionário para validar necessidades e priorizar temas. Exige termo de consentimento e cuidado ético.','Mínimo de 5 respostas registradas e priorização revisada com base nelas.','Pesquisa','Alta',5,6,BACK,'—'],
+['E01 Descoberta e documentação','Documentar banco de dados (ER e dicionário)','Gerar diagrama ER e dicionário de dados a partir do banco real.','10 tabelas, 12 chaves estrangeiras e todas as colunas documentadas automaticamente.','Documentação','Média',2,5,OK,'docs/04-banco-de-dados.md'],
+['E01 Descoberta e documentação','Documentar a API REST','Listar todos os endpoints com método, caminho e nível de acesso, gerados das rotas.','42 endpoints listados, com controle de acesso por rota.','Documentação','Média',2,5,OK,'docs/05-api.md'],
+['E01 Descoberta e documentação','Manual de instalação, execução e deploy','Escrever passo a passo para rodar em modo demonstração, local com MySQL e na nuvem (Vercel).','Pessoa externa consegue subir o sistema seguindo apenas o manual.','Documentação','Alta',3,5,OK,'docs/09-manual.md · DEPLOY-VERCEL.md'],
+['E01 Descoberta e documentação','Registrar a evolução das versões','Consolidar o histórico de versões (V8 a V10) e organizar os READMEs antigos.','Linha do tempo com o que mudou em cada versão e arquivos antigos preservados em docs/historico.','Documentação','Média',2,5,OK,'docs/08-evolucao.md'],
+
+['E02 Banco de dados','Modelar entidades e relacionamentos','Definir tabelas, chaves e cardinalidades (usuário, recurso, tema, favorito, histórico, conversa, mensagem, lembrete, checklist, preferências).','Modelo ER sem redundância; todas as relações com chave estrangeira.','Feature','Alta',5,2,OK,'backend/database/schema.sql'],
+['E02 Banco de dados','Criar script de criação do banco (schema)','Escrever DDL em MySQL/InnoDB, utf8mb4, com índices e exclusão em cascata.','Script roda do zero sem erro em MySQL 8 e MariaDB 10.x.','Feature','Alta',3,2,OK,'backend/database/schema.sql'],
+['E02 Banco de dados','Popular o catálogo (temas e materiais)','Cadastrar 9 temas e 107 materiais com tipo, tempo, resumo e link da fonte.','107 materiais, nenhum sem tema; links de fontes públicas.','Feature','Alta',5,3,OK,'frontend/js/catalog.js'],
+['E02 Banco de dados','Gerar SQL completo e versão para nuvem','Criar gerador que produz o SQL completo (local) e sem CREATE DATABASE (Aiven/TiDB), com contas de teste e senhas em bcrypt.','Importação limpa nos dois cenários; 107 recursos e 3 contas após importar.','Tarefa','Alta',3,5,OK,'backend/database/gerar-banco-completo.js'],
+['E02 Banco de dados','Ampliar campo de links externos','Aumentar external_url de 255 para 600 caracteres (links do eduCAPES são longos).','Maior link do catálogo (174) cabe com folga.','Tarefa','Baixa',1,5,OK,'backend/database/banco-completo.sql'],
+
+['E03 Autenticação e segurança','Cadastro de usuário','Formulário e endpoint de cadastro com validação de nome, e-mail e senha (mínimo 6).','Cria conta e devolve token; e-mail duplicado dá 409; senha curta dá 400.','Feature','Alta',3,2,OK,'entrar/cadastro.html · tests: Autenticação'],
+['E03 Autenticação e segurança','Login com JWT','Autenticar por e-mail e senha, devolver token JWT com validade e guardar sessão no navegador.','Senha errada dá 401; token válido acessa /auth/me; token inválido dá 401.','Feature','Alta',3,2,OK,'authController.js · jwt.js'],
+['E03 Autenticação e segurança','Hash de senhas com bcrypt','Nunca armazenar nem devolver senha em texto; usar bcrypt com custo 10.','Resposta de cadastro não contém hash; banco só tem hash.','Feature','Alta',2,2,OK,'authController.js · teste "não pode vazar o hash"'],
+['E03 Autenticação e segurança','Controle de acesso por papel (RBAC)','Papéis user, professional e admin; middleware requireRole nas rotas sensíveis.','Usuário comum recebe 403 ao criar recurso e ao abrir o painel admin.','Feature','Alta',3,2,OK,'middlewares/auth.js · tests: Perfis de acesso'],
+['E03 Autenticação e segurança','Proteção de páginas no frontend','Redirecionar para o login quando não há sessão válida (requireAuth) e bloquear páginas de admin.','Acessar página protegida sem login redireciona para entrar.html.','Feature','Média',2,2,OK,'frontend/js/auth.js'],
+['E03 Autenticação e segurança','Isolamento de dados entre usuários','Favoritos, histórico, conversas, lembretes e checklist só podem ser lidos pelo dono.','Outro usuário recebe 404 ao abrir conversa alheia; favoritos não vazam.','Feature','Alta',3,3,OK,'tests: isolado por usuário / autorização'],
+['E03 Autenticação e segurança','Consultas SQL parametrizadas','Usar placeholders nomeados em todas as consultas para prevenir SQL Injection.','Nenhuma consulta concatena entrada do usuário.','Tarefa','Alta',2,2,OK,'backend/src/models/*.js'],
+['E03 Autenticação e segurança','Limitar abuso da IA','Limite de 30 requisições por minuto por IP e tamanho máximo de mensagem (4000).','Excesso retorna 429; mensagem longa retorna 413.','Feature','Média',2,4,OK,'backend/src/routes/aiRoutes.js'],
+['E03 Autenticação e segurança','Recuperação de senha por e-mail','Enviar e-mail com link de redefinição. Hoje o token só é devolvido fora de produção; falta integrar serviço de e-mail.','E-mail chega ao usuário e a nova senha funciona; token expira.','Feature','Média',5,6,BACK,'—'],
+['E03 Autenticação e segurança','Login social (Google)','Permitir entrar com conta Google (OAuth 2.0).','Usuário entra sem digitar senha e a conta é criada no banco.','Feature','Baixa',8,6,BACK,'—'],
+
+['E04 Biblioteca de recursos','Listar recursos com tema, formato e tempo','Endpoint e tela que listam materiais com tema, tipo, resumo e minutos.','Catálogo completo (≥100) carrega com tema associado.','Feature','Alta',3,3,OK,'resourceController.js · biblioteca.html'],
+['E04 Biblioteca de recursos','Filtrar por tema e por formato','Chips de tema (9) e formato (6) com contagem em cada um; filtros combináveis.','Resultado sempre coerente com os chips ativos; "Limpar filtros" restaura.','Feature','Alta',3,3,OK,'biblioteca.js · tests: filtra'],
+['E04 Biblioteca de recursos','Busca por texto','Busca por título, resumo, conteúdo e tema, sem diferenciar acentos.','Buscar "PECS" retorna materiais relacionados.','Feature','Alta',2,3,OK,'biblioteca.js · test busca'],
+['E04 Biblioteca de recursos','Filtros por público, duração e ordenação','Filtrar por público (pessoa, família, escola, profissional) e duração; ordenar por recentes, acessos, tempo e A–Z.','Cada combinação altera o contador de resultados.','Feature','Média',3,3,OK,'biblioteca.js'],
+['E04 Biblioteca de recursos','Página do material com player de vídeo','Exibir título, resumo, fonte e vídeo embutido (YouTube/Vimeo); botão para a fonte original.','Vídeo do YouTube aparece embutido; materiais externos abrem a fonte em nova aba.','Feature','Alta',5,3,OK,'artigo.html · artigo.js'],
+['E04 Biblioteca de recursos','Abrir livros, PDFs, cartilhas e podcasts na fonte oficial','Em vez de hospedar arquivos de terceiros, linkar fontes oficiais e abertas (Ministério da Saúde, eduCAPES, FADERS, Introvertendo).','Cada item de formato externo abre direto o link correto.','Feature','Alta',3,4,OK,'resource-card.js · catalog.js'],
+['E04 Biblioteca de recursos','Curadoria e verificação dos links','Selecionar fontes confiáveis e criar script que testa todos os links online.','Script lista links com falha; cada link revisado manualmente antes da entrega.','Tarefa','Alta',3,5,DOING,'scripts/verificar-links.js'],
+['E04 Biblioteca de recursos','Contador de visualizações','Incrementar views a cada abertura de material.','Duas aberturas seguidas aumentam views em 2.','Feature','Baixa',1,3,OK,'tests: incremento de visualizações'],
+['E04 Biblioteca de recursos','Paginação e busca no servidor','Hoje o frontend carrega todos os itens e filtra no navegador. Mover filtros e paginação para a API.','Biblioteca responde rápido com 1000+ materiais.','Tarefa','Média',5,6,BACK,'—'],
+
+['E05 Personalização do usuário','Favoritar e desfavoritar materiais','Botão de coração em cada card, com persistência no banco.','Favorito aparece em /favoritos e some ao desfavoritar.','Feature','Alta',3,3,OK,'favoritos.html · tests: Favoritos'],
+['E05 Personalização do usuário','Histórico de materiais acessados','Registrar automaticamente cada material aberto por usuário logado.','Material aberto aparece em /historico.','Feature','Média',2,3,OK,'historico.html · test histórico'],
+['E05 Personalização do usuário','Recomendações por atividade','Sugerir materiais do tema mais acessado/favoritado, variando formatos.','Sugestões mudam conforme o uso e não repetem o que já foi visto.','Feature','Média',3,4,OK,'explorar.js · experience.js'],
+['E05 Personalização do usuário','Meu plano (jornada personalizada)','Montar plano com objetivos e materiais sugeridos.','Plano exibe materiais coerentes com o objetivo escolhido.','Feature','Média',5,4,OK,'meu-plano.html'],
+['E05 Personalização do usuário','Perfil do usuário e foto','Editar nome, telefone, nascimento, bio e avatar; trocar senha exigindo a atual.','Alterações persistem; senha atual errada é rejeitada.','Feature','Média',3,3,OK,'configuracoes-perfil.html · tests: Perfil'],
+
+['E06 Chat com IA','Conversas persistentes','Criar, listar, renomear e excluir conversas por usuário, com mensagens salvas no banco.','Conversa criada aparece na lista; excluir remove mensagens (204).','Feature','Alta',5,3,OK,'chatController.js · tests: Chat'],
+['E06 Chat com IA','Integração com Google Gemini','Enviar histórico ao Gemini com instrução de sistema (sem diagnóstico, sem inventar fontes) e devolver a resposta.','Com chave configurada a resposta vem do Gemini; sem chave há resposta de apoio.','Feature','Alta',5,4,OK,'services/aiService.js'],
+['E06 Chat com IA','Formatação de respostas','Exibir listas, títulos, negrito e links nas respostas da IA.','Resposta com lista vira lista no chat.','Feature','Média',2,4,OK,'chat.js (renderMarkdown)'],
+['E06 Chat com IA','Materiais relacionados abaixo da resposta','Sugerir itens da Biblioteca ligados à pergunta.','Pergunta sobre rotina mostra materiais de rotina.','Feature','Média',3,4,OK,'chat.js (relatedFor)'],
+['E06 Chat com IA','Copiar, regenerar e limpar resposta','Ações sobre cada resposta e botão de limpar conversa.','Copiar coloca o texto na área de transferência; regenerar substitui a resposta.','Feature','Baixa',2,4,OK,'chat.js'],
+['E06 Chat com IA','Indicador de status e limites','Mostrar IA online/offline e contador de 4000 caracteres.','Status muda conforme a chave/servidor.','Feature','Baixa',1,4,OK,'chat.js · /api/ai/health'],
+['E06 Chat com IA','Avaliar qualidade das respostas com especialista','Revisar 20 respostas da IA com profissional de saúde/educação e ajustar o prompt.','Planilha de avaliação e prompt revisado.','Pesquisa','Alta',5,6,BACK,'—'],
+
+['E07 Ferramentas de apoio','Respiração guiada','Exercício de respiração com ritmo calmo.','Ciclo inspirar/segurar/expirar visível e interrompível.','Feature','Média',3,4,OK,'configuracoes-ferramentas.html'],
+['E07 Ferramentas de apoio','Modo crise (baixo estímulo)','Interface simplificada com poucas ações e cores calmas.','Ativa e desativa sem perder a sessão.','Feature','Média',3,4,OK,'configuracoes-ferramentas.html'],
+['E07 Ferramentas de apoio','Checklist de tarefas','CRUD de itens com marcar como feito, salvo no banco por usuário.','Criar, marcar, excluir funcionam e persistem.','Feature','Média',3,3,OK,'toolsController.js · tests: checklist'],
+['E07 Ferramentas de apoio','Agenda e lembretes','CRUD de lembretes com título, notas e data.','Lembrete criado aparece na lista, pode ser concluído e excluído.','Feature','Média',3,3,OK,'toolsController.js · tests: lembrete'],
+
+['E08 Administração','Painel administrativo','Estatísticas gerais (usuários, recursos, conversas, mensagens) e lista de contas.','Admin vê números reais; usuário comum recebe 403.','Feature','Alta',3,3,OK,'admin.html · tests: admin'],
+['E08 Administração','Gerenciar papéis e contas','Alterar papel e excluir usuários.','Troca de papel reflete no acesso; exclusão remove dados em cascata.','Feature','Média',3,3,OK,'adminController.js'],
+['E08 Administração','CRUD de recursos pela interface','Profissional/admin cria e edita materiais (com link do vídeo ou da fonte); só admin exclui.','Profissional edita mas não exclui (403); admin exclui.','Feature','Alta',5,3,OK,'resource-form-modal.js · tests: CRUD'],
+['E08 Administração','Upload de PDFs próprios','Permitir enviar arquivos para armazenamento (S3/Blob) em vez de só colar links.','Arquivo enviado abre pelo card.','Feature','Baixa',8,6,BACK,'—'],
+
+['E09 Interface e acessibilidade','Identidade visual e design system','Paleta, tipografia, componentes (cards, chips, botões) e logo em quebra-cabeça com 4 peças.','Mesmo padrão em todas as telas; logo igual em todo o site.','Feature','Alta',5,4,OK,'css/conect-v10.css · js/icons.js'],
+['E09 Interface e acessibilidade','Tema claro e escuro','Alternar tema e guardar preferência por usuário.','Todas as telas legíveis nos dois temas.','Feature','Média',2,4,OK,'js/theme.js'],
+['E09 Interface e acessibilidade','Tamanho de fonte ajustável','Três níveis (normal, grande, extra grande).','Texto e layout acompanham sem quebrar.','Feature','Média',2,4,OK,'js/font-scale.js'],
+['E09 Interface e acessibilidade','Reduzir movimento','Preferência que desativa animações e respeita prefers-reduced-motion.','Nenhuma animação com a opção ativa.','Feature','Média',2,4,OK,'js/reduce-motion.js'],
+['E09 Interface e acessibilidade','Layout responsivo','Adaptar telas a desktop, tablet e celular (container queries).','Sem rolagem horizontal de 360 a 1920 px nas 10 telas principais (verificado por script).','Feature','Alta',5,4,OK,'css/conect-v10.css · docs/evidencias/verificar-responsividade.py'],
+['E09 Interface e acessibilidade','Navegação por teclado e foco visível','Garantir foco visível e ordem lógica de tabulação nos componentes.','Todas as ações acessíveis só com teclado.','Tarefa','Alta',3,5,DOING,'—'],
+['E09 Interface e acessibilidade','Auditoria WCAG 2.1 AA','Medir contraste e semântica com ferramenta (Lighthouse/axe) e corrigir falhas.','Pontuação de acessibilidade ≥ 90 nas telas principais.','Qualidade','Alta',5,6,BACK,'—'],
+['E09 Interface e acessibilidade','Teste de usabilidade com público-alvo','Observar pessoas autistas/famílias usando o sistema e coletar ajustes.','Relatório com problemas encontrados e correções.','Pesquisa','Alta',8,6,BACK,'—'],
+
+['E10 Qualidade e testes','Suíte de testes automatizados da API','41 testes (Node test runner) cobrindo autenticação, recursos, favoritos, chat, ferramentas, perfil e permissões.','41/41 aprovados contra MariaDB; relatório arquivado.','Qualidade','Alta',8,5,OK,'backend/tests/api.test.js · docs/evidencias/testes-api.txt'],
+['E10 Qualidade e testes','Testar recuperação de senha e ações restantes do admin','Adicionar testes para forgot/reset-password, alteração de papel e exclusão de usuário.','Cobertura de todos os endpoints.','Qualidade','Média',3,6,BACK,'—'],
+['E10 Qualidade e testes','Teste ponta a ponta da interface','Automatizar login → biblioteca → favoritar → chat em navegador (Playwright).','Roteiro roda sem erro e sem erros de console.','Qualidade','Média',5,6,BACK,'—'],
+['E10 Qualidade e testes','Roteiro de testes manuais','Checklist de testes manuais por tela, incluindo acessibilidade e responsividade.','Checklist executado e registrado.','Qualidade','Média',2,5,DOING,'docs/07-testes.md (seção 7.4)'],
+
+['E11 Deploy e DevOps','Separar app Express do servidor','Isolar app.js (rotas) de server.js (listen/estático) para reaproveitar no Vercel.','Mesmo app roda local e como função serverless.','Tarefa','Alta',3,5,OK,'backend/app.js · api/index.js'],
+['E11 Deploy e DevOps','Configurar Vercel (site + API)','vercel.json com saída estática, rewrite /api e função de 30 s.','Endereço público abre o site e /api/health responde.','Tarefa','Alta',3,5,OK,'vercel.json · DEPLOY-VERCEL.md'],
+['E11 Deploy e DevOps','Variáveis de ambiente e segredos fora do código','.env.example, .gitignore para .env e chaves apenas no Vercel.','Nenhuma chave no repositório.','Tarefa','Alta',1,5,OK,'backend/.env.example · .gitignore'],
+['E11 Deploy e DevOps','Pipeline de integração contínua (GitHub Actions)','Rodar os testes automaticamente a cada push, com MySQL em contêiner.','Workflow verde em cada commit.','Tarefa','Média',3,5,DOING,'.github/workflows/testes.yml'],
+['E11 Deploy e DevOps','Controle de versão e histórico organizado','Repositório Git com commits temáticos e mensagens descritivas.','git log legível, por área do sistema.','Tarefa','Alta',2,5,OK,'.git'],
+
+['E12 Evolução futura','Aplicativo instalável (PWA offline)','Completar manifest e cache para uso offline dos conteúdos salvos.','Instala no celular e abre sem internet.','Feature','Baixa',5,6,BACK,'—'],
+['E12 Evolução futura','Painel de métricas de uso','Gráficos de acessos por tema e formato para o administrador.','Dashboard com dados reais.','Feature','Baixa',5,6,BACK,'—'],
+['E12 Evolução futura','Conformidade LGPD','Termo de uso, política de privacidade, exportar e excluir dados da conta.','Usuário exclui a conta e seus dados pela interface.','Feature','Média',5,6,BACK,'—'],
+];
+
+const rows = C.map((r, i) => ({ id: 'C' + String(i + 1).padStart(2, '0'), epico: r[0], titulo: r[1], desc: r[2], crit: r[3], tipo: r[4], prio: r[5], pts: r[6], fase: F[r[7]], faseN: r[7], status: r[8], ev: r[9] }));
+const st = (s) => rows.filter((r) => r.status === s).length;
+let md = `# 6. Quadro Kanban — backlog detalhado\n\nCada atividade foi **fracionada** em cartões pequenos e verificáveis, com **descrição**, **critérios de aceite**, tipo, prioridade, estimativa (pontos de esforço relativos: 1 = muito pequeno, 8 = grande) e **evidência** (arquivo ou teste que comprova).\n\n**Resumo:** ${rows.length} cartões · ✅ ${st(OK)} concluídos · 🔄 ${st(DOING)} em andamento · 📋 ${st(BACK)} no backlog · ${rows.reduce((a, r) => a + r.pts, 0)} pontos no total.\n\n> Pontos são estimativas de planejamento. Responsáveis e datas reais de cada cartão devem ser preenchidos no quadro online (Trello/GitHub Projects) a partir do CSV \`docs/kanban/kanban.csv\`.\n\n## Resumo por coluna\n\n| Coluna | Cartões | Pontos |\n|---|---|---|\n`;
+for (const s of [BACK, DOING, OK]) md += `| ${s} | ${st(s)} | ${rows.filter((r) => r.status === s).reduce((a, r) => a + r.pts, 0)} |\n`;
+md += '\n## Resumo por épico\n\n| Épico | Concluídos | Em andamento | Backlog |\n|---|---|---|---|\n';
+for (const e of [...new Set(rows.map((r) => r.epico))]) { const x = rows.filter((r) => r.epico === e); md += `| ${e} | ${x.filter((r) => r.status === OK).length} | ${x.filter((r) => r.status === DOING).length} | ${x.filter((r) => r.status === BACK).length} |\n`; }
+for (const e of [...new Set(rows.map((r) => r.epico))]) {
+  md += `\n## ${e}\n`;
+  for (const r of rows.filter((x) => x.epico === e)) md += `\n### ${r.id} — ${r.titulo}\n- **Status:** ${r.status} · **Tipo:** ${r.tipo} · **Prioridade:** ${r.prio} · **Estimativa:** ${r.pts} pt · **${r.fase}**\n- **Descrição:** ${r.desc}\n- **Critérios de aceite:** ${r.crit}\n- **Evidência:** ${r.ev}\n`;
+}
+fs.writeFileSync(path.join(__dirname, '../06-kanban.md'), md);
+const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+const csv = ['ID,Épico,Título,Descrição,Critérios de aceite,Tipo,Prioridade,Pontos,Fase,Status,Evidência,Responsável,Data de início,Data de conclusão']
+  .concat(rows.map((r) => [r.id, r.epico, r.titulo, r.desc, r.crit, r.tipo, r.prio, r.pts, r.fase, r.status, r.ev, '', '', ''].map(q).join(','))).join('\n');
+fs.writeFileSync(path.join(__dirname, 'kanban.csv'), '\ufeff' + csv);
+console.log(rows.length, 'cartões;', st(OK), 'concluídos,', st(DOING), 'andamento,', st(BACK), 'backlog');
