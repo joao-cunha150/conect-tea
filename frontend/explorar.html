@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Explorar — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=9" />
+<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div id="topnav"></div>
+  <main class="app-main">
+    <div class="vx-page">
+
+      <section class="vx-explore-hero">
+        <div>
+          <span class="vx-eyebrow">Explore o Conect TEA</span>
+          <h1>O que você quer encontrar hoje?</h1>
+          <p>Busque por assunto, escolha um tema ou um formato. Se preferir, a IA ajuda a achar o caminho.</p>
+        </div>
+        <a class="vx-btn vx-btn-primary" href="meu-plano.html"><span id="explore-plan-icon"></span> Montar meu plano</a>
+      </section>
+
+      <form class="vx-search" id="explore-search" role="search">
+        <span id="explore-search-icon"></span>
+        <input id="explore-search-input" type="search" placeholder="Ex.: rotina visual, crise sensorial, direitos, comunicação alternativa…" aria-label="Buscar na Biblioteca" />
+        <button class="vx-btn vx-btn-primary" type="submit" style="min-height:38px">Buscar</button>
+      </form>
+
+      <section class="vx-section">
+        <div class="vx-head"><div><span class="vx-eyebrow">Temas</span><h2>Explore por assunto</h2></div></div>
+        <div class="tx-grid" id="explore-categories"></div>
+      </section>
+
+      <section class="vx-section">
+        <div class="vx-head"><div><span class="vx-eyebrow">Formatos</span><h2>Escolha como quer aprender</h2></div></div>
+        <div class="fx-grid" id="explore-formats"></div>
+      </section>
+
+      <section class="vx-section">
+        <div class="vx-head">
+          <div><span class="vx-eyebrow">Para você</span><h2>Sugestões com base na sua atividade</h2></div>
+          <a class="vx-link" href="biblioteca.html">Ver tudo →</a>
+        </div>
+        <div class="rc-grid" id="explore-recommended"></div>
+      </section>
+
+      <section class="vx-explore-hero" style="padding:24px 28px">
+        <div>
+          <span class="vx-eyebrow">Acesso rápido</span>
+          <h2 style="margin:8px 0 6px;font-size:20px">Precisa de uma interface mais simples agora?</h2>
+          <p>O Modo Crise reduz estímulos visuais e mostra apenas ações essenciais. É um recurso de apoio da plataforma e não substitui atendimento de emergência.</p>
+        </div>
+        <a href="configuracoes-ferramentas.html?modo=crise" class="vx-btn"><span id="explore-crisis-icon"></span> Abrir modo de baixo estímulo</a>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/topnav.js?v=8"></script>
+  <script src="js/experience.js?v=3"></script>
+  <script src="js/resource-card.js?v=3"></script>
+  <script>document.getElementById('explore-plan-icon').innerHTML=ICONS.target;document.getElementById('explore-crisis-icon').innerHTML=ICONS.lifebuoy;document.getElementById('explore-search-icon').innerHTML=ICONS.search;</script>
+  <script src="js/pages/explorar.js?v=4"></script>
+  <script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

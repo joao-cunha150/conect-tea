@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Perfil — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div id="topnav"></div>
+  <main class="app-main">
+    <h2 style="margin-bottom:20px">Configurações</h2>
+    <div class="settings-layout">
+      <aside class="settings-sidebar" id="settings-sidebar"></aside>
+      <div class="settings-content">
+        <h3 style="margin-bottom:8px">Perfil</h3><p style="margin-bottom:18px">Acompanhe sua atividade e personalize seus dados.</p><div class="profile-progress" id="profile-progress"></div>
+        <div id="alert-box"></div>
+
+        <div style="display:flex;justify-content:center;margin-bottom:26px">
+          <div style="position:relative">
+            <div class="topnav-avatar profile-avatar-lg" id="avatar" style="width:78px;height:78px;font-size:24px"></div>
+            <button type="button" style="position:absolute;bottom:-2px;right:-2px;width:26px;height:26px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;cursor:pointer" id="edit-pencil"></button>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none" />
+          </div>
+        </div>
+
+        <form class="form-grid" id="profile-form" style="max-width:480px;margin:0 auto 30px">
+          <div>
+            <label class="label">Nome completo</label>
+            <div class="icon-input"><span class="field-icon" id="ic-user"></span><input class="input" id="f-name" required /></div>
+          </div>
+          <div>
+            <label class="label">Email</label>
+            <div class="icon-input"><span class="field-icon" id="ic-mail"></span><input class="input" id="f-email" disabled /></div>
+          </div>
+          <div>
+            <label class="label">Telefone</label>
+            <div class="icon-input"><span class="field-icon" id="ic-phone"></span><input class="input" id="f-phone" placeholder="(51) 99999-9999" /></div>
+          </div>
+          <div>
+            <label class="label">Data de nascimento</label>
+            <div class="icon-input"><span class="field-icon" id="ic-cal"></span><input type="date" class="input" id="f-birth" /></div>
+          </div>
+          <div>
+            <label class="label">Bio</label>
+            <div class="icon-input"><span class="field-icon" style="top:14px;transform:none" id="ic-msg"></span><textarea class="input" id="f-bio" rows="2" style="padding-left:40px"></textarea></div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Salvar alterações</button>
+        </form>
+
+        <div class="card" style="max-width:480px;margin:0 auto">
+          <div style="padding:22px">
+            <h4 style="margin-bottom:14px">Alterar senha</h4>
+            <form id="password-form" style="display:flex;flex-direction:column;gap:14px">
+              <div>
+                <label class="label">Senha atual</label>
+                <input type="password" class="input" id="f-current-password" required />
+              </div>
+              <div>
+                <label class="label">Nova senha</label>
+                <input type="password" class="input" id="f-new-password" required minlength="6" />
+              </div>
+              <button class="btn btn-ghost" type="submit" style="align-self:flex-start">Alterar senha</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/topnav.js?v=3"></script>
+  <script src="js/experience.js?v=3"></script>
+  <script src="js/settings-nav.js?v=2"></script>
+  <script src="js/pages/configuracoes-perfil.js?v=3"></script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

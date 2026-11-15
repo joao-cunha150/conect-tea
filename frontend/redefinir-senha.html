@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Redefinir senha — Conect TEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#3767B5" />
+</head>
+<body>
+  <div class="auth-screen">
+    <div class="auth-panel">
+      <div class="auth-panel-top">
+        <a href="index.html" class="auth-panel-brand" id="panel-brand"></a>
+      </div>
+      <div class="auth-panel-copy" style="margin-top: 60px">
+        <h2>Quase lá.</h2>
+        <p>Escolha uma nova senha para continuar acessando o Conect TEA.</p>
+      </div>
+    </div>
+
+    <div class="auth-form-side">
+      <div class="auth-form-box">
+        <h1>Redefinir senha</h1>
+        <p class="subtitle">Crie uma nova senha para sua conta.</p>
+
+        <div id="alert-box"></div>
+
+        <form id="reset-form">
+          <div>
+            <label class="label" for="password">Nova senha</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-lock1"></span>
+              <input id="password" type="password" class="input" required />
+              <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
+            </div>
+          </div>
+          <div>
+            <label class="label" for="confirm">Confirme a nova senha</label>
+            <div class="icon-input">
+              <span class="field-icon" id="icon-lock2"></span>
+              <input id="confirm" type="password" class="input" required />
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Redefinir senha</button>
+        </form>
+
+        <p class="auth-switch"><a href="entrar.html">Voltar para o login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js?v=2"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=2"></script>
+  <script src="js/icons.js?v=2"></script>
+  <script src="js/catalog.js?v=1"></script>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script>
+    document.getElementById('panel-brand').innerHTML = ICONS.logoPuzzle + 'CONECT TEA';
+    document.getElementById('icon-lock1').innerHTML = ICONS.lock;
+    document.getElementById('icon-lock2').innerHTML = ICONS.lock;
+    document.getElementById('toggle-password').innerHTML = ICONS.eye;
+
+    const token = qs('token');
+    if (!token) showAlert('alert-box', 'error', 'Link inválido ou incompleto. Solicite a recuperação novamente.');
+
+    let showPassword = false;
+    document.getElementById('toggle-password').onclick = () => {
+      showPassword = !showPassword;
+      document.getElementById('password').type = showPassword ? 'text' : 'password';
+      document.getElementById('toggle-password').innerHTML = showPassword ? ICONS.eyeOff : ICONS.eye;
+    };
+
+    document.getElementById('reset-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert('alert-box');
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+      if (password !== confirm) return showAlert('alert-box', 'error', 'As senhas não coincidem.');
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Salvando…';
+      try {
+        const data = await api.post('/auth/reset-password', { token, password });
+        showAlert('alert-box', 'success', data.message);
+        setTimeout(() => location.href = 'entrar.html', 1800);
+      } catch (err) {
+        showAlert('alert-box', 'error', err.message);
+        btn.disabled = false;
+        btn.textContent = 'Redefinir senha';
+      }
+    });
+  </script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>
