@@ -1,0 +1,10 @@
+{
+  "name": "Conect TEA",
+  "short_name": "Conect TEA",
+  "description": "Plataforma digital de apoio, informação, comunicação e inclusão sobre TEA.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f5f9ff",
+  "theme_color": "#3767B5",
+  "lang": "pt-BR"
+}
