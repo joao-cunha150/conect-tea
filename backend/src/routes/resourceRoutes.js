@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const resourceController = require('../controllers/resourceController');
+const { requireAuth, requireRole, optionalAuth } = require('../middlewares/auth');
+router.get('/', resourceController.list);
+router.get('/:id', optionalAuth, resourceController.getById);
+router.post('/', requireAuth, requireRole('admin', 'professional'), resourceController.create);
+router.put('/:id', requireAuth, requireRole('admin', 'professional'), resourceController.update);
+router.delete('/:id', requireAuth, requireRole('admin'), resourceController.remove);
+router.post('/:id/favorite', requireAuth, resourceController.toggleFavorite);
+module.exports = router;

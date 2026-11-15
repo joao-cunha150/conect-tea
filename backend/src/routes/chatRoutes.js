@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const chatController = require('../controllers/chatController');
+const { requireAuth } = require('../middlewares/auth');
+router.use(requireAuth);
+router.get('/conversations', chatController.listConversations);
+router.post('/conversations', chatController.createConversation);
+router.get('/conversations/:id', chatController.getMessages);
+router.put('/conversations/:id', chatController.renameConversation);
+router.delete('/conversations/:id', chatController.deleteConversation);
+router.post('/conversations/:id/messages', chatController.sendMessage);
+module.exports = router;
