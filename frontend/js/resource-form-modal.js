@@ -13,7 +13,7 @@ function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
       <div class="modal-box">
         <div class="modal-head">
           <h3>${isEdit ? 'Editar recurso' : 'Novo recurso'}</h3>
-          <button class="modal-close" id="modal-close">${ICONS.arrowLeft}</button>
+          <button class="modal-close" id="modal-close" type="button" aria-label="Fechar">${ICONS.x || '×'}</button>
         </div>
         <div id="modal-alert"></div>
         <form class="form-grid" id="resource-form">
@@ -89,7 +89,7 @@ function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
     deleteBtn.onclick = async () => {
       if (!(await confirmConectTea({
         title: 'Excluir recurso?',
-        message: 'Este recurso será removido da biblioteca da demonstração e não poderá ser recuperado por este painel.',
+        message: 'Este recurso será removido da Biblioteca e não poderá ser recuperado por este painel.',
         confirmText: 'Excluir recurso',
         cancelText: 'Manter recurso',
         danger: true,

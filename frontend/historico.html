@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Histórico — Conect TEA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/styles.css?v=9" />
-<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/conect-v12.css?v=1" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#3767B5" />
 </head>
 <body>
   <div id="topnav"></div>
   <main class="app-main">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-      <div>
-        <h2 style="margin-bottom:4px">Histórico</h2>
+    <header class="ph">
+      <div class="ph-text">
+        <span class="eyebrow">Meu espaço</span>
+        <h1>Histórico</h1>
         <p>Recursos que você acessou recentemente.</p>
       </div>
       <button class="btn btn-ghost btn-sm" id="btn-clear" style="display:none"></button>
-    </div>
+    </header>
     <div id="empty-state" style="display:none" class="empty-state"></div>
     <div class="resource-grid" id="resource-grid"></div>
   </main>
@@ -32,8 +32,8 @@
   <script src="js/catalog.js?v=1"></script>
   <script src="js/api.js?v=4"></script>
   <script src="js/auth.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/topnav.js?v=3"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/topnav.js?v=9"></script>
   <script src="js/experience.js?v=3"></script>
   <script src="js/resource-card.js?v=3"></script>
   <script>
@@ -41,7 +41,7 @@
       const user = await requireAuth();
       if (!user) return;
       renderTopNav(user, null);
-      document.getElementById('empty-state').innerHTML = `${ICONS.history}<p>Você ainda não visualizou nenhum recurso.</p>`;
+      document.getElementById('empty-state').innerHTML = `${ICONS.history}<p>Você ainda não visualizou nenhum recurso. Os materiais que você abrir aparecerão aqui.</p><a class="vx-btn" href="biblioteca.html">Explorar a Biblioteca</a>`;
       document.getElementById('btn-clear').innerHTML = `${ICONS.trash} Limpar histórico`;
 
       async function load() {
@@ -56,7 +56,7 @@
       document.getElementById('btn-clear').onclick = async () => {
         if (!(await confirmConectTea({
           title: 'Limpar histórico?',
-          message: 'Todos os recursos do seu histórico de leitura serão removidos desta demonstração.',
+          message: 'Todo o seu histórico de leitura será apagado e não poderá ser recuperado.',
           confirmText: 'Limpar histórico',
           cancelText: 'Manter histórico',
           danger: true,

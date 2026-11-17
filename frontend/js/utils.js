@@ -96,7 +96,7 @@ window.confirmConectTea = function ({
     root.setAttribute('data-conect-confirm', 'true');
     root.innerHTML = `
       <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <button class="confirm-modal-close" type="button" aria-label="Fechar">${ICONS.arrowLeft}</button>
+        <button class="confirm-modal-close" type="button" aria-label="Fechar">${ICONS.x || '×'}</button>
         <div class="confirm-modal-content">
           <div class="confirm-modal-icon ${danger ? 'danger' : ''}">${icon || fallbackIcon}</div>
           <h3 id="confirm-title">${escapeHtml(title)}</h3>

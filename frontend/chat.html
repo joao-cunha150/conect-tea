@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Chat — Conect TEA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/styles.css?v=9" />
-<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/conect-v12.css?v=1" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#3767B5" />
 </head>
@@ -15,8 +14,9 @@
   <div id="topnav"></div>
   <main class="app-main cc-main">
     <div class="cc-shell">
+      <div class="cc-backdrop" id="chat-backdrop" hidden></div>
 
-      <aside class="cc-side" aria-label="Conversas">
+      <aside class="cc-side" id="chat-side" aria-label="Conversas">
         <button class="cc-new" id="btn-new-chat" type="button"></button>
         <label class="cc-search"><span id="chat-search-icon"></span><input id="conversation-search" placeholder="Buscar conversas…" aria-label="Buscar conversas" /></label>
         <div class="cc-list" id="conversation-list"></div>
@@ -25,6 +25,7 @@
 
       <section class="cc-panel">
         <header class="cc-head">
+          <button class="cc-text-btn cc-conv-toggle" id="btn-conversations" type="button" aria-controls="chat-side" aria-expanded="false" aria-label="Abrir conversas"><span id="chat-list-icon" aria-hidden="true"></span><span class="cc-conv-label">Conversas</span></button>
           <div class="cc-head-title">
             <div class="cc-avatar" id="chat-ai-avatar"></div>
             <div><strong>Conect IA</strong><span class="cc-status" id="ai-status"><i></i> Verificando conexão…</span></div>
@@ -57,11 +58,11 @@
   <script src="js/catalog.js?v=1"></script>
   <script src="js/api.js?v=4"></script>
   <script src="js/auth.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/topnav.js?v=8"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/topnav.js?v=9"></script>
   <script src="js/experience.js?v=3"></script>
   <script src="js/resource-card.js?v=3"></script>
-  <script>document.getElementById('chat-clear-icon').innerHTML=ICONS.trash;document.getElementById('chat-ai-avatar').innerHTML=ICONS.star;document.getElementById('chat-search-icon').innerHTML=ICONS.search;</script>
+  <script>document.getElementById('chat-clear-icon').innerHTML=ICONS.trash;document.getElementById('chat-ai-avatar').innerHTML=ICONS.star;document.getElementById('chat-search-icon').innerHTML=ICONS.search;document.getElementById('chat-list-icon').innerHTML=ICONS.messageCircle;</script>
   <script src="js/pages/chat.js?v=4"></script>
   <script src="js/app-enhancements.js?v=1"></script>
 </body>

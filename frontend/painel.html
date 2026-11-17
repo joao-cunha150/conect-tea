@@ -5,64 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Início — Conect TEA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/styles.css?v=9" />
-<link rel="stylesheet" href="css/conect-v10.css?v=11" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/conect-v12.css?v=1" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#3767B5" />
 </head>
 <body>
   <div id="topnav"></div>
-  <div class="hm2">
+  <main class="app-main dash">
+    <header class="ph" aria-labelledby="dash-title">
+      <div class="ph-text">
+        <span class="eyebrow">Seu painel</span>
+        <h1 id="dash-title">Bem-vindo(a)</h1>
+        <p id="dash-summary">Carregando o resumo da sua atividade…</p>
+      </div>
+      <div class="ph-actions">
+        <a class="vx-btn vx-btn-primary" href="chat.html?novo=1">Conversar com a IA</a>
+        <a class="vx-btn" href="biblioteca.html">Explorar a Biblioteca</a>
+      </div>
+      <span id="hero-logo" hidden></span>
+    </header>
 
-    <main class="hm2-main">
-      <section class="hm2-hero">
-        <div class="hm2-hero-copy">
-          <span class="hm2-eyebrow">Conect TEA</span>
-          <h1>Encontre o que faz sentido para <em>você.</em></h1>
-          <p>Conteúdos, ferramentas práticas e caminhos personalizados reunidos em um só lugar. Um espaço pensado para apoiar, informar e incluir pessoas com Transtorno do Espectro Autista (TEA).</p>
-          <div class="hm2-cta">
-            <a class="hm2-btn hm2-btn-light" href="biblioteca.html">Explorar a Biblioteca</a>
-            <a class="hm2-btn hm2-btn-ghost" href="chat.html?novo=1">Conversar com a IA</a>
-          </div>
-        </div>
-        <div class="hm2-hero-art" aria-hidden="true"><span id="hero-logo"></span><span class="hm2-script">Mais informação,<br>mais inclusão.</span></div>
-      </section>
+    <div id="dash-root" class="dash-root" aria-busy="true">
+      <div class="dash-skel" aria-hidden="true"></div><div class="dash-skel" aria-hidden="true"></div><div class="dash-skel" aria-hidden="true"></div>
+    </div>
 
-      <section class="hm2-stats" id="home-stats" aria-label="Resumo da plataforma"></section>
-
-      <section class="hm2-helpbar" aria-label="Apoio rápido">
-        <div><strong>Precisa de apoio agora?</strong><p>Converse com a IA ou ative uma interface de baixo estímulo.</p></div>
-        <div class="hm2-helpbar-actions"><a class="vx-btn vx-btn-primary" href="chat.html?novo=1">Falar com a IA</a><a class="vx-btn" href="configuracoes-ferramentas.html?modo=crise">Abrir modo crise</a></div>
-      </section>
-
-      <section class="hm2-sec">
-        <h2 class="hm2-h"><i></i><span>Temas</span></h2>
-        <h3 class="hm2-sub">Explore por assunto</h3>
-        <div class="hm2-themes" id="home-themes"></div>
-      </section>
-
-      <section class="hm2-sec">
-        <h2 class="hm2-h"><i></i><span>Destaques</span></h2>
-        <h3 class="hm2-sub">Conteúdos para começar</h3>
-        <div class="hm2-feat" id="home-feat"></div>
-      </section>
-
-      <p class="hm2-foot">O Conect TEA organiza e indica materiais de fontes públicas e abertas. O conteúdo é educativo e não substitui avaliação, diagnóstico ou acompanhamento profissional.</p>
-    </main>
-  </div>
+    <p class="hm2-foot">O Conect TEA organiza e indica materiais de fontes públicas e abertas. O conteúdo é educativo e não substitui avaliação, diagnóstico ou acompanhamento profissional.</p>
+  </main>
 
   <script src="js/theme.js?v=2"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=2"></script>
   <script src="js/icons.js?v=2"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/api.js?v=5"></script>
   <script src="js/auth.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/topnav.js?v=8"></script>
-  <script src="js/experience.js?v=3"></script>
-  <script src="js/pages/painel.js?v=9"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/topnav.js?v=9"></script>
+  <script src="js/experience.js?v=4"></script>
+  <script src="js/resource-card.js?v=3"></script>
+  <script src="js/pages/painel.js?v=12"></script>
   <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

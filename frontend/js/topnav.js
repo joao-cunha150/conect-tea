@@ -5,21 +5,49 @@ function renderTopNav(user, activePage) {
   const el = document.getElementById('topnav');
   if (!el) return;
 
+  // Página atual: vem do parâmetro; se a página não informou (Favoritos, Histórico, Meu plano), deduz pelo endereço.
+  const file = (location.pathname.split('/').pop() || '').replace('.html', '');
+  const current = activePage || (file.startsWith('configuracoes') ? 'configuracoes' : file);
+  const cls = (key) => (current === key ? 'active' : '');
+  const isTools = file === 'configuracoes-ferramentas';
+  document.body.classList.add('has-shell');
+
   el.innerHTML = `
-    <header class="topnav">
-      <div class="topnav-inner">
-        <a href="painel.html" class="topnav-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
-        <nav class="topnav-links" aria-label="Navegação principal">
-          <a href="painel.html" class="topnav-link ${activePage === 'painel' ? 'active' : ''}">${ICONS.home || ICONS.compass}<span>Início</span></a>
-          <a href="explorar.html" class="topnav-link ${activePage === 'explorar' ? 'active' : ''}">${ICONS.search}<span>Explorar</span></a>
-          <a href="biblioteca.html" class="topnav-link ${activePage === 'biblioteca' ? 'active' : ''}">${ICONS.bookOpen}<span>Biblioteca</span></a>
-          <a href="chat.html" class="topnav-link ${activePage === 'chat' ? 'active' : ''}">${ICONS.messageCircle}<span>Chat</span></a>
-          <a href="configuracoes-perfil.html" class="topnav-link ${activePage === 'configuracoes' ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
-        </nav>
-        <div class="topnav-actions">
-          <button class="icon-btn" id="btn-global-search" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}</button>
+    <aside class="sb" aria-label="Menu lateral">
+      <a href="painel.html" class="sb-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+      <nav aria-label="Navegação principal">
+        <div class="sb-group">
+          <span>Principal</span>
+          <a href="painel.html" class="sb-link ${cls('painel')}">${ICONS.home || ICONS.compass}<span>Início</span></a>
+          <a href="explorar.html" class="sb-link ${cls('explorar')}">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
+          <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}">${ICONS.bookOpen}<span>Biblioteca</span></a>
+          <a href="chat.html" class="sb-link ${cls('chat')}">${ICONS.messageCircle}<span>Chat com IA</span></a>
+        </div>
+        <div class="sb-group">
+          <span>Meu espaço</span>
+          <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="favoritos.html" class="sb-link ${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
+          <a href="historico.html" class="sb-link ${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
+          <a href="configuracoes-ferramentas.html" class="sb-link ${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+        </div>
+        <div class="sb-group">
+          <span>Conta</span>
+          <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
+          ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
+        </div>
+      </nav>
+      <div class="sb-foot">
+        <button class="sb-crisis" id="btn-crisis-sb" type="button">${ICONS.lifebuoy}<span>Modo crise</span></button>
+        <p class="sb-note">Conteúdo educativo. Não substitui avaliação, diagnóstico ou atendimento profissional.</p>
+      </div>
+    </aside>
+    <header class="tb">
+      <div class="tb-inner">
+        <a href="painel.html" class="tb-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+        <button class="tb-search" id="btn-global-search" type="button" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}<span>Pesquisar no Conect TEA…</span></button>
+        <div class="tb-actions">
           <button class="icon-btn notification-nav-btn" id="btn-notifications" aria-label="Notificações">${ICONS.bell || ICONS.lightbulb}<span class="notification-dot" id="notification-dot"></span></button>
-          <button class="icon-btn crisis-icon-btn" id="btn-crisis" aria-label="Modo crise">${ICONS.lifebuoy}</button>
+          <button class="icon-btn tb-crisis" id="btn-crisis" aria-label="Modo crise">${ICONS.lifebuoy}</button>
           <div class="topnav-profile">
             <button class="topnav-avatar-btn" id="btn-profile-menu">
               <div class="topnav-avatar">${avatarInnerHtml(user)}</div>${ICONS.chevronDown}
@@ -28,6 +56,9 @@ function renderTopNav(user, activePage) {
               <div class="topnav-dropdown-head"><strong>${escapeHtml(user.name)}</strong><span>${escapeHtml(user.email)}</span></div>
               <button id="menu-perfil">${ICONS.user} Meu perfil</button>
               <button id="menu-plano">${ICONS.target || ICONS.checkCircle} Meu plano</button>
+              <button id="menu-favoritos">${ICONS.heart} Favoritos</button>
+              <button id="menu-historico">${ICONS.history} Histórico</button>
+              <button id="menu-ferramentas">${ICONS.timer || ICONS.wind} Ferramentas</button>
               ${user.role === 'admin' ? `<button id="menu-admin">${ICONS.shield} Painel Admin</button>` : ''}
               <button id="menu-logout" class="danger">${ICONS.logout} Sair</button>
             </div>
@@ -36,11 +67,11 @@ function renderTopNav(user, activePage) {
       </div>
     </header>
     <nav class="mobile-bottom-nav" aria-label="Navegação principal">
-      <a href="painel.html" class="${activePage === 'painel' ? 'active' : ''}">${ICONS.home || ICONS.compass}<small>Início</small></a>
-      <a href="explorar.html" class="${activePage === 'explorar' ? 'active' : ''}">${ICONS.search}<small>Explorar</small></a>
-      <a href="biblioteca.html" class="${activePage === 'biblioteca' ? 'active' : ''}">${ICONS.bookOpen}<small>Biblioteca</small></a>
-      <a href="chat.html" class="${activePage === 'chat' ? 'active' : ''}">${ICONS.messageCircle}<small>Chat</small></a>
-      <a href="configuracoes-perfil.html" class="${activePage === 'configuracoes' ? 'active' : ''}">${ICONS.user}<small>Perfil</small></a>
+      <a href="painel.html" class="${cls('painel')}">${ICONS.home || ICONS.compass}<small>Início</small></a>
+      <a href="explorar.html" class="${cls('explorar')}">${ICONS.compass || ICONS.search}<small>Explorar</small></a>
+      <a href="biblioteca.html" class="${cls('biblioteca')}">${ICONS.bookOpen}<small>Biblioteca</small></a>
+      <a href="chat.html" class="${cls('chat')}">${ICONS.messageCircle}<small>Chat</small></a>
+      <a href="configuracoes-perfil.html" class="${['painel','explorar','biblioteca','chat'].includes(current) ? '' : 'active'}">${ICONS.user}<small>Perfil</small></a>
     </nav>`;
 
   function closeExperienceOverlays() {
@@ -83,15 +114,54 @@ function renderTopNav(user, activePage) {
   }
 
   function notificationItems() {
-    const read = JSON.parse(localStorage.getItem('conectTea:readNotifications') || '[]');
+    const read = readIds();
     const progress = typeof ConectExperience !== 'undefined' ? ConectExperience.progress() : { percent: 0 };
     const items = [
       { id:'welcome', icon:ICONS.messageCircle, title:'Bem-vindo ao Conect TEA', text:'Explore a Biblioteca, o Chat e as ferramentas.', when:'Agora' },
       { id:'plan', icon:ICONS.checkCircle, title:'Seu plano pessoal', text: progress.percent ? `Sua jornada está em ${progress.percent}%.` : 'Escolha objetivos para criar uma jornada personalizada.', when:'Hoje', href:'meu-plano.html' },
       { id:'library', icon:ICONS.bookOpen, title:'Biblioteca disponível', text:'Use categorias e formatos para encontrar conteúdos com mais facilidade.', when:'Hoje', href:'biblioteca.html' },
-      { id:'tip', icon:ICONS.lightbulb, title:'Dica do dia', text:'Você pode ativar ou desativar dicas nas Configurações.', when:'Hoje', href:'configuracoes-notificacoes.html' },
+      { id:'tip', icon:ICONS.lightbulb, title:'Leitura confortável', text:'Ajuste o tema, o tamanho do texto e a redução de movimento nas Preferências.', when:'Hoje', href:'configuracoes-notificacoes.html' },
     ];
     return items.map(i => ({...i, read: read.includes(i.id)}));
+  }
+
+  // "Lida" = cache local POR USUÁRIO (chave com o id) + cópia no banco (API real). Se o servidor falhar,
+  // o cache local continua valendo e é reenviado na próxima página que o usuário abrir.
+  const readKey = `conectTea:readNotifications:${user.id}`;
+  const readIds = () => { try { const v = JSON.parse(localStorage.getItem(readKey) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+  const saveIds = (ids) => localStorage.setItem(readKey, JSON.stringify([...new Set(ids)]));
+  const inDemo = typeof DEMO_MODE !== 'undefined' && DEMO_MODE;
+  function persistRead(ids) {
+    if (inDemo || !ids.length || typeof apiFetch !== 'function') return;
+    // keepalive: a gravação não é cancelada se a página navegar logo em seguida (clique numa notificação com link)
+    apiFetch('/notifications/read', { method: 'POST', body: JSON.stringify({ ids }), keepalive: true }).catch(() => {});
+  }
+  async function syncFromServer() {
+    if (inDemo) return;
+    try {
+      const data = await api.get('/notifications');
+      const local = readIds(); const server = Array.isArray(data.read) ? data.read : [];
+      saveIds([...local, ...server]);
+      if (data.persisted) persistRead(local.filter((id) => !server.includes(id))); // reenvia o que só existia no navegador
+      const p = data.prefs || {};
+      if (typeof p.internalNotifications === 'boolean') localStorage.setItem('conectTea:internalNotifications', p.internalNotifications ? '1' : '0');
+      if (typeof p.highContrast === 'boolean') {
+        localStorage.setItem('conectTea:highContrast', p.highContrast ? '1' : '0');
+        document.documentElement.classList.toggle('high-contrast', p.highContrast);
+      }
+      syncNotificationDot();
+      const now = readIds();
+      document.querySelectorAll('.notification-item').forEach((el) => el.classList.toggle('read', now.includes(el.dataset.notification)));
+      refreshMarkAll();
+    } catch (_) { /* sem servidor ou sem migração: segue com o cache local */ }
+  }
+  // O botão "Marcar todas" mostra quantas faltam e se desativa quando não há mais nenhuma.
+  function refreshMarkAll() {
+    const btn = document.getElementById('mark-all-read');
+    if (!btn) return;
+    const left = document.querySelectorAll('.notification-item:not(.read)').length;
+    btn.disabled = left === 0;
+    btn.textContent = left === 0 ? 'Todas as notificações estão lidas ✓' : `Marcar todas como lidas (${left})`;
   }
 
   function syncNotificationDot() {
@@ -115,23 +185,30 @@ function renderTopNav(user, activePage) {
     overlay.querySelector('[data-close]').onclick = closeExperienceOverlays;
     overlay.onclick = (e) => { if (e.target === overlay) closeExperienceOverlays(); };
     overlay.querySelectorAll('[data-notification]').forEach(btn => btn.onclick = () => {
-      const read = new Set(JSON.parse(localStorage.getItem('conectTea:readNotifications') || '[]'));
-      read.add(btn.dataset.notification); localStorage.setItem('conectTea:readNotifications', JSON.stringify([...read]));
-      btn.classList.add('read'); syncNotificationDot();
+      const id = btn.dataset.notification;
+      saveIds([...readIds(), id]); persistRead([id]);
+      btn.classList.add('read'); syncNotificationDot(); refreshMarkAll();
       if (btn.dataset.href) location.href = btn.dataset.href;
     });
     overlay.querySelector('#mark-all-read').onclick = () => {
-      localStorage.setItem('conectTea:readNotifications', JSON.stringify(items.map(i=>i.id)));
-      overlay.querySelectorAll('.notification-item').forEach(i=>i.classList.add('read')); syncNotificationDot();
+      const all = items.map(i=>i.id);
+      saveIds([...readIds(), ...all]); persistRead(all);
+      overlay.querySelectorAll('.notification-item').forEach(i=>i.classList.add('read')); syncNotificationDot(); refreshMarkAll();
       if (typeof showDemoToast === 'function') showDemoToast('Notificações marcadas como lidas.');
     };
+    refreshMarkAll();
+    syncFromServer(); // traz o que foi lido em outro navegador/aparelho e atualiza a lista aberta
   }
 
   document.getElementById('btn-global-search').onclick = openGlobalSearch;
   document.getElementById('btn-notifications').onclick = openNotifications;
+  window.addEventListener('conect:notif-pref', syncNotificationDot); // a tela de Preferências avisa quando o usuário liga/desliga
   syncNotificationDot();
+  syncFromServer();
 
-  document.getElementById('btn-crisis').onclick = () => location.href = 'configuracoes-ferramentas.html?modo=crise';
+  const goCrisis = () => { location.href = 'configuracoes-ferramentas.html?modo=crise'; };
+  document.getElementById('btn-crisis').onclick = goCrisis;
+  document.getElementById('btn-crisis-sb').onclick = goCrisis;
   const menuBtn = document.getElementById('btn-profile-menu');
   const dropdown = document.getElementById('profile-dropdown');
   menuBtn.onclick = (e) => { e.stopPropagation(); dropdown.style.display = dropdown.style.display === 'none' ? 'flex' : 'none'; };
@@ -139,6 +216,9 @@ function renderTopNav(user, activePage) {
 
   document.getElementById('menu-perfil').onclick = () => location.href = 'configuracoes-perfil.html';
   document.getElementById('menu-plano').onclick = () => location.href = 'meu-plano.html';
+  document.getElementById('menu-favoritos').onclick = () => location.href = 'favoritos.html';
+  document.getElementById('menu-historico').onclick = () => location.href = 'historico.html';
+  document.getElementById('menu-ferramentas').onclick = () => location.href = 'configuracoes-ferramentas.html';
   document.getElementById('menu-logout').onclick = logout;
   const adminBtn = document.getElementById('menu-admin');
   if (adminBtn) adminBtn.onclick = () => location.href = 'admin.html';
