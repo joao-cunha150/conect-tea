@@ -1,0 +1,21 @@
+Fontes hospedadas localmente no Conect TEA
+===========================================
+
+Os arquivos .woff2 desta pasta são o subconjunto "latin" (inclui todos os acentos do português)
+das famílias abaixo, obtidas do Google Fonts. Cada família é publicada sob a
+SIL Open Font License, Version 1.1 (https://openfontlicense.org), que permite uso, cópia e
+redistribuição, inclusive em projetos comerciais, desde que mantido este aviso.
+
+  Inter ............. © The Inter Project Authors          (inter-variavel.woff2)
+  Inter Tight ....... © The Inter Tight Project Authors    (inter-tight-variavel.woff2)
+  IBM Plex Mono ..... © IBM Corp.                          (ibm-plex-mono-500.woff2, ibm-plex-mono-600.woff2)
+  Instrument Serif .. © The Instrument Serif Project Authors (instrument-serif-400.woff2, instrument-serif-italic-400.woff2)
+
+Uso no projeto:
+  - Inter .............. texto da interface e de leitura
+  - Inter Tight ........ títulos e números grandes (exibição)
+  - Instrument Serif ... acento itálico, de forma moderada (uma palavra de destaque em títulos selecionados)
+  - IBM Plex Mono ...... números, rótulos e metadados
+
+Os textos completos de cada licença acompanham as páginas das famílias no Google Fonts.
+Confirme a licença vigente de cada família antes de qualquer distribuição comercial.
