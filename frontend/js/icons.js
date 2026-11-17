@@ -2,7 +2,7 @@
 // Ícones SVG simples (estilo outline), sem dependências externas
 // ============================================================
 function svgIcon(paths, size = 18) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 }
 
 const ICONS = {
@@ -72,41 +72,58 @@ const ICONS = {
 };
 
 // ============================================================
-// Quebra-cabeça da marca (V10) — 4 peças com encaixes reais,
-// geradas por código: bordas "macho/fêmea" compartilhadas,
-// gradiente, brilho e sombra. Substitui o ícone antigo em todo o site.
+// Quebra-cabeça da marca ("Encaixe") — peças planas encaixadas com folga.
+// Cada peça = quadrado arredondado + "pinos" (círculos) − "encaixes" (círculos recortados por máscara).
+//
+// Cada desenho gerado leva seus PRÓPRIOS identificadores (máscara e gradiente): um SVG nunca depende das
+// definições de outro. (Se dependesse e o primeiro estivesse oculto com display:none, o logotipo sumiria
+// dos demais.) Por isso ICONS.logoPuzzle é um "getter": cada leitura gera um desenho novo.
+//
+// ConectPieces.piece() também é usado por js/art.js (ilustrações).
 // ============================================================
 (function () {
-  const S = 100; // lado de cada peça
-  // bordas [topo, direita, baixo, esquerda]: 0 reta, 1 sai, -1 entra
-  const PIECES = [
-    { x: 0, y: 0, e: [0, 1, -1, 0], c1: '#4F8DFF', c2: '#1F55D8' },   // azul
-    { x: 1, y: 0, e: [0, 0, 1, -1], c1: '#FFCB57', c2: '#F0A11C' },   // amarelo
-    { x: 0, y: 1, e: [1, 1, 0, 0], c1: '#5CCB8A', c2: '#2E9E62' },    // verde
-    { x: 1, y: 1, e: [-1, 0, 0, -1], c1: '#FF9A86', c2: '#EE6A58' },  // coral
-  ];
-  function edge(ax, ay, bx, by, k) {
-    if (!k) return `L${bx} ${by}`;
-    const dx = (bx - ax) / S, dy = (by - ay) / S, nx = dy, ny = -dx;
-    const P = (u, v) => `${(ax + dx * S * u + nx * S * v * k).toFixed(2)} ${(ay + dy * S * u + ny * S * v * k).toFixed(2)}`;
-    return `L${P(0.38, 0)} C${P(0.41, 0.05)} ${P(0.36, 0.09)} ${P(0.33, 0.14)} C${P(0.27, 0.25)} ${P(0.39, 0.34)} ${P(0.5, 0.34)} C${P(0.61, 0.34)} ${P(0.73, 0.25)} ${P(0.67, 0.14)} C${P(0.64, 0.09)} ${P(0.59, 0.05)} ${P(0.62, 0)} L${bx} ${by}`;
+  let uid = 0;
+  const PAD = 120;
+
+  // p: { x, y, s, rx, fill: [cor1, cor2] | fillRaw, knobs: [[cx, cy, r]], notches: [[cx, cy, r]], gloss, rot, opacity }
+  function piece(p) {
+    const id = 'cp' + (++uid), s = p.s, rx = p.rx == null ? s * 0.13 : p.rx;
+    const knobs = (p.knobs || []).map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff"/>`).join('');
+    const notches = (p.notches || []).map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#000"/>`).join('');
+    const paint = p.fillRaw ? `fill="${p.fillRaw}"` : `fill="url(#${id}g)"`;
+    const grad = p.fillRaw ? '' : `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.fill[0]}"/><stop offset="1" stop-color="${p.fill[1]}"/></linearGradient>`;
+    const glossDef = p.gloss ? `<linearGradient id="${id}s" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${p.gloss}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>` : '';
+    const box = `x="${p.x - PAD}" y="${p.y - PAD}" width="${s + PAD * 2}" height="${s + PAD * 2}"`;
+    const tr = p.rot ? ` transform="rotate(${p.rot} ${p.x + s / 2} ${p.y + s / 2})"` : '';
+    const op = p.opacity ? ` opacity="${p.opacity}"` : '';
+    return `<defs>${grad}${glossDef}<mask id="${id}" maskUnits="userSpaceOnUse" ${box}><rect x="${p.x}" y="${p.y}" width="${s}" height="${s}" rx="${rx}" fill="#fff"/>${knobs}${notches}</mask></defs>` +
+      `<g${tr}${op}><rect ${box} ${paint} mask="url(#${id})"/>${p.gloss ? `<rect ${box} fill="url(#${id}s)" mask="url(#${id})"/>` : ''}</g>`;
   }
-  function piecePath(p) {
-    const x = p.x * S, y = p.y * S;
-    const [t, r, b, l] = p.e;
-    return `M${x} ${y}${edge(x, y, x + S, y, t)}${edge(x + S, y, x + S, y + S, r)}${edge(x + S, y + S, x, y + S, b)}${edge(x, y + S, x, y, l)}Z`;
+
+  // Logotipo: as 4 cores da marca (azul, âmbar, verde e coral), em peças planas encaixadas com folga.
+  function logoSvg(size, cls) {
+    const S = 100, G = 8, O = 10, K = 16, N = 19, RX = 18;
+    const A = { x: 0, y: 0, s: S, rx: RX, fill: ['#3D7BFF', '#1F5FE0'], knobs: [[S + O, S / 2, K], [S / 2, S + O, K]] };
+    const B = { x: S + G, y: 0, s: S, rx: RX, fill: ['#FFD27A', '#F2B84B'], notches: [[S + O, S / 2, N]], knobs: [[S + G + S / 2, S + O, K]] };
+    const C = { x: 0, y: S + G, s: S, rx: RX, fill: ['#6AD3A0', '#3FAE7B'], notches: [[S / 2, S + O, N]], knobs: [[S + O, S + G + S / 2, K]] };
+    const D = { x: S + G, y: S + G, s: S, rx: RX, fill: ['#FF9A86', '#EE6F5A'], notches: [[S + O, S + G + S / 2, N], [S + G + S / 2, S + O, N]] };
+    return `<svg class="${cls}" viewBox="-4 -4 216 216" width="${size}" height="${size}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${[A, B, C, D].map(piece).join('')}</svg>`;
   }
-  window.conectPuzzleSvg = function (cls = 'conect-logo-puzzle') {
-    const gap = 2.5;
-    const defs = PIECES.map((p, i) => `<linearGradient id="cpg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c1}"/><stop offset="1" stop-color="${p.c2}"/></linearGradient>`).join('')
-      + '<linearGradient id="cpgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-      + '<filter id="cpsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>';
-    const shapes = PIECES.map((p, i) => {
-      const d = piecePath(p);
-      const tx = (p.x ? gap : -gap), ty = (p.y ? gap : -gap);
-      return `<g transform="translate(${tx} ${ty})"><path d="${d}" fill="url(#cpg${i})" stroke="rgba(0,0,0,.28)" stroke-width="1.2" stroke-linejoin="round"/><path d="${d}" fill="url(#cpgloss)"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" transform="translate(.8 .8)" stroke-linejoin="round"/></g>`;
-    }).join('');
-    return `<svg class="${cls}" viewBox="-42 -42 284 284" width="40" height="40" aria-hidden="true"><defs>${defs}</defs><g filter="url(#cpsh)" transform="rotate(-5 100 100)">${shapes}</g></svg>`;
-  };
-  ICONS.logoPuzzle = window.conectPuzzleSvg();
+
+  window.ConectPieces = { piece };
+  window.conectPuzzleSvg = function (cls = 'conect-logo-puzzle') { return logoSvg(40, cls); };
+  Object.defineProperty(ICONS, 'logoPuzzle', { enumerable: true, configurable: true, get() { return logoSvg(34, 'conect-logo-puzzle'); } });
+
+  // Ícones novos (mesmo estilo de traço dos demais)
+  Object.assign(ICONS, {
+    x: svgIcon('<path d="M18 6 6 18M6 6l12 12"/>'),
+    check: svgIcon('<path d="m5 12.5 4.5 4.5L19 7"/>'),
+    sparkles: svgIcon('<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/>'),
+    menu: svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    more: svgIcon('<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'),
+    chevronRight: svgIcon('<path d="m9 6 6 6-6 6"/>'),
+    chevronLeft: svgIcon('<path d="m15 6-6 6 6 6"/>'),
+    arrowRight: svgIcon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    filter: svgIcon('<path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4z"/>'),
+  });
 })();
