@@ -5,23 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Início — Conect TEA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/conect-v12.css?v=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/conect-v12.css?v=2" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#3767B5" />
 </head>
 <body>
   <div id="topnav"></div>
   <main class="app-main dash">
-    <header class="ph" aria-labelledby="dash-title">
-      <div class="ph-text">
+    <header class="hero" aria-labelledby="dash-title">
+      <div class="hero-copy">
         <span class="eyebrow">Seu painel</span>
         <h1 id="dash-title">Bem-vindo(a)</h1>
         <p id="dash-summary">Carregando o resumo da sua atividade…</p>
+        <div class="hero-actions">
+          <a class="btn btn-light" href="chat.html?novo=1">Conversar com a IA</a>
+          <a class="btn btn-outline" href="biblioteca.html">Explorar a Biblioteca</a>
+        </div>
       </div>
-      <div class="ph-actions">
-        <a class="vx-btn vx-btn-primary" href="chat.html?novo=1">Conversar com a IA</a>
-        <a class="vx-btn" href="biblioteca.html">Explorar a Biblioteca</a>
+
+      <!-- Arte decorativa: peças do quebra-cabeça ligadas por linhas de circuito formando uma rede.
+           Os traços aparecem uma única vez, devagar; com "reduzir movimento" ou Conforto sensorial ficam parados. -->
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 460 280" focusable="false">
+          <g>
+            <path class="ln" pathLength="1" d="M114 62H170V138H221"/>
+            <path class="ln" pathLength="1" d="M362 92V140H239"/>
+            <path class="ln" pathLength="1" d="M336 208H280V146H237"/>
+            <path class="ln" pathLength="1" d="M102 180V152H223"/>
+          </g>
+          <rect class="ghost" x="196" y="14" width="56" height="56" rx="10"/>
+          <rect class="ghost" x="212" y="212" width="56" height="56" rx="10"/>
+          <circle class="hub" cx="230" cy="140" r="9"/>
+          <circle class="nd" cx="230" cy="140" r="3.5"/>
+          <circle class="nd" cx="170" cy="62" r="3"/><circle class="nd" cx="170" cy="138" r="3"/>
+          <circle class="nd" cx="362" cy="140" r="3"/><circle class="nd" cx="280" cy="208" r="3"/>
+          <circle class="nd" cx="280" cy="146" r="3"/><circle class="nd" cx="102" cy="152" r="3"/>
+          <g class="pc"><rect class="p-blue" x="40" y="30" width="64" height="64" rx="12"/><circle class="p-blue" cx="104" cy="62" r="10"/></g>
+          <g class="pc"><rect class="p-amber" x="330" y="18" width="64" height="64" rx="12"/><circle class="p-amber" cx="362" cy="82" r="10"/></g>
+          <g class="pc"><rect class="p-green" x="346" y="176" width="64" height="64" rx="12"/><circle class="p-green" cx="346" cy="208" r="10"/></g>
+          <g class="pc"><rect class="p-coral" x="70" y="190" width="64" height="64" rx="12"/><circle class="p-coral" cx="102" cy="190" r="10"/></g>
+        </svg>
       </div>
       <span id="hero-logo" hidden></span>
     </header>
