@@ -1,88 +1,116 @@
 /* =====================================================================
-   CONECT TEA — V12 · Sistema de design "Calma estruturada" + toque tecnológico
+   CONECT TEA — V12 · Sistema de design "Encaixe"
    Folha ÚNICA e autônoma: substitui styles.css + conect-v10.css + conect-v11.css
    (os arquivos antigos continuam no disco, mas as páginas não os usam mais).
 
-   Princípios
-   · Azul-marinho e azul para estrutura e ação; ciano só como acento secundário.
-   · Inter no texto. IBM Plex Mono APENAS em números, rótulos e metadados.
-   · Linhas de 1px no lugar de sombras; brilho sutil só em foco, hover e hero.
-   · Movimento mínimo (120–180ms), sempre desligado com "reduzir movimento".
-   · Contraste AA em texto e controles; foco sempre visível; alvos de toque de 44px.
-   · Conforto sensorial: html[data-comfort="calm|minimal"] reduz grade, brilho,
-     saturação e animações (o seletor chega na Etapa 6; os ganchos já existem aqui).
+   Ideia central: o quebra-cabeça. Peças que se encaixam, com folga e precisão.
+   · Papel quente + azul profundo; azul vivo só para ação; ciano como acento secundário.
+   · Inter Tight (títulos e números grandes) · Inter (texto) · IBM Plex Mono (números, rótulos, metadados)
+     · Instrument Serif itálico (acento MODERADO: uma palavra de destaque em títulos selecionados).
+   · Fontes hospedadas em /fonts (sem pedidos a servidores externos), com fontes do sistema como reserva.
+   · Botões em pílula com tamanho conforme a função; alvo de toque de 44px onde couber.
+   · Brilho sutil só em foco, hover e hero. Nada pisca; nada se repete.
+   · Conforto sensorial: html[data-comfort="calm|minimal"] reduz brilho, saturação, texturas e animações.
    ===================================================================== */
+
+/* ---------- 0. Fontes locais ---------- */
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-variavel.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter Tight'; src: url('../fonts/inter-tight-variavel.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/ibm-plex-mono-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/instrument-serif-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/instrument-serif-italic-400.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Reservas com métricas ajustadas (reduzem o "salto" de layout enquanto a fonte carrega; valores aproximados) */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Tight Fallback'; src: local('Arial'); size-adjust: 100%; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; }
 
 /* ---------- 1. Tokens ---------- */
 :root {
   color-scheme: light;
 
   /* Marca */
-  --navy: #142B4A;
-  --brand: #2864B8;
-  --brand-hover: #1F559F;
-  --brand-ink: #1B4A8F;
-  --brand-soft: #EAF2FC;
-  --brand-soft-2: #D4E3F8;
-  --brand-100: #EAF2FC;
-  --brand-text: #2864B8;      /* azul usado como TEXTO/link (no escuro fica mais claro) */
+  --midnight: #06142B;
+  --navy: #0B2447;
+  --brand: #1F5FE0;            /* azul "Encaixe": ação e links (branco sobre ele: 5,6:1) */
+  --brand-hover: #1A4FC0;
+  --brand-ink: #173E9E;
+  --brand-soft: #E8F0FC;
+  --brand-soft-2: #D3E2FA;
+  --brand-100: #E8F0FC;
+  --brand-text: #1F5FE0;       /* azul usado como TEXTO/link (no escuro fica mais claro) */
   --on-brand: #FFFFFF;
+  --brand-vivid: #3D7BFF;      /* só para formas grandes, nunca para texto */
 
-  /* Acento secundário (ciano): linhas, brilho e destaques pequenos */
+  /* Acento secundário (ciano) e calor (âmbar) */
   --accent: #0B84A5;
   --accent-text: #0A7391;
   --accent-soft: #E3F4F9;
   --accent-glow: rgba(11, 132, 165, .22);
+  --sky: #62D2F0;              /* ciano para uso SOBRE fundos escuros */
+  --amber: #F2B84B;
 
-  /* Neutros */
-  --bg: #F5F7FA;
+  /* Papel e neutros (papel quente no lugar do branco puro) */
+  --bg: #F6F4EF;
   --surface: #FFFFFF;
   --surface-solid: #FFFFFF;
-  --surface-2: #EEF2F7;
-  --surface-3: #E3E9F1;
-  --border: #E1E7EF;          /* separa cartões (decorativa) */
-  --border-strong: #C5CFDC;   /* divisórias e hover */
-  --control-border: #8A96A8;  /* contorno de campos e controles (≥3:1) */
-  --ink: #202B3C;
-  --ink-soft: #4A5A70;
-  --ink-faint: #5B6A80;
+  --surface-2: #EDE9DF;
+  --surface-3: #E3DED2;
+  --border: #DDD8CB;           /* separa cartões e faixas (decorativa) */
+  --border-strong: #C6BFAE;    /* divisórias e hover */
+  --control-border: #8A94A6;   /* contorno de campos e controles (≥3:1) */
+  --ink: #0F1E36;
+  --ink-soft: #44516A;
+  --ink-faint: #5B6880;
 
   /* Estados */
   --ok: #1F7A4D;      --ok-soft: #E4F5EC;
   --warn: #8A5A00;    --warn-soft: #FFF3D9;
   --danger: #B3261E;  --danger-soft: #FCEBE9;
 
-  /* Cores de tema/formato (parcimônia): as 4 da marca */
+  /* Cores de tema/formato: as 4 da marca, com parcimônia */
   --pillar-coral: #E5604C;
   --pillar-green: #2E9B64;
   --pillar-blue: #3F72E0;
   --pillar-amber: #D99218;
 
   /* Forma */
-  --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-pill: 999px;
+  --r-xs: 8px; --r-sm: 12px; --r-field: 14px; --r-md: 18px; --r-lg: 28px; --r-xl: 36px; --r-pill: 999px;
 
-  /* Alturas de controle (alvo de toque de 44px) */
-  --h-control: 44px;
+  /* Alturas de controle (pílulas): conforme a função e a tela. Alvo de toque de 44px onde couber. */
   --h-compact: 36px;   /* só onde 44px não cabe; ganha área de toque de 44px por ::after */
-  --h-large: 48px;     /* login, cadastro e chamadas principais */
+  --h-control: 44px;   /* ações do aplicativo */
+  --h-large: 52px;     /* formulários no celular, entrar e cadastrar */
+  --h-xl: 60px;        /* chamadas de destaque (páginas públicas, desktop) */
 
   /* Elevação: só camadas flutuantes. Cartões usam linha + brilho sutil no hover */
-  --sh-1: 0 1px 2px rgba(20, 43, 74, .06);
-  --sh-2: 0 8px 24px -8px rgba(20, 43, 74, .18);
-  --sh-3: 0 18px 48px -12px rgba(20, 43, 74, .30);
+  --sh-1: 0 1px 2px rgba(15, 30, 54, .06);
+  --sh-2: 0 10px 28px -10px rgba(15, 30, 54, .20);
+  --sh-3: 0 22px 56px -14px rgba(6, 20, 43, .34);
   --hover-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent), 0 10px 26px -12px var(--accent-glow);
-  --ring: 0 0 0 3px rgba(40, 100, 184, .26), 0 0 14px 1px var(--accent-glow);
+  --ring: 0 0 0 3px rgba(31, 95, 224, .26), 0 0 14px 1px var(--accent-glow);
 
-  /* Fundo técnico (grade de baixíssimo contraste) */
-  --grid-line: rgba(20, 43, 74, .045);
-  --grid-size: 32px;
-  --bg-glow: rgba(11, 132, 165, .09);   /* halo ciano muito suave no topo da página */
+  /* Texturas (só decoram fundos escuros e faixas de abertura) */
+  --grid-line: rgba(255, 255, 255, .06);
+  --grid-size: 28px;
+  --bg-glow: rgba(11, 132, 165, .09);
 
   /* Tipografia */
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Inter Tight', 'Inter Tight Fallback', 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-15: 15px; --fs-16: 16px; --fs-18: 18px; --fs-24: 24px;
-  --fs-display: clamp(28px, 3.2vw, 40px);
+  --fs-read: 18px;                                   /* leitura longa e chat */
+  --fs-h1: clamp(32px, 3.4vw, 44px);                 /* título de página do aplicativo */
+  --fs-display: clamp(28px, 3.2vw, 40px);            /* abertura compacta */
+  --fs-display-xl: clamp(44px, 7vw, 96px);           /* páginas públicas */
+  --fs-display-2xl: clamp(52px, 9.4vw, 128px);       /* chamada final */
 
   /* Estrutura */
   --sb-w: 256px;
@@ -93,42 +121,43 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --navy: #0E1F38;
-  --brand: #2864B8;
-  --brand-hover: #3574CE;
-  --brand-ink: #A9C8F5;
-  --brand-soft: #16294A;
-  --brand-soft-2: #1F3868;
-  --brand-100: #16294A;
-  --brand-text: #6FA3F0;
+  --midnight: #040E1F;
+  --navy: #0A1F3F;
+  --brand: #1F5FE0;
+  --brand-hover: #3573EC;
+  --brand-ink: #BBD3FF;
+  --brand-soft: #12305F;
+  --brand-soft-2: #1B4283;
+  --brand-100: #12305F;
+  --brand-text: #7DA9FF;
 
-  --accent: #3CC0DD;
-  --accent-text: #5CCBE3;
-  --accent-soft: #0F2F3D;
-  --accent-glow: rgba(60, 192, 221, .22);
+  --accent: #62D2F0;
+  --accent-text: #62D2F0;
+  --accent-soft: #0C2E3F;
+  --accent-glow: rgba(98, 210, 240, .22);
 
-  --bg: #0B1424;
-  --surface: #111F36;
-  --surface-solid: #111F36;
-  --surface-2: #16253F;
-  --surface-3: #1F3150;
-  --border: #243A5C;
-  --border-strong: #34507A;
-  --control-border: #5F7499;
-  --ink: #E8EEF7;
-  --ink-soft: #B3C0D4;
-  --ink-faint: #8C9BB3;
+  --bg: #06142B;
+  --surface: #0B1D3A;
+  --surface-solid: #0B1D3A;
+  --surface-2: #10264A;
+  --surface-3: #173260;
+  --border: #1C3560;
+  --border-strong: #2A4A80;
+  --control-border: #6A83AD;
+  --ink: #EAF0FA;
+  --ink-soft: #B4C2DA;
+  --ink-faint: #8EA0BE;
 
   --ok: #5FD39B;      --ok-soft: #10281E;
   --warn: #F2B94B;    --warn-soft: #2D2310;
   --danger: #FF8D80;  --danger-soft: #331715;
 
   --sh-1: 0 1px 2px rgba(0, 0, 0, .4);
-  --sh-2: 0 8px 24px -8px rgba(0, 0, 0, .45);
-  --sh-3: 0 18px 48px -12px rgba(0, 0, 0, .6);
-  --ring: 0 0 0 3px rgba(111, 163, 240, .34), 0 0 14px 1px var(--accent-glow);
-  --grid-line: rgba(143, 170, 214, .05);
-  --bg-glow: rgba(60, 192, 221, .07);
+  --sh-2: 0 10px 28px -10px rgba(0, 0, 0, .5);
+  --sh-3: 0 22px 56px -14px rgba(0, 0, 0, .65);
+  --ring: 0 0 0 3px rgba(125, 169, 255, .36), 0 0 14px 1px var(--accent-glow);
+  --grid-line: rgba(143, 170, 214, .07);
+  --bg-glow: rgba(98, 210, 240, .07);
 }
 
 /* ---------- 2. Base ---------- */
@@ -136,17 +165,17 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scrollbar-gutter: stable; }
 body {
   position: relative; margin: 0; min-height: 100vh;
-  font: 400 var(--fs-15)/1.6 var(--font); letter-spacing: -.003em;
+  font: 400 var(--fs-16)/1.6 var(--font); letter-spacing: -.003em;
   color: var(--ink); background: var(--bg);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   font-feature-settings: 'cv11', 'ss01';
 }
-h1, h2, h3, h4, h5 { margin: 0; color: var(--ink); font-weight: 600; letter-spacing: -.018em; line-height: 1.3; }
-h1 { font-size: var(--fs-24); line-height: 1.25; letter-spacing: -.025em; }
-h2 { font-size: var(--fs-18); letter-spacing: -.02em; }
-h3 { font-size: var(--fs-16); }
-h4 { font-size: var(--fs-15); letter-spacing: -.01em; }
-p { margin: 0; color: var(--ink-soft); }
+h1, h2, h3, h4, h5 { margin: 0; color: var(--ink); font-family: var(--display); font-weight: 650; letter-spacing: -.012em; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: var(--fs-h1); letter-spacing: -.03em; line-height: 1.05; overflow-wrap: break-word; hyphens: auto; }
+h2 { font-size: var(--fs-24); letter-spacing: -.02em; }
+h3 { font-size: var(--fs-18); letter-spacing: -.01em; }
+h4 { font-size: var(--fs-16); letter-spacing: -.005em; }
+p { margin: 0; color: var(--ink-soft); text-wrap: pretty; }
 a { color: var(--brand-text); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -163,9 +192,13 @@ small { font-size: var(--fs-13); }
 :focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; box-shadow: 0 0 14px 2px var(--accent-glow); }
 @media (forced-colors: active) { :focus-visible { outline: 2px solid CanvasText; } }
 
+/* Títulos de exibição e acento serifado (uso MODERADO: no máximo uma palavra de destaque em títulos selecionados) */
+.display { font-family: var(--display); font-weight: 650; letter-spacing: -.04em; line-height: .98; font-size: var(--fs-display-xl); }
+em.s, .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.012em; }
+
 /* Rótulos e metadados: IBM Plex Mono (só aqui, em números e metadados — nunca em texto corrido) */
 .eyebrow, .vx-eyebrow, .lx-label {
-  display: block; font: 500 var(--fs-12)/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint);
+  display: block; font: 500 var(--fs-12)/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint);
 }
 .vx-eyebrow { color: var(--brand-text); }
 .muted-copy { color: var(--ink-faint); font-size: var(--fs-14); }
@@ -279,57 +312,72 @@ body.has-shell { padding-left: var(--sb-w); padding-bottom: 0; }
 .vx-section { display: grid; gap: 16px; }
 .vx-note { padding: 18px 20px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); text-align: center; color: var(--ink-faint); grid-column: 1 / -1; }
 
-/* ---------- 4. Botões ---------- */
+/* ---------- 4. Botões em pílula (tamanho conforme a função e a tela) ---------- */
 .btn, .vx-btn, .confirm-modal-btn, .hm2-btn, .dash-ai-btn, .tools-tab, .cc-text-btn, .rc-edit {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--h-control); padding: 0 16px;
-  border: 1px solid var(--control-border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink);
-  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--h-control); padding: 0 22px;
+  border: 1px solid var(--control-border); border-radius: var(--r-pill); background: var(--surface); color: var(--ink);
+  font: 600 var(--fs-15)/1 var(--font); letter-spacing: -.005em; white-space: nowrap; cursor: pointer;
   transition: background var(--t), border-color var(--t), color var(--t), box-shadow var(--t);
 }
 .btn:hover, .vx-btn:hover, .confirm-modal-btn:hover, .hm2-btn:hover, .dash-ai-btn:hover, .tools-tab:hover, .cc-text-btn:hover, .rc-edit:hover {
   background: var(--surface-2); text-decoration: none; color: var(--ink);
 }
-.btn svg, .vx-btn svg { width: 16px; height: 16px; }
+.btn svg, .vx-btn svg { width: 17px; height: 17px; }
 .btn-primary, .vx-btn-primary, .confirm-modal-btn.confirm {
   background: var(--brand); border-color: var(--brand); color: var(--on-brand);
 }
 .btn-primary:hover, .vx-btn-primary:hover, .confirm-modal-btn.confirm:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: var(--on-brand); }
 .btn-ghost { background: transparent; border-color: var(--control-border); }
+.btn-dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn-dark:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+/* Sobre fundos escuros (hero, painéis, páginas públicas) */
+.btn-light { background: #fff; border-color: #fff; color: var(--midnight); }
+.btn-light:hover { background: var(--brand-soft); border-color: var(--brand-soft); color: var(--midnight); }
+.btn-outline-light { background: transparent; border-color: rgba(255, 255, 255, .42); color: #fff; }
+.btn-outline-light:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 .btn-danger, .confirm-modal-btn.confirm.danger, .confirm-modal-btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 :root[data-theme='dark'] .btn-danger, :root[data-theme='dark'] .confirm-modal-btn.confirm.danger { color: #1B0B09; }
 .btn-danger:hover, .confirm-modal-btn.confirm.danger:hover { filter: brightness(.94); background: var(--danger); }
 .danger-outline { border-color: var(--danger); color: var(--danger); }
-.btn-sm { min-height: var(--h-compact); padding: 0 12px; font-size: 13px; }
+/* Tamanhos */
+.btn-sm { min-height: var(--h-compact); padding: 0 16px; font-size: var(--fs-13); }
+.btn-lg { min-height: var(--h-large); padding: 0 30px; font-size: var(--fs-16); }
+.btn-xl { min-height: var(--h-xl); padding: 0 36px; font-size: 17px; }
 .btn-block { width: 100%; min-height: var(--h-large); }
 .btn:disabled, .vx-btn:disabled, button:disabled { opacity: .55; cursor: not-allowed; }
 .btn-primary:active, .vx-btn-primary:active { transform: translateY(1px); }
+@media (max-width: 640px) {
+  .btn-xl { min-height: 56px; padding: 0 28px; }
+  .btn-lg, .btn-xl { width: 100%; }   /* chamadas de destaque ocupam a largura no celular */
+}
 
 /* ---------- 5. Formulários ---------- */
-.label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.label { display: block; margin-bottom: 7px; font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
 .input, select.input, textarea.input, .vx-search input, .lx-filters select, .admin-table select, .cc-search input {
-  width: 100%; min-height: var(--h-control); padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--r-sm);
-  background: var(--surface); color: var(--ink); font-size: 15px; transition: border-color var(--t), box-shadow var(--t);
+  width: 100%; min-height: var(--h-control); padding: 0 16px; border: 1.5px solid var(--control-border); border-radius: var(--r-field);
+  background: var(--surface); color: var(--ink); font-size: var(--fs-16); transition: border-color var(--t), box-shadow var(--t);
 }
-textarea.input { padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.input-lg { min-height: var(--h-large); border-radius: 16px; font-size: 17px; }
+textarea.input { padding: 12px 16px; line-height: 1.5; resize: vertical; }
 .input::placeholder, input::placeholder, textarea::placeholder { color: var(--ink-faint); opacity: 1; }
 .input:hover { border-color: var(--ink-faint); }
 .input:focus, .input:focus-visible, .vx-search input:focus, select:focus-visible { border-color: var(--brand); box-shadow: var(--ring); outline: none; }
 .input:disabled { background: var(--surface-2); color: var(--ink-faint); cursor: not-allowed; }
-select, .lx-filters select, select.input { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer;
+select, .lx-filters select, select.input { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2365708A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 10px center; }
+  background-repeat: no-repeat; background-position: right 12px center; }
 .icon-input { position: relative; }
-.icon-input .input { padding-left: 38px; }
-.field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: grid; color: var(--ink-faint); pointer-events: none; }
-.field-icon svg { width: 16px; height: 16px; }
-.password-toggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-faint); border-radius: var(--r-sm); }
+.icon-input .input { padding-left: 44px; }
+.field-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: grid; color: var(--ink-faint); pointer-events: none; }
+.field-icon svg { width: 18px; height: 18px; }
+.password-toggle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink-faint); border-radius: var(--r-pill); }
 .password-toggle:hover { color: var(--ink); background: var(--surface-2); }
-.password-toggle svg { width: 17px; height: 17px; }
-.icon-input .password-toggle ~ .input, .icon-input:has(.password-toggle) .input { padding-right: 40px; }
-.field-hint { margin-top: 6px; font-size: 13px; color: var(--ink-faint); }
-.form-grid { display: grid; gap: 16px; }
+.password-toggle svg { width: 18px; height: 18px; }
+.icon-input .password-toggle ~ .input, .icon-input:has(.password-toggle) .input { padding-right: 46px; }
+.field-hint { margin-top: 6px; font-size: var(--fs-13); color: var(--ink-faint); }
+.form-grid { display: grid; gap: 18px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
 input[type='range'] { accent-color: var(--brand); }
 
@@ -337,11 +385,12 @@ input[type='range'] { accent-color: var(--brand); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
 .empty-state { display: grid; justify-items: center; gap: 10px; padding: 56px 20px; text-align: center; color: var(--ink-faint); }
 .empty-state svg { width: 40px; height: 40px; padding: 10px; box-sizing: content-box; border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-faint); }
+.empty-state svg.art-empty { width: min(300px, 80%); height: auto; padding: 0; background: none; border-radius: 0; }
 .empty-state p { max-width: 38ch; }
-.skeleton-line { background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 6px; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+/* Carregamento: bloco estático (sem brilho que corre em laço, por conforto sensorial) */
+.skeleton-line { background: var(--surface-2); border-radius: 6px; }
 
-.alert { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; margin-bottom: 14px; border-radius: var(--r-sm); border: 1px solid; font-size: 14px; line-height: 1.45; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; margin-bottom: 14px; border-radius: var(--r-sm); border: 1px solid; font-size: var(--fs-14); line-height: 1.45; }
 .alert svg { width: 18px; height: 18px; margin-top: 1px; }
 .alert-error { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); }
 .alert-success { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
@@ -499,7 +548,7 @@ input[type='range'] { accent-color: var(--brand); }
 .lx-empty h3 { font-size: 18px; }
 
 .vx-explore-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.vx-explore-hero h1 { font-size: 24px; margin: 8px 0 8px; }
+.vx-explore-hero h1 { font-size: var(--fs-h1); margin: 8px 0 8px; }
 .vx-explore-hero h2 { font-size: 18px; }
 .vx-explore-hero p { max-width: 60ch; }
 .tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
@@ -524,7 +573,7 @@ input[type='range'] { accent-color: var(--brand); }
 
 /* ---------- 10. Painel (Início) ---------- */
 .dash-root { display: grid; gap: 24px; }
-.dash-skel { height: 110px; border-radius: var(--r-md); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.dash-skel { height: 110px; border-radius: var(--r-md); background: var(--surface-2); }
 .dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 .dash-stat { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; background: var(--surface); color: var(--ink); transition: background var(--t); }
 a.dash-stat:hover { background: var(--surface-2); text-decoration: none; }
@@ -641,7 +690,7 @@ a.dash-stat:hover { background: var(--surface-2); text-decoration: none; }
 .cc-row.user { justify-content: flex-end; }
 .cc-col { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
 .cc-row.user .cc-col { justify-items: end; max-width: 82%; }
-.cc-bubble { font-size: 15px; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.cc-bubble { font-size: var(--fs-read); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
 .cc-row.user .cc-bubble { padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--brand); color: var(--on-brand); }
 .cc-bubble > :first-child { margin-top: 0; }
 .cc-bubble p { color: inherit; margin: 0 0 10px; }
@@ -681,7 +730,7 @@ a.dash-stat:hover { background: var(--surface-2); text-decoration: none; }
 .ax > *:not(.ax-related) { max-width: 760px; }
 .ax-back { justify-self: start; min-height: var(--h-compact); }
 .ax-head { display: grid; gap: 12px; }
-.ax-head h1 { font-size: var(--fs-24); }
+.ax-head h1 { font-size: var(--fs-h1); }
 .ax-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ax-lead { font-size: 18px; line-height: 1.6; color: var(--ink-soft); }
 .ax-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-faint); }
@@ -703,14 +752,14 @@ a.dash-stat:hover { background: var(--surface-2); text-decoration: none; }
 .ax-preview-hint { font-size: 13px; color: var(--ink-faint); }
 .ax-preview { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
 .ax-body-title { margin-bottom: 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
-.ax-body p { margin: 0 0 16px; font-size: 16px; line-height: 1.75; color: var(--ink); }
+.ax-body p { margin: 0 0 16px; font-size: var(--fs-read); line-height: 1.7; color: var(--ink); }
 .ax-disclaimer { padding: 4px 0 4px 14px; border-left: 2px solid var(--border-strong); font-size: 14px; line-height: 1.6; color: var(--ink-faint); }
 .ax-related { display: grid; gap: 14px; margin-top: 10px; padding-top: 28px; border-top: 1px solid var(--border); }
 .ax-related h3 { font-size: 18px; }
 
 /* ---------- 13. Meu Plano ---------- */
 .plan-hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; margin-bottom: 20px; padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
-.plan-hero h1 { margin: 8px 0; font-size: 24px; }
+.plan-hero h1 { margin: 8px 0; font-size: var(--fs-h1); }
 .plan-hero p { max-width: 62ch; }
 .plan-progress-ring { --progress: 0; position: relative; width: 104px; height: 104px; flex: none; display: grid; place-content: center; text-align: center; border-radius: 50%;
   background: conic-gradient(var(--brand) calc(var(--progress) * 1%), var(--surface-3) 0); }
@@ -1063,6 +1112,10 @@ p a:not([class]), .dash-none a, .dash-more a, .dash-note a, .muted-copy a, .auth
 a.btn, a.vx-btn, a.dash-ai-btn, a.tx, a.fx, a.rc-body, a.sb-link, a.global-result, a.dash-stat, a.dash-conv, a.dash-step, a.cc-rel, .mobile-bottom-nav a { color: inherit; }
 a.vx-btn { color: var(--ink); }
 a.btn-primary, a.vx-btn-primary { color: var(--on-brand); }
+a.btn-dark { color: var(--bg); }
+a.btn-light { color: var(--midnight); }
+a.btn-outline-light { color: #fff; }
+a.btn-danger { color: #fff; }
 a.dash-ai-btn { color: var(--navy); }
 a.dash-ai-btn-2 { color: #fff; }
 a.sb-link { color: var(--ink-soft); }
@@ -1093,6 +1146,14 @@ a.auth-panel-brand { color: #fff; }
   .land-nav-actions { gap: 6px; }
   .land-nav-actions .btn-sm { padding: 0 10px; }
 }
+@media (max-width: 400px) {
+  .tb-inner { padding: 0 12px; gap: 2px; }
+  .tb-brand { min-width: 0; gap: 7px; }
+  .tb-brand svg { width: 26px; height: 26px; }
+  .tb-brand span { font-size: 14px; }
+  .lx-filters { grid-template-columns: minmax(0, 1fr); }
+  .lx-filters select:first-child { grid-column: auto; }
+}
 
 /* ---------- 23. Tipografia técnica (IBM Plex Mono só em números, rótulos e metadados) ---------- */
 .sb-group > span, .dash-block h3, .dash-sub, .ax-body-title, .cc-related-label, .admin-table th, .result-kind, .rc-meta,
@@ -1122,18 +1183,6 @@ a.auth-panel-brand { color: #fff; }
 .btn:hover, .vx-btn:hover, .chip:hover, .tools-tab:hover { box-shadow: 0 0 14px -4px var(--accent-glow); }
 .btn-primary:hover, .vx-btn-primary:hover { box-shadow: 0 0 16px -2px var(--accent-glow); }
 .sb-link:hover, .settings-sidebar a:hover, .topnav-dropdown button:hover { box-shadow: none; }
-
-/* ---------- 26. Fundo técnico: grade de baixíssimo contraste + halo ciano suave ---------- */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    radial-gradient(900px 420px at 88% -6%, var(--bg-glow), transparent 70%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: auto, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 180px, transparent 560px);
-  mask-image: linear-gradient(to bottom, #000 0, #000 180px, transparent 560px);
-}
 
 /* ---------- 27. Conforto sensorial (ganchos; o seletor chega na Etapa 6) ----------
    html[data-comfort="calm"]    → sem grade e sem brilho, cores um pouco menos saturadas, sem animações
@@ -1207,3 +1256,18 @@ html.reduce-motion .hero-art *, html.reduce-motion .hero-art *::before { animati
   .hero-actions .btn { flex: 1 1 100%; }
   .hero-art { max-width: 280px; }
 }
+
+/* ---------- 29. Texturas e arte (Encaixe) ----------
+   As texturas só decoram fundos escuros e faixas de abertura. No Conforto sensorial Calmo/Mínimo somem.
+   A arte vetorial (peças, emblemas, estados vazios) é gerada por js/art.js e herda as cores daqui. */
+.tex-dots { background-image: radial-gradient(rgba(255, 255, 255, .16) 1.3px, transparent 1.6px); background-size: 24px 24px; }
+.tex-grid { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: var(--grid-size) var(--grid-size); }
+:root[data-comfort='calm'] .tex-dots, :root[data-comfort='minimal'] .tex-dots,
+:root[data-comfort='calm'] .tex-grid, :root[data-comfort='minimal'] .tex-grid { background-image: none; }
+.art { line-height: 0; }
+.art svg { display: block; width: 100%; height: auto; }
+.art-emblem { width: 100%; height: auto; display: block; }
+:root[data-comfort='minimal'] .art-deco { display: none; }   /* arte puramente decorativa some no modo Mínimo */
+
+/* Selo do logotipo */
+.conect-logo-puzzle { display: block; }
