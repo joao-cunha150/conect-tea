@@ -1,9 +1,9 @@
-const CACHE = 'conect-tea-shell-v5';
+const CACHE = 'conect-tea-shell-v6';
 const APP_SHELL = [
   './', './index.html', './chat.html', './biblioteca.html', './painel.html',
   './explorar.html', './meu-plano.html', './configuracoes-perfil.html',
   './configuracoes-notificacoes.html', './configuracoes-ferramentas.html',
-  './configuracoes-sobre.html', './css/styles.css', './js/api.js', './js/utils.js',
+  './configuracoes-sobre.html', './css/conect-v12.css', './js/api.js', './js/utils.js',
   './js/icons.js', './js/theme.js', './js/topnav.js'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting())));
