@@ -8,114 +8,328 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=3" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#2457D6" />
+<meta name="theme-color" content="#040B1E" />
 </head>
 <body>
-  <script src="js/theme.js?v=2"></script>
+  <script src="js/theme.js?v=3"></script>
+  <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=2"></script>
   <script src="js/icons.js?v=3"></script>
+  <script src="js/scene3d.js?v=1"></script>
   <script src="js/catalog.js?v=1"></script>
 
-  <header class="land-nav">
-    <div class="land-nav-inner">
-      <a href="index.html" class="land-brand" id="landing-brand" aria-label="Conect TEA — início"></a>
-      <div class="land-nav-actions">
-        <a href="entrar.html" class="btn btn-ghost btn-sm">Entrar</a>
-        <a href="cadastro.html" class="btn btn-primary btn-sm">Começar agora</a>
+  <header class="l3-nav">
+    <div class="l3-nav-inner glass">
+      <a href="index.html" class="l3-brand" id="landing-brand" aria-label="Conect TEA — início"></a>
+      <nav class="l3-links" aria-label="Seções da página">
+        <a href="#recursos">Recursos</a><a href="#biblioteca">Biblioteca</a><a href="#conect-ia">Conect IA</a><a href="#ferramentas">Ferramentas</a><a href="#conforto">Conforto</a>
+      </nav>
+      <div class="l3-actions">
+        <span class="l3-comfort-nav" id="comfort-nav"></span>
+        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro" onclick="toggleTheme()"><span id="theme-icon"></span></button>
+        <a href="entrar.html" class="btn btn-sm l3-enter">Entrar</a>
+        <a href="cadastro.html" class="btn btn-primary btn-sm"><span>Começar<span class="l3-more"> agora</span></span></a>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="land-hero">
-      <span class="land-pill" id="land-pill"></span>
-      <h1>Conectando famílias ao <em>conhecimento sobre autismo</em></h1>
-      <p class="land-lead">Informação confiável, assistente de IA e ferramentas de apoio para navegar no espectro autista com confiança.</p>
-      <div class="land-cta">
-        <a href="cadastro.html" class="btn btn-primary" id="cta-conversa"></a>
-        <a href="entrar.html" class="btn" id="cta-biblioteca"></a>
+  <main id="conteudo">
+    <!-- 1. Abertura -->
+    <section class="l3-hero" aria-labelledby="titulo-principal">
+      <div class="l3-wrap">
+        <div class="l3-copy">
+          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Informação e apoio sobre TEA</span>
+          <h1 id="titulo-principal">Conectando famílias ao <span class="gt">conhecimento</span> sobre autismo</h1>
+          <p class="l3-lead">Informação confiável, assistente de IA e ferramentas de apoio para navegar no espectro autista com confiança.</p>
+          <div class="l3-cta">
+            <a href="cadastro.html" class="btn btn-primary" id="cta-conversa"></a>
+            <a href="entrar.html" class="btn" id="cta-biblioteca"></a>
+          </div>
+          <div class="l3-stats" id="hero-stats" aria-label="Números da Biblioteca"></div>
+        </div>
       </div>
-      <div class="land-tags" aria-label="Temas">
-        <span>Temas:</span><span>Crises sensoriais</span><span>Comunicação</span><span>Rotina</span><span>Direitos</span>
+      <div class="l3-scene" id="scene-hero"></div>
+      <span class="l3-tag glass" style="--c:#3BB3C4;left:calc(50% - 90px);top:330px"><i></i>Comunicação</span>
+      <span class="l3-tag glass" style="--c:#54B27A;right:7%;top:140px"><i></i>Rotina</span>
+      <span class="l3-tag glass" style="--c:#8B6FD6;right:2%;top:570px"><i></i>Direitos</span>
+      <span class="l3-tag glass" style="--c:#F2B84B;left:calc(50% + 40px);top:660px"><i></i>Sensorial</span>
+    </section>
+
+    <!-- 2. Visão geral: seis frentes, em uma frase cada -->
+    <section class="l3-sec" id="recursos" aria-labelledby="t-recursos">
+      <div class="l3-wrap">
+        <div class="l3-center rv">
+          <h2 id="t-recursos">Tudo o que a plataforma oferece, <span class="gt">em um só lugar</span></h2>
+          <p class="l3-sub">Materiais de fontes públicas, uma IA educativa e ferramentas simples para o dia a dia.</p>
+        </div>
+        <div class="l3-hub" id="landing-cards"></div>
       </div>
     </section>
 
-    <section class="land-preview" aria-label="Ilustração da interface">
-      <div class="land-window">
-        <div class="land-window-bar" aria-hidden="true"><i></i><i></i><i></i><span>Conect IA</span></div>
-        <div class="land-window-body">
-          <div class="land-chat">
-            <div class="land-q">Como criar uma rotina visual em casa?</div>
-            <div class="land-ai"><span id="land-ai-icon"></span>Conect IA</div>
-            <p class="land-note">O assistente conversa sobre comunicação, rotina, inclusão e direitos e indica materiais da Biblioteca. Conteúdo educativo: não substitui avaliação, diagnóstico ou atendimento profissional.</p>
+    <!-- 3. Biblioteca: números reais, filtros reais e materiais reais -->
+    <section class="l3-sec" id="biblioteca" aria-labelledby="t-biblioteca">
+      <div class="l3-wrap">
+        <div class="l3-num">
+          <div class="rv">
+            <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Biblioteca</span>
+            <div class="l3-big gt" id="big-total" aria-hidden="true"></div>
+            <h2 id="t-biblioteca" class="l3-h2-s">materiais selecionados</h2>
+            <p class="l3-sub" id="num-text"></p>
           </div>
-          <div class="land-rel">
-            <small>Na Biblioteca</small>
-            <div id="land-rel-list"></div>
+          <div class="l3-panel glass rv">
+            <h3>Materiais por tema</h3>
+            <div class="l3-bars" id="bars-theme"></div>
+            <div class="l3-split">
+              <div class="l3-donut" id="donut" role="img" aria-label="Materiais por formato"></div>
+              <div class="l3-legend" id="legend-type"></div>
+            </div>
           </div>
+        </div>
+        <div class="l3-lib">
+          <div class="l3-filters glass rv">
+            <h3>Encontre do seu jeito</h3>
+            <p>Busque por título, tema ou assunto e refine os resultados.</p>
+            <div class="l3-fgroup"><span>Público</span><div><i>Pessoa autista</i><i>Famílias e cuidadores</i><i>Escola e educação</i><i>Profissionais</i></div></div>
+            <div class="l3-fgroup"><span>Duração</span><div><i>Até 5 min</i><i>6 a 10 min</i><i>Mais de 10 min</i></div></div>
+            <div class="l3-fgroup"><span>Ordenar</span><div><i>Mais recentes</i><i>Mais acessados</i><i>Mais rápidos</i><i>A–Z</i></div></div>
+          </div>
+          <div class="l3-mats" id="mats"></div>
         </div>
       </div>
     </section>
 
-    <section class="land-section">
-      <h2>Tudo o que a plataforma oferece, em um só lugar</h2>
-      <p>Materiais de fontes públicas, uma IA educativa e ferramentas simples para o dia a dia.</p>
-      <div class="land-grid" id="landing-cards"></div>
+    <!-- 4. Conect IA -->
+    <section class="l3-sec" id="conect-ia" aria-labelledby="t-ia">
+      <div class="l3-wrap l3-ia">
+        <div class="rv">
+          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Conect IA</span>
+          <h2 id="t-ia">Uma dúvida, <span class="gt">o material certo.</span></h2>
+          <p class="l3-sub">Assistente de inteligência artificial para tirar dúvidas sobre comunicação, rotina e direitos, que indica materiais da Biblioteca. Não substitui um profissional.</p>
+        </div>
+        <div class="l3-win glass rv" role="img" aria-label="Exemplo ilustrativo: pergunta sobre rotina visual e materiais indicados da Biblioteca">
+          <div class="l3-win-top"><span id="orb-win"></span><div><b>Conect IA</b><span>Assistente educativo</span></div></div>
+          <div class="l3-q"><span>Como criar uma rotina visual em casa?</span></div>
+          <p class="l3-note">O assistente conversa sobre comunicação, rotina, inclusão e direitos e indica materiais da Biblioteca. Conteúdo educativo: não substitui avaliação, diagnóstico ou atendimento profissional.</p>
+          <div class="l3-rel-label">Na Biblioteca</div>
+          <div id="land-rel-list"></div>
+        </div>
+      </div>
     </section>
 
-    <section class="land-final">
-      <div class="land-final-box">
-        <div>
-          <h2>Comece a explorar o Conect TEA</h2>
-          <p>Crie sua conta para salvar favoritos, conversar com a IA e montar seu plano.</p>
+    <!-- 5. Ferramentas: o que há de verdade em Configurações > Ferramentas -->
+    <section class="l3-sec" id="ferramentas" aria-labelledby="t-ferr">
+      <div class="l3-wrap">
+        <div class="rv">
+          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Ferramentas de apoio</span>
+          <h2 id="t-ferr" style="margin-top:20px">Recursos simples para <span class="gt">foco, rotina e calma.</span></h2>
         </div>
-        <div class="land-cta" style="margin:0">
+        <div class="l3-bento">
+          <article class="l3-tile l3-b1 glass rv"><div class="l3-b1-copy"><span class="no">Respiração guiada</span><h3>Acompanhe o círculo.</h3><p>Inspire enquanto ele cresce, expire enquanto ele diminui.</p></div>
+            <div class="l3-breath-wrap" aria-hidden="true"><div class="l3-breath" id="breath" data-s="out"><span>Inspire</span></div></div></article>
+          <article class="l3-tile l3-b2 glass rv"><span class="no">Modo foco · Cronômetro</span><h3>Uma atividade por vez.</h3><p>Escolha um período e concentre-se, sem interrupções. Use o cronômetro para medir atividades ou pausas.</p>
+            <svg class="l3-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DD6F5"/><stop offset="1" stop-color="#4D8DFF"/></linearGradient></defs><circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="96" transform="rotate(-90 60 60)"/></svg></article>
+          <article class="l3-tile l3-b3 glass rv"><span class="no">Checklist</span><h3>Passos simples.</h3><p>Organize tarefas e rotinas em passos pequenos.</p>
+            <div class="l3-check" aria-hidden="true"><div><i>✓</i><span style="width:62%"></span></div><div><i>✓</i><span style="width:78%"></span></div><div><i class="todo"></i><span style="width:50%;opacity:.6"></span></div></div></article>
+          <article class="l3-tile l3-b4 glass rv"><span class="no">Agenda e lembretes</span><h3>Antecipe o que vem.</h3><p>Compromissos e mudanças na rotina, avisados com antecedência.</p>
+            <div class="l3-days" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="l3-tile l3-b5 glass rv"><span class="no">Sons ambientes</span><h3>Foco ou relaxamento.</h3><p>Selecione um som para ajudar no foco ou no relaxamento sensorial.</p>
+            <div class="l3-sounds" id="sounds"></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Modo crise: os cinco passos reais -->
+    <section class="l3-sec" id="crise" aria-labelledby="t-crise">
+      <div class="l3-wrap">
+        <div class="l3-crisis">
+          <div class="l3-crisis-head rv">
+            <span class="l3-badge">Modo de baixo estímulo</span>
+            <h2 id="t-crise">Uma etapa <span class="gt">de cada vez.</span></h2>
+            <p class="l3-sub">Use apenas o que fizer sentido para a situação. Este recurso é informativo e não substitui atendimento profissional ou emergência.</p>
+            <div class="l3-crisis-acts" aria-hidden="true"><span class="btn btn-primary">Respirar comigo</span><span class="btn">Reduzir estímulos visuais</span></div>
+            <p class="l3-safety">Se houver risco imediato de ferimento, dificuldade para respirar, perda de consciência ou outra emergência médica, procure o serviço de emergência da sua região.</p>
+          </div>
+          <ol class="l3-steps" id="crisis-steps"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Conforto sensorial: o seletor funciona aqui mesmo -->
+    <section class="l3-sec" id="conforto" aria-labelledby="t-conf">
+      <div class="l3-wrap">
+        <div class="l3-center rv">
+          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Conforto sensorial</span>
+          <h2 id="t-conf" style="margin-top:20px">Cada pessoa sente <span class="gt">de um jeito.</span></h2>
+          <p class="l3-sub">Escolha como o Conect TEA aparece para você. A mudança vale na hora, em toda a página, e fica salva neste navegador.</p>
+          <div class="l3-conf-ctl"><span id="comfort-main"></span><button type="button" class="btn btn-sm" onclick="toggleTheme()">Alternar tema claro / escuro</button></div>
+        </div>
+        <div class="l3-modes" id="modes"></div>
+        <ul class="l3-more-a rv" aria-label="Outras opções em Configurações">
+          <li class="lab">Também em Configurações</li><li>Tamanho do texto</li><li>Alto contraste</li><li>Reduzir movimento e animações</li><li>Tema claro ou escuro</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 8. Perguntas frequentes -->
+    <section class="l3-sec" id="perguntas" aria-labelledby="t-faq">
+      <div class="l3-wrap l3-faq-wrap">
+        <div class="rv"><h2 id="t-faq">Perguntas <span class="gt">frequentes</span></h2><p class="l3-sub">O essencial sobre o projeto, antes de começar.</p></div>
+        <div class="l3-faq rv" id="faq"></div>
+      </div>
+    </section>
+
+    <!-- 9. Chamada final -->
+    <section class="l3-final" aria-labelledby="t-final">
+      <div class="l3-wrap">
+        <h2 id="t-final">Comece a explorar o <span class="gt">Conect TEA</span></h2>
+        <p>Crie sua conta para salvar favoritos, conversar com a IA e montar seu plano.</p>
+        <div class="l3-cta">
           <a href="cadastro.html" class="btn btn-primary">Criar conta</a>
-          <a href="entrar.html" class="btn btn-ghost">Entrar</a>
+          <a href="entrar.html" class="btn">Entrar</a>
         </div>
       </div>
+      <div class="l3-scene" id="scene-final"></div>
     </section>
   </main>
 
-  <footer class="land-footer">© <span id="year"></span> Conect TEA — Apoio, informação e acolhimento.</footer>
+  <footer class="l3-foot">
+    <div class="l3-wrap">
+      <a href="index.html" class="l3-brand" id="foot-brand" aria-label="Conect TEA — início"></a>
+      <span>© <span id="year"></span> Conect TEA — Apoio, informação e acolhimento.</span>
+      <span class="l3-foot-ctl"><span id="comfort-foot"></span><button type="button" class="theme-btn l3-theme-foot" aria-label="Alternar tema claro e escuro" onclick="toggleTheme()"><span id="theme-icon-foot"></span></button></span>
+    </div>
+  </footer>
 
   <script>
-    document.getElementById('landing-brand').innerHTML = ICONS.logoPuzzle + '<span>CONECT <b>TEA</b></span>';
-    document.getElementById('land-pill').innerHTML = ICONS.bookOpen + ' Informação e apoio sobre TEA';
-    document.getElementById('land-ai-icon').innerHTML = ICONS.star;
-    document.getElementById('cta-conversa').innerHTML = ICONS.messageCircle + ' Iniciar conversa';
-    document.getElementById('cta-biblioteca').innerHTML = ICONS.bookOpen + ' Biblioteca';
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    const cards = [
-      { icon: ICONS.bookOpen, title: 'Biblioteca de materiais', text: 'Mais de 100 materiais selecionados (artigos, vídeos, livros, podcasts e cartilhas), organizados por tema e sempre com a fonte original.' },
-      { icon: ICONS.messageCircle, title: 'Conect IA', text: 'Assistente de inteligência artificial para tirar dúvidas sobre comunicação, rotina e direitos, que indica materiais da Biblioteca. Não substitui um profissional.' },
-      { icon: ICONS.calendar, title: 'Rotina e Organização', text: 'Checklist, agenda com lembretes e um plano pessoal para organizar o dia a dia com mais previsibilidade e autonomia.' },
-      { icon: ICONS.volume, title: 'Percepções Sensoriais', text: 'Conteúdos sobre estímulos sensoriais e uma ferramenta de respiração guiada para momentos de sobrecarga.' },
-      { icon: ICONS.lifebuoy, title: 'Modo crise', text: 'Interface de baixo estímulo, com passos simples para situações de sobrecarga e um contato de apoio salvo no seu navegador.' },
-      { icon: ICONS.heart, title: 'Seu espaço', text: 'Salve favoritos, acompanhe o histórico de leitura e ajuste tema e tamanho do texto para uma leitura mais confortável.' },
-    ];
-    document.getElementById('landing-cards').innerHTML = cards.map(c => `
-      <div class="land-card">
-        <div class="land-card-icon">${c.icon}</div>
-        <h3>${c.title}</h3>
-        <p>${c.text}</p>
-      </div>`).join('');
-
-    // Prévia: três materiais reais do catálogo (um vídeo, um artigo, uma cartilha).
-    const kinds = { video: ['Vídeo', ICONS.play], artigo: ['Artigo', ICONS.fileText], cartilha: ['Cartilha', ICONS.bookOpen] };
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    document.getElementById('land-rel-list').innerHTML = Object.keys(kinds).map((t) => {
-      const r = CATALOG_RESOURCES.find((x) => x.type === t);
-      return r ? `<div class="land-rel-item" style="margin-bottom:10px">${kinds[t][1]}<div><strong>${esc(r.title)}</strong><small>${kinds[t][0]} · ${r.min} min</small></div></div>` : '';
+    const $ = (id) => document.getElementById(id);
+    const brandHtml = () => ICONS.logoPuzzle + '<span>CONECT <b>TEA</b></span>';
+    $('landing-brand').innerHTML = brandHtml();
+    $('foot-brand').innerHTML = brandHtml();
+    const themeIco = document.documentElement.getAttribute('data-theme') === 'light' ? ICONS.moon : ICONS.sun;
+    $('theme-icon').innerHTML = themeIco; $('theme-icon-foot').innerHTML = themeIco;
+    $('cta-conversa').innerHTML = ICONS.messageCircle + ' Iniciar conversa';
+    $('cta-biblioteca').innerHTML = ICONS.bookOpen + ' Biblioteca';
+    $('year').textContent = new Date().getFullYear();
+    ['comfort-nav', 'comfort-main', 'comfort-foot'].forEach((i) => ConectComfort.mount($(i)));
+
+    // Cenas 3D (decorativas)
+    $('scene-hero').innerHTML = Scene3D.scene();
+    $('scene-final').innerHTML = Scene3D.scene({ lifts: [50, 90, 30, 70], nodes: [[-300, -60], [330, -200]] });
+    $('orb-win').innerHTML = Scene3D.orb(56);
+
+    // Números: tudo calculado a partir do catálogo real
+    const R = CATALOG_RESOURCES, T = CATALOG_THEMES;
+    const TYPES = [['artigo', 'Artigos', '#5A93E0'], ['video', 'Vídeos', '#F0806B'], ['podcast', 'Podcasts', '#54B27A'], ['livro', 'Livros', '#8B6FD6'], ['cartilha', 'Cartilhas', '#3BB3C4'], ['pdf', 'PDFs', '#F2B84B']];
+    const byTheme = T.map((t) => ({ ...t, n: R.filter((r) => r.theme === t.slug).length }));
+    const byType = TYPES.map(([k, n, c]) => ({ k, n, c, v: R.filter((r) => r.type === k).length })).filter((x) => x.v);
+    $('hero-stats').innerHTML = [[R.length, 'materiais'], [T.length, 'temas'], [byType.length, 'formatos']]
+      .map(([v, l]) => `<div class="l3-stat glass"><b class="gt">${v}</b><span>${l}</span></div>`).join('');
+    $('big-total').textContent = R.length;
+    $('num-text').textContent = 'Artigos, vídeos, livros, podcasts, cartilhas e PDFs, sempre com a fonte original.';
+    const max = Math.max(...byTheme.map((t) => t.n));
+    $('bars-theme').innerHTML = byTheme.map((t) => `<div class="l3-bar" style="--c:${t.color}"><span>${t.name}</span><span class="l3-track"><i style="width:${(t.n / max * 100).toFixed(1)}%"></i></span><em>${t.n}</em></div>`).join('');
+    $('legend-type').innerHTML = byType.map((x) => `<div class="l3-bar" style="--c:${x.c}"><i class="sw"></i><span>${x.n}</span><em>${x.v}</em></div>`).join('');
+    (function donut() {
+      const Rr = 104, r = 72, tot = R.length; let a0 = -Math.PI / 2;
+      const pt = (rad, a) => `${(115 + rad * Math.cos(a)).toFixed(1)} ${(115 + rad * Math.sin(a)).toFixed(1)}`;
+      const arcs = byType.map((x) => { const sweep = (x.v / tot) * Math.PI * 2, a1 = a0 + sweep - 0.04, L = a1 - a0 > Math.PI ? 1 : 0;
+        const d = `M${pt(Rr, a0)}A${Rr} ${Rr} 0 ${L} 1 ${pt(Rr, a1)}L${pt(r, a1)}A${r} ${r} 0 ${L} 0 ${pt(r, a0)}Z`; a0 += sweep;
+        return `<path d="${d}" fill="${x.c}" style="filter:drop-shadow(0 0 8px ${x.c}88)"/>`; }).join('');
+      $('donut').innerHTML = `<svg viewBox="0 0 230 230" aria-hidden="true">${arcs}<text x="115" y="124" text-anchor="middle" font-family="Inter Tight, sans-serif" font-weight="300" font-size="48" letter-spacing="-2" fill="currentColor">${tot}</text><text x="115" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1.5" fill="currentColor" opacity=".7">MATERIAIS</text></svg>`;
+      $('donut').setAttribute('aria-label', 'Materiais por formato: ' + byType.map((x) => `${x.n} ${x.v}`).join(', '));
+    })();
+
+    // Seis frentes (uma frase cada: o detalhe vem nas seções seguintes)
+    const cards = [
+      { icon: ICONS.bookOpen, c: '#5A93E0', title: 'Biblioteca de materiais', text: 'Artigos, vídeos, livros, podcasts e cartilhas organizados por tema, sempre com a fonte original.' },
+      { icon: ICONS.messageCircle, c: '#3DD6F5', title: 'Conect IA', text: 'Tira dúvidas sobre comunicação, rotina e direitos e indica materiais. Não substitui um profissional.' },
+      { icon: ICONS.calendar, c: '#54B27A', title: 'Rotina e Organização', text: 'Checklist, agenda com lembretes e um plano pessoal para ter mais previsibilidade e autonomia.' },
+      { icon: ICONS.volume, c: '#F2B84B', title: 'Percepções Sensoriais', text: 'Conteúdos sobre estímulos sensoriais e uma ferramenta de respiração guiada.' },
+      { icon: ICONS.lifebuoy, c: '#EE6F5A', title: 'Modo crise', text: 'Interface de baixo estímulo, com passos simples para situações de sobrecarga.' },
+      { icon: ICONS.heart, c: '#8B6FD6', title: 'Seu espaço', text: 'Favoritos, histórico de leitura, tema e tamanho do texto para uma leitura confortável.' },
+    ];
+    $('landing-cards').innerHTML = `<div class="l3-orb" aria-hidden="true">${Scene3D.orb(300)}</div>` +
+      cards.map((c, i) => `<article class="l3-card glass ${i % 2 ? 'r' : 'l'} rv" style="--c:${c.c}"><div class="ic">${c.icon}</div><h3>${c.title}</h3><p>${c.text}</p></article>`).join('');
+
+    // Materiais reais do catálogo (um artigo, um vídeo e um podcast) e a prévia da Conect IA
+    const kinds = { video: ['Vídeo', ICONS.play, '#F0806B'], artigo: ['Artigo', ICONS.fileText, '#5A93E0'], cartilha: ['Cartilha', ICONS.bookOpen, '#3BB3C4'], podcast: ['Podcast', ICONS.volume, '#54B27A'] };
+    const themeOf = (r) => T.find((t) => t.slug === r.theme) || T[0];
+    $('land-rel-list').innerHTML = ['video', 'artigo', 'cartilha'].map((t) => {
+      const r = R.find((x) => x.type === t);
+      return r ? `<div class="l3-rel" style="--c:${kinds[t][2]}"><span class="g">${kinds[t][1]}</span><strong>${esc(r.title)}</strong><small>${kinds[t][0]} · ${r.min} min</small></div>` : '';
+    }).join('');
+    const usedThemes = new Set();
+    $('mats').innerHTML = ['artigo', 'video', 'podcast'].map((t) => { const r = R.find((x) => x.type === t && !usedThemes.has(x.theme)); if (r) usedThemes.add(r.theme); return r; }).filter(Boolean).map((r) => {
+      const th = themeOf(r), k = kinds[r.type] || [r.type, ICONS.fileText, th.color];
+      return `<a class="l3-mat glass rv" href="entrar.html" style="--c:${th.color}" aria-label="${esc(r.title)} — entre para abrir">
+        <span class="l3-mat-art" aria-hidden="true"><span class="pill">${k[0]}</span><span class="gl">${k[1]}</span></span>
+        <span class="l3-mat-body"><small>${esc(th.name)} · ${r.min} min</small><strong>${esc(r.title)}</strong><span>${esc(r.summary)}</span></span></a>`;
     }).join('');
 
+    // Ferramentas: sons reais, respiração (mesma sequência e ritmo da ferramenta: 2 s por etapa)
+    $('sounds').innerHTML = ['Chuva', 'Ondas do mar', 'Floresta', 'Ruído branco', 'Vento suave', 'Silêncio guiado'].map((s) => `<i>${s}</i>`).join('');
+    (function breathing() {
+      const el = $('breath'), label = el.querySelector('span'), seq = [['Inspire', 'in'], ['Segure', 'hold'], ['Expire', 'out'], ['Segure', 'rest']];
+      let i = 0, timer = null;
+      const show = () => { label.textContent = seq[i][0]; el.dataset.s = seq[i][1]; };
+      const tick = () => { i = (i + 1) % seq.length; show(); };
+      const start = () => { if (!timer) { show(); timer = setInterval(tick, 2000); } };
+      const stop = () => { clearInterval(timer); timer = null; };
+      show();
+      if ('IntersectionObserver' in window) new IntersectionObserver((l) => l.forEach((e) => (e.isIntersecting ? start() : stop())), { threshold: .3 }).observe(el);
+      else start();
+    })();
+
+    // Modo crise: os cinco passos do próprio recurso
+    $('crisis-steps').innerHTML = [
+      ['Reduza os estímulos', 'Se for possível, diminua luz, som, movimento e outras demandas do ambiente.'],
+      ['Dê espaço', 'Evite tocar ou exigir contato visual sem consentimento.'],
+      ['Use comunicação simples', 'Prefira frases curtas e tempo suficiente para resposta.'],
+      ['Ofereça escolhas pequenas', 'Duas opções simples podem ser mais fáceis do que perguntas muito abertas.'],
+      ['Respeite o tempo', 'A pessoa pode precisar de tempo e silêncio para se reorganizar.'],
+    ].map(([t, d], i) => `<li class="l3-step rv"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></li>`).join('');
+
+    // Conforto sensorial: três modos, mostrados sem depender do modo atual da página
+    const flat = (s) => s.replace(/class="p3-[a-z]+"/g, '');
+    const duo = (a, lift) => `<svg viewBox="-70 -25 290 165" aria-hidden="true"><g transform="translate(40 10) scale(.7)">${flat(Scene3D.block({ x: 0, y: 0, s: 84, rx: 16, knobs: [[96, 42, 15]], top: a, side: [Scene3D.mix(a[1], '#000000', .4), Scene3D.mix(a[1], '#000000', .75)], depth: 12, lift }))}</g><g transform="translate(110 20) scale(.7)">${flat(Scene3D.block({ x: 0, y: 0, s: 84, rx: 16, notches: [[0, 42, 17]], top: ['#B4F1FF', '#3DD6F5'], side: ['#12809F', '#073A5C'], depth: 12, lift }))}</g></svg>`;
+    const modes = [
+      ['default', 'Padrão', 'Efeitos completos: as peças flutuam devagar, há vidro e brilho suaves e os blocos entram ao rolar.', duo(['#78AEFF', '#2F6BFF'], 30)],
+      ['calm', 'Calmo', 'Nada se move sozinho. Sem vidro desfocado e com brilho reduzido; só mudanças curtas de estado.', duo(['#78AEFF', '#2F6BFF'], 0)],
+      ['minimal', 'Mínimo', 'Zero animação, superfícies sólidas e peças chapadas, sem sombra nem profundidade.', `<svg viewBox="-70 -25 290 165" aria-hidden="true"><rect x="10" y="22" width="76" height="76" rx="14" fill="#3B6FD1"/><rect x="96" y="22" width="76" height="76" rx="14" fill="#2B8FA6"/><circle cx="91" cy="60" r="13" fill="#3B6FD1"/></svg>`],
+    ];
+    $('modes').innerHTML = modes.map(([k, n, d, art]) => `<article class="l3-mode glass rv" data-for="${k}"><div class="l3-mode-art">${art}</div><h3>${n}</h3><p>${d}</p></article>`).join('');
+    const markMode = () => { const m = ConectComfort.get(); document.querySelectorAll('.l3-mode').forEach((e) => e.classList.toggle('on', e.dataset.for === m)); };
+    markMode(); document.addEventListener('conect:comfort', markMode);
+
+    // Perguntas frequentes (respostas tiradas dos textos do próprio sistema)
+    $('faq').innerHTML = [
+      ['O que é o Conect TEA?', 'Uma plataforma digital criada para reunir informação, recursos educativos e ferramentas de apoio relacionadas ao Transtorno do Espectro Autista (TEA). É um projeto acadêmico de Técnico em Informática.'],
+      ['A Conect IA substitui um profissional?', 'Não. É um assistente educativo para perguntas sobre comunicação, rotina, inclusão e acessibilidade. O conteúdo não substitui avaliação, diagnóstico ou atendimento profissional.'],
+      ['De onde vêm os materiais?', 'São materiais de fontes públicas, organizados por tema e formato. Cada um leva à fonte original.'],
+      ['Para que serve criar uma conta?', 'Para salvar favoritos, conversar com a IA, acompanhar o histórico de leitura e montar seu plano.'],
+      ['Onde fica o contato de apoio do Modo crise?', 'Ele fica salvo no seu navegador, para aparecer rapidamente na tela do Modo crise.'],
+      ['E se for uma emergência?', 'Se houver risco imediato de ferimento, dificuldade para respirar, perda de consciência ou outra emergência médica, procure o serviço de emergência da sua região.'],
+    ].map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
     if (localStorage.getItem('conectTea:token')) {
-      document.getElementById('cta-conversa').href = 'painel.html';
-      document.getElementById('cta-biblioteca').href = 'painel.html';
+      $('cta-conversa').href = 'painel.html';
+      $('cta-biblioteca').href = 'painel.html';
     }
+
+    Scene3D.watch();
+    // Entrada suave ao rolar (só quando há suporte e o movimento está permitido)
+    (function reveal() {
+      const calm = document.documentElement.getAttribute('data-comfort') !== 'default' || document.documentElement.classList.contains('reduce-motion')
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+      if (calm) return;
+      document.documentElement.classList.add('js-reveal');
+      const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+      document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+    })();
   </script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>

@@ -17,6 +17,8 @@ const FONT_SCALE_ZOOM = { normal: 1, large: 1.15, xlarge: 1.3 };
 
 function applyFontScaleValue(scale) {
   document.documentElement.style.zoom = FONT_SCALE_ZOOM[scale] || 1;
+  // Com "zoom" na raiz, unidades vh/vw crescem junto: o CSS usa --ui-zoom para compensar (ex.: modais com max-height em vh).
+  document.documentElement.style.setProperty('--ui-zoom', String(FONT_SCALE_ZOOM[scale] || 1));
 }
 
 // Chamado pela tela Configurações > Preferências quando o usuário troca

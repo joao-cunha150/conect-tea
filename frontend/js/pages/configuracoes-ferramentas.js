@@ -12,7 +12,9 @@
     { id: 'respiracao', label: 'Respiração guiada', icon: ICONS.wind },
     { id: 'crise', label: 'Modo crise', icon: ICONS.lifebuoy, crisis: true },
   ];
-  let active = qs('modo') === 'crise' ? 'crise' : 'foco';
+  // ?modo= abre a aba pedida (foco, cronometro, checklist, agenda, respiracao, crise). Antes só "crise" funcionava e os
+  // demais links do sistema (plano, busca, painel) caíam sempre no Modo foco.
+  let active = tabs.some((t) => t.id === qs('modo')) ? qs('modo') : 'foco';
 
   function renderTabs() {
     document.getElementById('tools-tabs').innerHTML = tabs.map((t) => `

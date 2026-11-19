@@ -118,7 +118,8 @@ async function realAIReply(text, history) {
   try {
     const response = await fetch(`${AI_BASE}/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // Na API real a rota da IA exige login; no modo demo ela roda no ai-server local (sem token).
+      headers: { 'Content-Type': 'application/json', ...(!DEMO_MODE && localStorage.getItem('conectTea:token') ? { Authorization: `Bearer ${localStorage.getItem('conectTea:token')}` } : {}) },
       body: JSON.stringify({ message: text, history }),
       signal: controller.signal,
     });
@@ -233,6 +234,23 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath === '/favorites' && method === 'GET') { const u = demoRequireUser(); const ids = demoFavIds(u.id); return { favorites: demoResources().filter((r) => ids.has(r.id)) }; }
   if (cleanPath === '/history' && method === 'GET') { const u = demoRequireUser(); return { history: demoHistory(u.id) }; }
   if (cleanPath === '/history' && method === 'DELETE') { const u = demoRequireUser(); data.history[u.id] = []; demoSave(data); return null; }
+
+  // Painel (mesmo formato de GET /api/dashboard, montado com os dados guardados da própria demonstração)
+  if (cleanPath === '/dashboard' && method === 'GET') {
+    const u = demoRequireUser(); const all = demoResources();
+    const pick = (ids) => ids.map((rid) => all.find((r) => r.id === Number(rid))).filter(Boolean);
+    const favIds = (data.favorites[u.id] || []).map(Number); const histIds = (data.history[u.id] || []).map(Number);
+    const convs = (data.conversations[u.id] || []).map((c) => { const msgs = data.messages[c.id] || []; const last = msgs[msgs.length - 1]; return { id: c.id, title: c.title, updatedAt: c.updated_at, messages: msgs.length, lastRole: last ? last.role : null, lastPreview: last ? String(last.content).slice(0, 220) : '' }; }).filter((c) => c.messages > 0).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    const rem = (data.reminders[u.id] || []).filter((r) => !r.done); const chk = data.checklist[u.id] || [];
+    return {
+      library: { total: all.length },
+      history: { total: histIds.length, items: pick(histIds).slice(0, 4).map((r) => ({ ...r, is_favorite: favIds.includes(r.id) })) },
+      favorites: { total: favIds.length, items: pick([...favIds].reverse()).slice(0, 4) },
+      conversations: { total: convs.length, items: convs.slice(0, 3) },
+      reminders: { pending: rem.length, items: rem.slice(0, 5).map((r) => ({ id: r.id, title: r.title, notes: null, dueAt: r.due_at || null })) },
+      checklist: { total: chk.length, done: chk.filter((i) => i.done).length, pending: chk.filter((i) => !i.done).length, items: chk.filter((i) => !i.done).slice(0, 5).map((i) => ({ id: i.id, label: i.label })) },
+    };
+  }
 
   // Chat
   if (cleanPath === '/chat/conversations' && method === 'GET') { const u = demoRequireUser(); return { conversations: demoClone(data.conversations[u.id] || []) }; }

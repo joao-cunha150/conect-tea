@@ -93,7 +93,7 @@
           <div class="ax-meta">
             <span>${ICONS.clock} ${r.read_minutes} ${meta.unit}</span>
             ${r.external_url ? `<span>${ICONS.externalLink} ${escapeHtml(sourceName(r.external_url))}</span>` : `<span>${ICONS.bookOpen} Conteúdo do Conect TEA</span>`}
-            <span>${ICONS.eye} ${r.views} visualizações</span>
+            <span>${ICONS.eye} ${r.views} ${Number(r.views) === 1 ? 'visualização' : 'visualizações'}</span>
           </div>
         </header>
 

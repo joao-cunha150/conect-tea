@@ -12,32 +12,46 @@ function renderTopNav(user, activePage) {
   const isTools = file === 'configuracoes-ferramentas';
   document.body.classList.add('has-shell');
 
+  // Menu lateral recolhível (só neste navegador). "rail" = trilho de ícones com dicas.
+  const SB_KEY = 'conectTea:sidebar';
+  const sbGet = () => { try { return localStorage.getItem(SB_KEY) === 'rail' ? 'rail' : 'open'; } catch (_) { return 'open'; } };
+  const sbSet = (v) => { try { localStorage.setItem(SB_KEY, v); } catch (_) { /* sem armazenamento: vale só nesta página */ } document.documentElement.setAttribute('data-sb', v); };
+  document.documentElement.setAttribute('data-sb', sbGet());
+  const totalBiblioteca = typeof CATALOG_RESOURCES !== 'undefined' ? CATALOG_RESOURCES.length : 0;
+
   el.innerHTML = `
     <aside class="sb" aria-label="Menu lateral">
-      <a href="painel.html" class="sb-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+      <div class="sb-top">
+        <a href="painel.html" class="sb-brand" aria-label="Conect TEA, ir para o Início">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+        <button class="sb-collapse" id="sb-collapse" type="button" aria-label="Recolher o menu lateral" aria-pressed="false">${ICONS.chevronLeft || '‹'}</button>
+      </div>
       <nav aria-label="Navegação principal">
         <div class="sb-group">
           <span>Principal</span>
-          <a href="painel.html" class="sb-link ${cls('painel')}">${ICONS.home || ICONS.compass}<span>Início</span></a>
-          <a href="explorar.html" class="sb-link ${cls('explorar')}">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
-          <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}">${ICONS.bookOpen}<span>Biblioteca</span></a>
-          <a href="chat.html" class="sb-link ${cls('chat')}">${ICONS.messageCircle}<span>Chat com IA</span></a>
+          <a href="painel.html" class="sb-link ${cls('painel')}" data-tip="Início">${ICONS.home || ICONS.compass}<span>Início</span></a>
+          <a href="explorar.html" class="sb-link ${cls('explorar')}" data-tip="Explorar">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
+          <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}" data-tip="Biblioteca">${ICONS.bookOpen}<span>Biblioteca</span>${totalBiblioteca ? `<em class="sb-n" data-count="biblioteca" aria-label="${totalBiblioteca} materiais">${totalBiblioteca}</em>` : ''}</a>
+          <a href="chat.html" class="sb-link ${cls('chat')}" data-tip="Chat com IA">${ICONS.messageCircle}<span>Chat com IA</span><em class="sb-n" data-count="chat" hidden></em></a>
         </div>
         <div class="sb-group">
           <span>Meu espaço</span>
-          <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
-          <a href="favoritos.html" class="sb-link ${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
-          <a href="historico.html" class="sb-link ${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
-          <a href="configuracoes-ferramentas.html" class="sb-link ${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="favoritos.html" class="sb-link ${cls('favoritos')}" data-tip="Favoritos">${ICONS.heart}<span>Favoritos</span><em class="sb-n" data-count="favoritos" hidden></em></a>
+          <a href="historico.html" class="sb-link ${cls('historico')}" data-tip="Histórico">${ICONS.history}<span>Histórico</span></a>
+          <a href="configuracoes-ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
         </div>
         <div class="sb-group">
           <span>Conta</span>
-          <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
-          ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
+          <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}" data-tip="Configurações">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
+          ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}" data-tip="Administração">${ICONS.shield}<span>Administração</span></a>` : ''}
         </div>
       </nav>
       <div class="sb-foot">
-        <button class="sb-crisis" id="btn-crisis-sb" type="button">${ICONS.lifebuoy}<span>Modo crise</span></button>
+        <button class="sb-crisis" id="btn-crisis-sb" type="button" data-tip="Modo crise">${ICONS.lifebuoy}<span>Modo crise</span></button>
+        <a class="sb-user" href="configuracoes-perfil.html" aria-label="Meu perfil: ${escapeHtml(user.name)}" data-tip="Meu perfil">
+          <span class="topnav-avatar">${avatarInnerHtml(user)}</span>
+          <div><strong>${escapeHtml(user.name)}</strong><small>${escapeHtml(user.email)}</small></div>
+        </a>
         <p class="sb-note">Conteúdo educativo. Não substitui avaliação, diagnóstico ou atendimento profissional.</p>
       </div>
     </aside>
@@ -46,6 +60,8 @@ function renderTopNav(user, activePage) {
         <a href="painel.html" class="tb-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
         <button class="tb-search" id="btn-global-search" type="button" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}<span>Pesquisar no Conect TEA…</span></button>
         <div class="tb-actions">
+          <span class="tb-comfort" id="tb-comfort"></span>
+          <button class="theme-btn" id="tb-theme" type="button" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
           <button class="icon-btn notification-nav-btn" id="btn-notifications" aria-label="Notificações">${ICONS.bell || ICONS.lightbulb}<span class="notification-dot" id="notification-dot"></span></button>
           <button class="icon-btn tb-crisis" id="btn-crisis" aria-label="Modo crise">${ICONS.lifebuoy}</button>
           <div class="topnav-profile">
@@ -60,6 +76,8 @@ function renderTopNav(user, activePage) {
               <button id="menu-historico">${ICONS.history} Histórico</button>
               <button id="menu-ferramentas">${ICONS.timer || ICONS.wind} Ferramentas</button>
               ${user.role === 'admin' ? `<button id="menu-admin">${ICONS.shield} Painel Admin</button>` : ''}
+              <div class="dd-comfort"><span>Conforto sensorial</span><div id="dd-comfort"></div></div>
+              <button id="menu-tema" type="button">${ICONS.sun} Alternar tema claro / escuro</button>
               <button id="menu-logout" class="danger">${ICONS.logout} Sair</button>
             </div>
           </div>
@@ -67,12 +85,71 @@ function renderTopNav(user, activePage) {
       </div>
     </header>
     <nav class="mobile-bottom-nav" aria-label="Navegação principal">
-      <a href="painel.html" class="${cls('painel')}">${ICONS.home || ICONS.compass}<small>Início</small></a>
-      <a href="explorar.html" class="${cls('explorar')}">${ICONS.compass || ICONS.search}<small>Explorar</small></a>
-      <a href="biblioteca.html" class="${cls('biblioteca')}">${ICONS.bookOpen}<small>Biblioteca</small></a>
-      <a href="chat.html" class="${cls('chat')}">${ICONS.messageCircle}<small>Chat</small></a>
-      <a href="configuracoes-perfil.html" class="${['painel','explorar','biblioteca','chat'].includes(current) ? '' : 'active'}">${ICONS.user}<small>Perfil</small></a>
-    </nav>`;
+      <a href="painel.html" class="${cls('painel')}" ${current === 'painel' ? 'aria-current="page"' : ''}>${ICONS.home || ICONS.compass}<small>Início</small></a>
+      <a href="explorar.html" class="${cls('explorar')}" ${current === 'explorar' ? 'aria-current="page"' : ''}>${ICONS.compass || ICONS.search}<small>Explorar</small></a>
+      <a href="chat.html" class="mb-ai ${cls('chat')}" aria-label="Chat com IA" ${current === 'chat' ? 'aria-current="page"' : ''}>${ICONS.messageCircle}</a>
+      <a href="biblioteca.html" class="${cls('biblioteca')}" ${current === 'biblioteca' ? 'aria-current="page"' : ''}>${ICONS.bookOpen}<small>Biblioteca</small></a>
+      <button type="button" class="mb-more ${['painel', 'explorar', 'biblioteca', 'chat'].includes(current) ? '' : 'active'}" id="mb-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="mb-sheet">${ICONS.menu || ICONS.settings}<small>Mais</small></button>
+    </nav>
+    <div class="mb-sheet" id="mb-sheet" role="dialog" aria-modal="true" aria-label="Mais opções" hidden>
+      <div class="mb-scrim" data-sheet-close></div>
+      <div class="mb-card"><span class="mb-grab" aria-hidden="true"></span>
+        <div class="mb-grid">
+          <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="favoritos.html" class="${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
+          <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
+          <a href="configuracoes-ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="configuracoes-perfil.html" class="${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
+          ${user.role === 'admin' ? `<a href="admin.html" class="${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
+          <button type="button" class="mb-sos" id="btn-crisis-sheet">${ICONS.lifebuoy}<span>Modo crise</span></button>
+        </div>
+        <button type="button" class="mb-close" data-sheet-close>Fechar</button>
+      </div>
+    </div>`;
+
+  // ----- menu lateral: recolher/expandir e dicas no modo trilho -----
+  const sbBtn = document.getElementById('sb-collapse');
+  const sbSync = () => {
+    const rail = document.documentElement.getAttribute('data-sb') === 'rail';
+    sbBtn.setAttribute('aria-pressed', rail ? 'true' : 'false');
+    sbBtn.setAttribute('aria-label', rail ? 'Expandir o menu lateral' : 'Recolher o menu lateral');
+    sbBtn.innerHTML = rail ? (ICONS.chevronRight || '›') : (ICONS.chevronLeft || '‹');
+    document.querySelectorAll('.sb [data-tip]').forEach((a) => { rail ? a.setAttribute('aria-label', a.dataset.tip) : a.removeAttribute('aria-label'); });
+    const me = document.querySelector('.sb-user'); if (me) me.setAttribute('aria-label', `Meu perfil: ${user.name}`);
+  };
+  sbBtn.onclick = () => { sbSet(document.documentElement.getAttribute('data-sb') === 'rail' ? 'open' : 'rail'); sbSync(); hideTip(); };
+  let tipEl = null;
+  function showTip(a) {
+    if (document.documentElement.getAttribute('data-sb') !== 'rail' || window.innerWidth < 1024) return;
+    if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'sb-tip'; tipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(tipEl); }
+    const n = a.querySelector('.sb-n:not([hidden])');
+    tipEl.textContent = a.dataset.tip + (n ? ` · ${n.textContent}` : '');
+    const r = a.getBoundingClientRect(); tipEl.style.left = `${r.right + 14}px`; tipEl.style.top = `${r.top + r.height / 2}px`; tipEl.classList.add('on');
+  }
+  function hideTip() { if (tipEl) tipEl.classList.remove('on'); }
+  document.querySelectorAll('.sb [data-tip]').forEach((a) => {
+    a.addEventListener('mouseenter', () => showTip(a)); a.addEventListener('focus', () => showTip(a));
+    a.addEventListener('mouseleave', hideTip); a.addEventListener('blur', hideTip);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+  sbSync();
+
+  // ----- celular: folha "Mais" (diálogo com foco preso, Esc e toque fora fecham) -----
+  const sheet = document.getElementById('mb-sheet'), moreBtn = document.getElementById('mb-more');
+  const sheetItems = () => [...sheet.querySelectorAll('a, button')].filter((x) => !x.hidden);
+  function closeSheet() { if (sheet.hidden) return; sheet.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('mb-open'); moreBtn.focus(); }
+  function openSheet() { sheet.hidden = false; moreBtn.setAttribute('aria-expanded', 'true'); document.body.classList.add('mb-open'); const f = sheetItems()[0]; if (f) f.focus(); }
+  moreBtn.onclick = () => (sheet.hidden ? openSheet() : closeSheet());
+  sheet.addEventListener('click', (e) => { if (e.target.closest('[data-sheet-close]')) closeSheet(); });
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const its = sheetItems(); if (!its.length) return;
+    const first = its[0], last = its[its.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeSheet(); });
 
   function closeExperienceOverlays() {
     document.querySelectorAll('.experience-overlay').forEach((n) => n.remove());
@@ -201,6 +278,16 @@ function renderTopNav(user, activePage) {
   }
 
   document.getElementById('btn-global-search').onclick = openGlobalSearch;
+  // Atalho de teclado da pesquisa (a barra mostra "Ctrl K")
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); if (!document.querySelector('.global-search-modal')) openGlobalSearch(); }
+  });
+  // Tema claro/escuro e conforto sensorial (mesmos controles da landing; guardados só neste navegador)
+  const themeNow = () => (document.documentElement.getAttribute('data-theme') === 'light' ? ICONS.moon : ICONS.sun);
+  const themeIconEl = document.getElementById('theme-icon'); if (themeIconEl) themeIconEl.innerHTML = themeNow();
+  const tbTheme = document.getElementById('tb-theme'); if (tbTheme) tbTheme.onclick = () => { if (typeof toggleTheme === 'function') toggleTheme(); };
+  const menuTema = document.getElementById('menu-tema'); if (menuTema) menuTema.onclick = (e) => { e.stopPropagation(); if (typeof toggleTheme === 'function') toggleTheme(); };
+  if (window.ConectComfort) { ConectComfort.mount(document.getElementById('tb-comfort')); ConectComfort.mount(document.getElementById('dd-comfort')); }
   document.getElementById('btn-notifications').onclick = openNotifications;
   window.addEventListener('conect:notif-pref', syncNotificationDot); // a tela de Preferências avisa quando o usuário liga/desliga
   syncNotificationDot();
@@ -209,6 +296,7 @@ function renderTopNav(user, activePage) {
   const goCrisis = () => { location.href = 'configuracoes-ferramentas.html?modo=crise'; };
   document.getElementById('btn-crisis').onclick = goCrisis;
   document.getElementById('btn-crisis-sb').onclick = goCrisis;
+  document.getElementById('btn-crisis-sheet').onclick = goCrisis;
   const menuBtn = document.getElementById('btn-profile-menu');
   const dropdown = document.getElementById('profile-dropdown');
   menuBtn.onclick = (e) => { e.stopPropagation(); dropdown.style.display = dropdown.style.display === 'none' ? 'flex' : 'none'; };

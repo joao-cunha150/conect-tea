@@ -201,6 +201,7 @@
 .cc-search:focus-within { border-color: var(--v-accent); }
 .cc-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--v-text); font: 500 13.5px/1 Inter, sans-serif; }
 .cc-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }
+.cc-conv-toggle { display: none; } /* só aparece em telas ≤ 900px (veja o bloco "Responsivo" abaixo) */
 .cc-side-foot { font-size: 11.5px; line-height: 1.5; color: var(--v-faint); padding: 4px 4px 0; }
 .cc-item { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 10px; border-radius: 12px; border: 1px solid transparent; color: var(--v-soft); cursor: pointer; transition: background .15s, border-color .15s; }
 .cc-item:hover { background: var(--v-card-2); }
@@ -296,7 +297,15 @@
 @media (max-width: 1200px) { .tx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lx-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .vx-hero { grid-template-columns: 1fr; padding: 30px 26px; } .vx-hero-art { display: none; }
-  .cc-shell { grid-template-columns: 1fr; height: auto; min-height: 0; } .cc-side { display: none; } .cc-panel { height: calc(100vh - 150px); min-height: 520px; }
+  .cc-shell { grid-template-columns: 1fr; height: auto; min-height: 0; } .cc-panel { height: calc(100vh - 150px); min-height: 520px; }
+  /* A lista de conversas deixou de ser escondida: vira uma gaveta aberta pelo botão "Conversas" (antes: display:none,
+     o que impedia criar ou trocar de conversa no celular). */
+  .cc-side { position: fixed; z-index: 9600; left: 10px; top: 72px; bottom: 96px; width: min(340px, calc((100vw - 20px) / var(--ui-zoom, 1))); visibility: hidden; opacity: 0; transform: translateX(-12px); transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .cc-side.open { visibility: visible; opacity: 1; transform: none; transition: opacity .15s ease, transform .15s ease; }
+  .cc-backdrop { position: fixed; inset: 0; z-index: 9550; background: rgba(2,8,20,.55); }
+  .cc-backdrop[hidden] { display: none; }
+  .cc-conv-toggle { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; flex: 0 0 auto; }
+  html.reduce-motion .cc-side, html.reduce-motion .cc-side.open { transition: none; }
   .cc-suggest { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) { .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lx-filters { grid-template-columns: 1fr 1fr; } }
@@ -453,10 +462,170 @@ html.reduce-motion .cc-typing span { animation: none; opacity: .8; }
 body { overflow-x: clip; }
 .rc-grid, .resource-grid { grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); }
 .settings-layout > *, .app-main > * { min-width: 0; }
-@media (max-width: 900px) { .settings-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  /* As abas (Perfil, Preferências, Sobre, Ferramentas) quebram de linha em vez de rolar para o lado: antes a última ficava cortada. */
+  .settings-sidebar { flex-wrap: wrap; overflow-x: visible; }
+  .settings-sidebar a { flex: 1 1 auto; text-align: center; }
+}
 @media (max-width: 520px) {
   .landing-nav .topnav-brand { font-size: 16px !important; gap: 6px; }
   .landing-nav .topnav-brand .conect-logo-puzzle { width: 38px !important; height: 38px !important; }
   .landing-nav-actions { gap: 6px; }
   .landing-nav-actions .btn { padding: 0 12px; min-height: 38px; font-size: 13px; }
 }
+
+/* ===== Central de notificações: botão sempre visível + lida/não lida mais claro ===== */
+/* A lista rola por dentro; o cabeçalho e o botão "Marcar todas como lidas" ficam fixos (antes o botão
+   podia ficar fora da tela em janelas baixas ou com a fonte aumentada). */
+.notification-modal { display: flex; flex-direction: column; overflow: hidden; max-height: calc(82vh / var(--ui-zoom, 1)); }
+.notification-modal .experience-modal-head { flex: 0 0 auto; }
+.notification-modal .notification-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.notification-modal #mark-all-read { flex: 0 0 auto; }
+.notification-modal #mark-all-read:disabled { opacity: .6; cursor: default; }
+.notification-item:not(.read) strong { font-weight: 700; }
+.notification-item.read { opacity: .6; }
+
+/* ===== Chat no celular: cabeçalho compacto =====
+   O título "Conect IA" não quebra em duas linhas e o botão "Conversas" cabe em qualquer largura (320 a 900 px). */
+.cc-head-title { min-width: 0; }
+.cc-head-title strong { white-space: nowrap; }
+.cc-conv-toggle { gap: 6px; }
+@media (max-width: 520px) {
+  .cc-head { padding: 12px 14px; gap: 8px; }
+  .cc-head-title .cc-avatar { display: none; } /* ícone decorativo; ganha espaço para o botão "Conversas" */
+}
+@media (max-width: 360px) {
+  .cc-conv-label { display: none; }             /* fica só o ícone (o botão mantém o nome acessível "Abrir conversas") */
+  .cc-conv-toggle { min-width: 44px; justify-content: center; margin-right: 4px; }
+}
+
+/* ===== Cabeçalho do app em telas apertadas =====
+   Agora o cabeçalho tem 4 botões no celular (busca, Modo crise, notificações, perfil). Como o "tamanho da interface" do app
+   (115% e 130%) usa zoom, a largura útil encolhe: o cabeçalho se adapta ao ESPAÇO DISPONÍVEL (consulta de contêiner), não só à
+   largura da tela. Primeiro some o nome "CONECT TEA" (fica o logo); se ainda faltar espaço, os botões ficam um pouco menores. */
+.topnav-inner { container-type: inline-size; container-name: topnav; }
+@container topnav (max-width: 316px) {
+  .topnav-brand span { display: none; }
+}
+@container topnav (max-width: 300px) {
+  .topnav-actions { gap: 3px !important; }
+  .topnav-actions .icon-btn, .topnav-actions .topnav-avatar-btn { width: 34px; height: 34px; min-width: 34px; }
+}
+
+/* =====================================================================
+   Painel dinâmico (Início): resumo real do usuário.
+   Cores de texto/link definidas aqui já com contraste AA (claro e escuro); o tamanho mínimo de toque é 44 px.
+   ===================================================================== */
+.dash { --dash-link: #1d4ed8; --dash-overdue: #a93226; display: flex; flex-direction: column; gap: 22px; }
+[data-theme='dark'] .dash { --dash-link: #8db8ff; --dash-overdue: #ff9b8f; }
+.dash .hm2-helpbar { margin-top: 0; }
+.dash-root { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.dash-skel { height: 120px; border-radius: var(--v-radius); border: 1px solid var(--v-line); background: var(--v-card-2); }
+
+.dash-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.dash-stat { display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 16px 18px; border: 1px solid var(--v-line); border-radius: var(--v-radius); background: var(--v-card); color: var(--v-text); text-decoration: none; }
+.dash-stat:hover { text-decoration: none; border-color: var(--v-accent); }
+.dash-stat b { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.dash-stat-label { font-weight: 600; font-size: 14.5px; }
+.dash-stat small { color: var(--v-soft); font-size: 13px; }
+
+.dash-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.dash-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 22px; border: 1px solid var(--v-line); border-radius: var(--v-radius); background: var(--v-card); }
+.dash-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.dash-card-head, .dash-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dash-card h2, .dash-sec h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+.dash-block h3, .dash-sub { margin: 0 0 6px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dash-count { font-weight: 500; font-size: 13px; color: var(--v-soft); }
+
+.dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dash-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.dash-check:hover { background: var(--v-card-2); }
+.dash-check input { flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--v-accent); cursor: pointer; }
+.dash-check-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.dash-check-text strong { font-weight: 600; font-size: 15px; }
+.dash-due { font-size: 13px; color: var(--v-soft); }
+.dash-due.overdue { color: var(--dash-overdue); font-weight: 700; }
+.dash-due.today { color: var(--dash-link); font-weight: 600; }
+.dash-more, .dash-note, .dash-soft { margin: 4px 0 0; font-size: 13px; color: var(--v-soft); }
+.dash-none { margin: 0; padding: 8px 2px; font-size: 14.5px; color: var(--v-soft); }
+.dash-none a, .dash-link { color: var(--dash-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.dash-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+.dash-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 26px 16px; border: 1px dashed var(--v-line); border-radius: 14px; }
+.dash-empty strong { font-size: 16px; }
+.dash-empty p { margin: 0; max-width: 46ch; font-size: 14.5px; color: var(--v-soft); }
+.dash-empty-ic svg { width: 30px; height: 30px; color: var(--v-soft); }
+
+.dash-goals { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dash-chip { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--v-line); background: var(--v-card-2); font-size: 13px; font-weight: 600; }
+.dash-progress { height: 12px; border-radius: 99px; background: var(--v-card-2); border: 1px solid var(--v-line); overflow: hidden; }
+.dash-progress > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3f63ff, #1bb4e6); }
+.dash-progress-text { margin: 0; font-size: 14.5px; }
+.dash-step { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--v-line); border-radius: 12px; color: var(--v-text); text-decoration: none; }
+.dash-step:hover { border-color: var(--v-accent); text-decoration: none; }
+
+.dash-conv { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 12px 14px; border: 1px solid var(--v-line); border-radius: 14px; color: var(--v-text); text-decoration: none; }
+.dash-conv:hover { border-color: var(--v-accent); text-decoration: none; }
+.dash-conv strong { font-size: 15px; overflow-wrap: anywhere; }
+.dash-conv-prev { font-size: 14px; color: var(--v-soft); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dash-conv small { font-size: 12.5px; color: var(--v-soft); }
+
+.dash-lib-total { margin: 0; font-size: 18px; }
+.dash-lib-total strong { font-size: 34px; letter-spacing: -.02em; margin-right: 4px; }
+.dash-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dash-error { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px; border: 1px solid var(--dash-overdue); border-radius: var(--v-radius); background: var(--v-card); }
+.dash-error p { margin: 0; }
+
+@media (max-width: 1100px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .dash-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dash-stats .dash-stat:last-child { grid-column: 1 / -1; }
+  .dash-stat { padding: 14px; } .dash-stat b { font-size: 26px; }
+  .dash-card { padding: 16px; }
+  .dash-actions .vx-btn { flex: 1 1 100%; }
+}
+
+/* ==========================================================================
+   Refino visual (P0 — reformulação): consistência entre páginas
+   ========================================================================== */
+
+/* 1) Fundo: antes o degradê repetia a cada altura de tela (html/body com height:100%),
+      criando "faixas" visíveis em páginas longas. */
+html { height: auto; min-height: 100%; }
+body { height: auto; min-height: 100vh; background-repeat: no-repeat; background-attachment: scroll; }
+
+/* 2) Legendas (eyebrows): mesma família do restante, sem monoespaçada, com contraste AA */
+:root { --eyebrow-color: #1d4ed8; }
+:root[data-theme='dark'] { --eyebrow-color: #8db8ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --eyebrow-color: #8db8ff; } }
+.eyebrow, .vx-eyebrow { font: 700 11.5px/1.2 var(--font-body, 'Inter', system-ui, sans-serif); letter-spacing: .09em; text-transform: uppercase; color: var(--eyebrow-color); }
+.lx-label, .cc-related-label, .ax-body-title { font-family: var(--font-body, 'Inter', system-ui, sans-serif); letter-spacing: .08em; font-weight: 700; }
+.tx-count, .hm-fmt small, .hm2-theme small, .chip small, .vx-hero-tag { font-family: var(--font-body, 'Inter', system-ui, sans-serif); }
+
+/* 3) Painel: topo mais calmo (azul sólido da marca, sem roxo forte nem sombra pesada) */
+.hm2-hero { padding: 34px 44px; border-radius: 20px; border-color: rgba(90, 140, 240, .28);
+  background: radial-gradient(circle at 90% 10%, rgba(80, 120, 240, .30), transparent 48%), linear-gradient(115deg, #0b2a6e 0%, #16399a 100%);
+  box-shadow: 0 10px 28px rgba(10, 30, 90, .18); }
+/* estatísticas: 5 → 6 colunas (3+2 equilibrados) em telas médias, sem cartão órfão */
+@media (min-width: 561px) and (max-width: 1100px) {
+  .dash-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dash-stats .dash-stat { grid-column: span 2; }
+  .dash-stats .dash-stat:nth-child(n+4) { grid-column: span 3; }
+}
+
+/* 4) Perfil: cartões de resumo legíveis e sem textos colados */
+.profile-progress { max-width: 100% !important; margin: 0 0 24px !important; gap: 12px !important; }
+.mini-stat-link { min-height: 104px; padding: 14px 10px; }
+.mini-stat-link > strong { font-size: 26px; line-height: 1.1; }
+.mini-stat-link > span { display: block; font-size: 14px; font-weight: 700; }
+.mini-stat-link > small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink-soft, var(--ink-faint)); }
+
+/* 5) Estados vazios dentro de grades/seções: ocupam a largura toda e seguem o padrão do Painel */
+.resource-grid > .empty-state, .rc-grid > .empty-state { grid-column: 1 / -1; }
+.plan-section-card .empty-state, .dash-section .empty-state, .plan-task-list .empty-state, #plan-task-list > p {
+  padding: 28px 20px; border: 1px dashed var(--v-line, var(--border)); border-radius: 16px; background: var(--v-card-2, var(--surface-2)); color: var(--ink-soft, var(--ink-faint));
+}
+.plan-section-card .empty-state p, .dash-section .empty-state p { margin: 0; font-size: 15px; }
+.mini-stat-link > strong { color: var(--eyebrow-color); }

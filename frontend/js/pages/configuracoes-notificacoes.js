@@ -6,14 +6,16 @@
 
   const data = await api.get('/users/settings');
   const settings = data.settings || {};
-  if (settings.internal_notifications === undefined) settings.internal_notifications = 1;
+  // Com a migração aplicada o servidor manda os valores; sem ela (colunas ausentes) usa o que está no navegador.
+  if (settings.internal_notifications === undefined) settings.internal_notifications = localStorage.getItem('conectTea:internalNotifications') === '0' ? 0 : 1;
+  if (settings.high_contrast === undefined) settings.high_contrast = localStorage.getItem('conectTea:highContrast') === '1' ? 1 : 0;
 
   const prefs = [
     { key:'reduceMotion', dbKey:'reduce_motion', icon:ICONS.wind, label:'Reduzir movimento e animações', desc:'Diminui transições e efeitos visuais em todo o site.' },
-    { key:'dailyTips', dbKey:'daily_tips', icon:ICONS.lightbulb, label:'Mostrar dica do dia no Painel', desc:'Exibe uma sugestão prática sempre que você entrar no Painel.' },
-    { key:'internalNotifications', dbKey:'internal_notifications', icon:(ICONS.bell || ICONS.mail), label:'Notificações dentro do Conect TEA', desc:'Ativa avisos da Biblioteca, dicas e novidades na central de notificações.' },
+    // Removidas desta tela por não terem efeito no sistema: "dica do dia" (nada a exibe) e "e-mail" (não há envio de e-mail).
+    // As colunas daily_tips e email_notifications continuam no banco e na API; podem voltar quando houver a funcionalidade.
+    { key:'internalNotifications', dbKey:'internal_notifications', icon:(ICONS.bell || ICONS.mail), label:'Notificações dentro do Conect TEA', desc:'Mostra o aviso de novidades (ponto vermelho no sino) e a central de notificações.' },
     { key:'highContrast', dbKey:'high_contrast', icon:ICONS.eye || ICONS.sun, label:'Alto contraste', desc:'Aumenta o contraste de bordas, textos e controles para facilitar a leitura.' },
-    { key:'emailNotifications', dbKey:'email_notifications', icon:ICONS.mail, label:'Notificações por e-mail (demonstração)', desc:'Salva sua preferência. O envio real exige backend e um serviço de e-mail.' },
   ];
 
   function applyPreference(dbKey, enabled) {
@@ -25,7 +27,10 @@
       document.documentElement.classList.toggle('high-contrast', enabled);
       localStorage.setItem('conectTea:highContrast', enabled ? '1' : '0');
     }
-    if (dbKey === 'internal_notifications') localStorage.setItem('conectTea:internalNotifications', enabled ? '1' : '0');
+    if (dbKey === 'internal_notifications') {
+      localStorage.setItem('conectTea:internalNotifications', enabled ? '1' : '0');
+      window.dispatchEvent(new Event('conect:notif-pref')); // o ponto vermelho do sino atualiza na hora
+    }
   }
 
   function render() {
@@ -72,5 +77,8 @@
       };
     });
   }
+  // Mantém o navegador igual ao servidor (ex.: preferência salva em outro aparelho).
+  applyPreference('internal_notifications', !!settings.internal_notifications);
+  applyPreference('high_contrast', !!settings.high_contrast);
   render();
 })();

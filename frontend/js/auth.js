@@ -43,9 +43,22 @@ async function requireAuth() {
     localStorage.setItem('conectTea:user', JSON.stringify(data.user));
     return data.user;
   } catch (err) {
+    // Sessão recusada pelo servidor (token inválido, expirado ou usuário removido): apaga o token,
+    // senão o login o enxergaria como "já logado" e mandaria de volta para cá (loop de redirecionamento).
+    if (isSessionRejected(err)) clearSession();
     location.href = 'entrar.html';
     return null;
   }
+}
+
+function clearSession() {
+  localStorage.removeItem('conectTea:token');
+  localStorage.removeItem('conectTea:user');
+}
+
+// O servidor respondeu que ESTA sessão não vale mais (e não que ele está fora do ar ou ocupado).
+function isSessionRejected(err) {
+  return !!err && (err.status === 401 || err.status === 403 || err.status === 404);
 }
 
 function requireAdmin(user) {
@@ -56,8 +69,15 @@ function requireAdmin(user) {
 
 // Se o usuário já estiver logado e cair em entrar.html/cadastro.html/index.html,
 // manda direto pro painel.
-function redirectIfLoggedIn() {
-  if (localStorage.getItem('conectTea:token')) {
+// Só redireciona se a sessão guardada for realmente válida: um token velho/inválido é descartado
+// e o formulário de login continua disponível (antes: redirecionava às cegas e entrava em loop).
+async function redirectIfLoggedIn() {
+  if (!localStorage.getItem('conectTea:token')) return;
+  try {
+    await api.get('/auth/me');
     location.href = 'painel.html';
+  } catch (err) {
+    if (isSessionRejected(err)) clearSession();
+    // Erro de rede/servidor: não redireciona e não apaga nada; o usuário pode tentar entrar normalmente.
   }
 }

@@ -7,64 +7,73 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=3" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#3767B5" />
+<meta name="theme-color" content="#040B1E" />
 </head>
 <body>
-  <div class="auth-screen">
-    <div class="auth-panel">
-      <div class="auth-panel-top">
-        <a href="index.html" class="auth-panel-brand" id="panel-brand"></a>
-      </div>
-      <div class="auth-panel-copy" style="margin-top: 60px">
-        <h2>Quase lá.</h2>
+  <div class="a3-screen">
+    <aside class="a3-stage">
+      <a href="index.html" class="l3-brand a3-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
+      <div class="a3-copy">
+        <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Nova senha</span>
+        <h2>Quase <span class="gt">lá.</span></h2>
         <p>Escolha uma nova senha para continuar acessando o Conect TEA.</p>
       </div>
-    </div>
+      <div class="a3-scene" id="a3-scene"></div>
+    </aside>
 
-    <div class="auth-form-side">
-      <div class="auth-form-box">
-        <h1>Redefinir senha</h1>
-        <p class="subtitle">Crie uma nova senha para sua conta.</p>
+    <div class="a3-formside">
+      <main class="a3-main" id="conteudo">
+        <div class="a3-card glass">
+          <h1>Redefinir senha</h1>
+          <p class="subtitle">Crie uma nova senha para sua conta.</p>
 
-        <div id="alert-box"></div>
+          <div id="alert-box" aria-live="polite"></div>
 
-        <form id="reset-form">
-          <div>
-            <label class="label" for="password">Nova senha</label>
-            <div class="icon-input">
-              <span class="field-icon" id="icon-lock1"></span>
-              <input id="password" type="password" class="input" required />
-              <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
+          <form id="reset-form">
+            <div>
+              <label class="label" for="password">Nova senha</label>
+              <div class="icon-input">
+                <span class="field-icon" id="icon-lock1"></span>
+                <input id="password" type="password" class="input" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
+              </div>
             </div>
-          </div>
-          <div>
-            <label class="label" for="confirm">Confirme a nova senha</label>
-            <div class="icon-input">
-              <span class="field-icon" id="icon-lock2"></span>
-              <input id="confirm" type="password" class="input" required />
+            <div>
+              <label class="label" for="confirm">Confirme a nova senha</label>
+              <div class="icon-input">
+                <span class="field-icon" id="icon-lock2"></span>
+                <input id="confirm" type="password" class="input" autocomplete="new-password" required />
+              </div>
             </div>
-          </div>
-          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Redefinir senha</button>
-        </form>
+            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Redefinir senha</button>
+          </form>
 
-        <p class="auth-switch"><a href="entrar.html">Voltar para o login</a></p>
-      </div>
+          <p class="auth-switch"><a href="entrar.html">Voltar para o login</a></p>
+        </div>
+      </main>
+      <footer class="a3-prefs">
+        <span id="a3-comfort"></span>
+        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
+        <a class="a3-back" href="index.html">← Página inicial</a>
+      </footer>
     </div>
   </div>
 
-  <script src="js/theme.js?v=2"></script>
+  <script src="js/theme.js?v=3"></script>
+  <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=2"></script>
   <script src="js/icons.js?v=3"></script>
+  <script src="js/scene3d.js?v=1"></script>
+  <script src="js/auth3d.js?v=1"></script>
   <script src="js/catalog.js?v=1"></script>
   <script src="js/api.js?v=4"></script>
   <script src="js/utils.js?v=3"></script>
   <script>
-    document.getElementById('panel-brand').innerHTML = ICONS.logoPuzzle + 'CONECT TEA';
-    document.getElementById('icon-lock1').innerHTML = ICONS.lock;
-    document.getElementById('icon-lock2').innerHTML = ICONS.lock;
-    document.getElementById('toggle-password').innerHTML = ICONS.eye;
+    // As peças quase se encaixam
+    Auth3D.init({ lifts: [8, 12, 6, 10], amberLift: 46, nodes: [[-300, -60], [330, -200]] });
 
     const token = qs('token');
     if (!token) showAlert('alert-box', 'error', 'Link inválido ou incompleto. Solicite a recuperação novamente.');

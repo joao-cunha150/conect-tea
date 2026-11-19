@@ -13,6 +13,30 @@
   $('btn-new-chat').innerHTML = ICONS.plus + ' Nova conversa';
   $('chat-send').innerHTML = ICONS.send;
 
+  // ---------- gaveta de conversas (≤ 900px: a lista fica numa gaveta aberta pelo botão "Conversas") ----------
+  const side = $('chat-side'), backdrop = $('chat-backdrop'), drawerBtn = $('btn-conversations');
+  const mqDrawer = window.matchMedia('(max-width: 900px)');
+  function setDrawer(open, { restoreFocus = true } = {}) {
+    side.classList.toggle('open', open); backdrop.hidden = !open;
+    drawerBtn.setAttribute('aria-expanded', String(open));
+    drawerBtn.setAttribute('aria-label', open ? 'Fechar conversas' : 'Abrir conversas');
+    if (open) $('btn-new-chat').focus(); else if (restoreFocus) drawerBtn.focus();
+  }
+  const closeDrawerIfOpen = () => { if (side.classList.contains('open')) setDrawer(false); };
+  drawerBtn.onclick = () => setDrawer(!side.classList.contains('open'));
+  backdrop.onclick = () => setDrawer(false);
+  document.addEventListener('keydown', (e) => {
+    if (!side.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); setDrawer(false); return; }
+    if (e.key === 'Tab') { // mantém o foco dentro da gaveta (e do botão que a fecha) enquanto ela está aberta
+      const f = [...side.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
+      f.push(drawerBtn); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  if (mqDrawer.addEventListener) mqDrawer.addEventListener('change', (e) => { if (!e.matches) setDrawer(false, { restoreFocus: false }); });
+
   const suggestions = [
     ['bookOpen', 'O que é TEA e quais características podem aparecer?'],
     ['messageCircle', 'Como posso me comunicar melhor com quem não fala?'],
@@ -129,6 +153,7 @@
 
     el.querySelectorAll('.cc-item').forEach((item) => item.addEventListener('click', (e) => {
       if (e.target.closest('[data-del]') || e.target.closest('[data-rename]')) return;
+      closeDrawerIfOpen();
       selectConversation(Number(item.dataset.id));
     }));
     el.querySelectorAll('[data-rename]').forEach((btn) => btn.addEventListener('click', async (e) => {
@@ -140,7 +165,7 @@
     el.querySelectorAll('[data-del]').forEach((btn) => btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = Number(btn.dataset.del);
-      if (!(await confirmConectTea({ title: 'Excluir conversa?', message: 'As mensagens também serão removidas desta demonstração.', confirmText: 'Excluir conversa', cancelText: 'Manter conversa', danger: true }))) return;
+      if (!(await confirmConectTea({ title: 'Excluir conversa?', message: 'Todas as mensagens desta conversa serão removidas e não poderão ser recuperadas.', confirmText: 'Excluir conversa', cancelText: 'Manter conversa', danger: true }))) return;
       await api.delete(`/chat/conversations/${id}`); await loadConversations();
       if (activeId === id) { activeId = conversations[0]?.id || null; messages = []; activeId ? await selectConversation(activeId) : renderMessages(); }
     }));
@@ -152,6 +177,7 @@
   }
 
   async function createConversation() {
+    closeDrawerIfOpen();
     const data = await api.post('/chat/conversations', {});
     activeId = data.conversation.id; messages = []; await loadConversations(); renderMessages(); input.focus();
   }
@@ -245,7 +271,9 @@
   // ---------- início ----------
   try { library = (await api.get('/resources?limit=500')).resources; } catch (_) { library = []; }
   const convs = await loadConversations();
+  const wanted = Number(qs('conversa'));   // ?conversa=ID abre essa conversa (usado pelo Painel)
   if (qs('novo')) await createConversation();
+  else if (wanted && convs.some((c) => c.id === wanted)) await selectConversation(wanted);
   else if (convs.length) await selectConversation(convs[0].id);
   else renderMessages();
 

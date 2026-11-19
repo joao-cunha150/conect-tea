@@ -2,8 +2,8 @@
 // Tema claro/escuro
 // ============================================================
 (function initTheme() {
-  const saved = localStorage.getItem('conectTea:theme')
-    || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  // Encaixe 3D: o tema escuro é o padrão. Quem já escolheu claro continua com claro.
+  const saved = localStorage.getItem('conectTea:theme') || 'dark';
   document.documentElement.setAttribute('data-theme', saved);
   document.documentElement.classList.toggle('high-contrast', localStorage.getItem('conectTea:highContrast') === '1');
 })();

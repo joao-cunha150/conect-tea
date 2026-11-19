@@ -52,7 +52,7 @@
       del.onclick = async () => {
         if (!(await confirmConectTea({
           title: 'Excluir usuário?',
-          message: 'Esta ação remove o usuário da demonstração e não poderá ser desfeita por este painel.',
+          message: 'O usuário e os dados dele (favoritos, histórico, conversas, lembretes e checklist) serão removidos e a ação não poderá ser desfeita.',
           confirmText: 'Excluir usuário',
           cancelText: 'Manter usuário',
           danger: true,

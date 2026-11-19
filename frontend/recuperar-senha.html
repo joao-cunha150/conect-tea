@@ -7,55 +7,66 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=3" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#3767B5" />
+<meta name="theme-color" content="#040B1E" />
 </head>
 <body>
-  <div class="auth-screen">
-    <div class="auth-panel">
-      <div class="auth-panel-top">
-        <a href="index.html" class="auth-panel-brand" id="panel-brand"></a>
-      </div>
-      <div class="auth-panel-copy" style="margin-top: 60px">
-        <h2>Vamos recuperar seu <span>acesso</span>.</h2>
+  <div class="a3-screen">
+    <aside class="a3-stage">
+      <a href="index.html" class="l3-brand a3-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
+      <div class="a3-copy">
+        <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Recuperação de acesso</span>
+        <h2>Vamos recuperar seu <span class="gt">acesso</span>.</h2>
         <p>Informe o email da sua conta e enviaremos as instruções para redefinir sua senha.</p>
       </div>
-    </div>
+      <div class="a3-scene" id="a3-scene"></div>
+    </aside>
 
-    <div class="auth-form-side">
-      <div class="auth-form-box">
-        <h1>Recuperar senha</h1>
-        <p class="subtitle">Digite o email cadastrado na sua conta.</p>
+    <div class="a3-formside">
+      <main class="a3-main" id="conteudo">
+        <div class="a3-card glass">
+          <h1>Recuperar senha</h1>
+          <p class="subtitle">Digite o email cadastrado na sua conta.</p>
 
-        <div id="alert-box"></div>
-        <p id="dev-token-hint" style="display:none;font-size:12.5px;color:var(--ink-faint)"></p>
+          <div id="alert-box" aria-live="polite"></div>
+          <p id="dev-token-hint" style="display:none;font-size:12.5px;color:var(--ink-faint)"></p>
 
-        <form id="forgot-form">
-          <div>
-            <label class="label" for="email">Email</label>
-            <div class="icon-input">
-              <span class="field-icon" id="icon-mail"></span>
-              <input id="email" type="email" class="input" placeholder="voce@email.com" required />
+          <form id="forgot-form">
+            <div>
+              <label class="label" for="email">Email</label>
+              <div class="icon-input">
+                <span class="field-icon" id="icon-mail"></span>
+                <input id="email" type="email" class="input" placeholder="voce@email.com" autocomplete="email" required />
+              </div>
             </div>
-          </div>
-          <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Enviar instruções</button>
-        </form>
+            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Enviar instruções</button>
+          </form>
 
-        <p class="auth-switch">Lembrou sua senha? <a href="entrar.html">Voltar para o login</a></p>
-      </div>
+          <p class="auth-switch">Lembrou sua senha? <a href="entrar.html">Voltar para o login</a></p>
+        </div>
+      </main>
+      <footer class="a3-prefs">
+        <span id="a3-comfort"></span>
+        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
+        <a class="a3-back" href="index.html">← Página inicial</a>
+      </footer>
     </div>
   </div>
 
-  <script src="js/theme.js?v=2"></script>
+  <script src="js/theme.js?v=3"></script>
+  <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=2"></script>
   <script src="js/icons.js?v=3"></script>
+  <script src="js/scene3d.js?v=1"></script>
+  <script src="js/auth3d.js?v=1"></script>
   <script src="js/catalog.js?v=1"></script>
   <script src="js/api.js?v=4"></script>
   <script src="js/utils.js?v=3"></script>
   <script>
-    document.getElementById('panel-brand').innerHTML = ICONS.logoPuzzle + 'CONECT TEA';
-    document.getElementById('icon-mail').innerHTML = ICONS.mail;
+    // Uma peça fica no alto, esperando voltar ao lugar
+    Auth3D.init({ lifts: [20, 150, 14, 30], amberLift: 120, nodes: [[-300, -60], [330, -200]] });
 
     document.getElementById('forgot-form').addEventListener('submit', async (e) => {
       e.preventDefault();

@@ -30,7 +30,8 @@ const ConectExperience = (() => {
 
   function taskList() {
     const goals = getGoals();
-    const selected = goals.length ? goalCatalog.filter(g => goals.includes(g.id)) : goalCatalog.slice(0, 3);
+    // Sem objetivos salvos não há etapas: antes o código assumia 3 objetivos padrão, o que gerava um progresso (ex.: 17%) que o usuário nunca escolheu.
+    const selected = goals.length ? goalCatalog.filter(g => goals.includes(g.id)) : [];
     const tasks = [];
     selected.forEach(goal => {
       tasks.push({ id: `${goal.id}:resource`, goal: goal.id, label: `Explorar um conteúdo sobre ${goal.label.toLowerCase()}`, href: `biblioteca.html?categoria=${goal.category}` });
@@ -66,5 +67,7 @@ const ConectExperience = (() => {
     if (goal) setTask(`${goal.id}:resource`, true);
   }
 
-  return { goalCatalog, getGoals, setGoals, getTasks, toggleTask, setTask, taskList, progress, dominantCategory, markResourceJourney };
+  function hasGoals() { return getGoals().length > 0; }
+
+  return { goalCatalog, hasGoals, getGoals, setGoals, getTasks, toggleTask, setTask, taskList, progress, dominantCategory, markResourceJourney };
 })();

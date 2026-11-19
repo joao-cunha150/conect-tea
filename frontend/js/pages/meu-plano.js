@@ -36,7 +36,7 @@
     const p = ConectExperience.progress();
     document.getElementById('plan-progress-ring').style.setProperty('--progress', p.percent);
     document.getElementById('plan-progress-ring').innerHTML = `<strong>${p.percent}%</strong><span>concluído</span>`;
-    document.getElementById('plan-counter').textContent = `${p.done} de ${p.total} etapas`;
+    document.getElementById('plan-counter').textContent = p.total ? `${p.done} de ${p.total} etapas` : 'Escolha objetivos para ver suas etapas';
   }
 
   async function renderResources() {
