@@ -1,4 +1,5 @@
 const { verifyToken } = require('../utils/jwt');
+const userModel = require('../models/userModel');
 
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
@@ -21,12 +22,21 @@ function optionalAuth(req, res, next) {
   next();
 }
 
+// O papel NUNCA é lido do token (ele pode estar desatualizado por até JWT_EXPIRES_IN):
+// consultamos o banco a cada requisição protegida por papel. Assim, rebaixar ou excluir
+// um usuário tem efeito imediato, mesmo que ele ainda tenha um token válido.
 function requireRole(...roles) {
-  return (req, res, next) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({ error: 'Você não tem permissão para acessar este recurso.' });
-    }
-    next();
+  return async (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: 'Token de acesso não informado.' });
+    try {
+      const current = await userModel.findById(req.user.id);
+      if (!current) return res.status(401).json({ error: 'Conta não encontrada. Faça login novamente.' });
+      req.user.role = current.role;
+      if (!roles.includes(current.role)) {
+        return res.status(403).json({ error: 'Você não tem permissão para acessar este recurso.' });
+      }
+      next();
+    } catch (err) { next(err); }
   };
 }
 

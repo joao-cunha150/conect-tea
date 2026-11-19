@@ -1,12 +1,27 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 
-// Provedores gerenciados como Aiven, PlanetScale, etc. exigem conexão SSL.
-// Isso liga o SSL automaticamente se detectar um host desses, ou se você
-// forçar manualmente com DB_SSL=true no .env.
 const needsSSL =
   process.env.DB_SSL === 'true' ||
   /aivencloud\.com|planetscale|render\.com|railway\.app|tidbcloud\.com|rlwy\.net/.test(process.env.DB_HOST || '');
+
+let sslConfig = undefined;
+
+if (needsSSL) {
+  try {
+    // Tenta ler o ca.pem que está na raiz da pasta backend
+    const caPath = path.join(__dirname, '../../ca.pem');
+    sslConfig = {
+      ca: fs.readFileSync(caPath),
+      rejectUnauthorized: true // Agora que temos o CA, podemos ser seguros
+    };
+  } catch (err) {
+    console.warn('⚠️ Aviso: Não foi possível ler o ca.pem. Usando modo inseguro.', err.message);
+    sslConfig = { rejectUnauthorized: false };
+  }
+}
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
@@ -15,9 +30,9 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'conect_tea',
   charset: 'utf8mb4',
-  ssl: needsSSL ? { rejectUnauthorized: false } : undefined,
+  ssl: sslConfig,
   waitForConnections: true,
-  connectionLimit: process.env.VERCEL ? 3 : 10, // no Vercel cada função abre poucas conexões
+  connectionLimit: process.env.VERCEL ? 3 : 10,
   maxIdle: process.env.VERCEL ? 3 : 10,
   idleTimeout: 60000,
   queueLimit: 0,
