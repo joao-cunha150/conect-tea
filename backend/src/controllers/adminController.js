@@ -1,6 +1,7 @@
 const userModel = require('../models/userModel');
 const resourceModel = require('../models/resourceModel');
 const { pool } = require('../config/db');
+const v = require('../utils/validators');
 
 async function stats(req, res, next) {
   try {
@@ -15,9 +16,9 @@ async function stats(req, res, next) {
 
 async function listUsers(req, res, next) {
   try {
-    const { page = 1, limit = 20 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
-    res.json({ users: await userModel.listAll({ limit, offset }) });
+    const paging = v.parsePaging(req.query, { defaultLimit: 20, maxLimit: 100 });
+    if (paging.error) return res.status(400).json({ error: paging.error });
+    res.json({ users: await userModel.listAll({ limit: paging.limit, offset: paging.offset }) });
   } catch (err) { next(err); }
 }
 
@@ -25,13 +26,28 @@ async function updateUserRole(req, res, next) {
   try {
     const { role } = req.body;
     if (!['user', 'professional', 'admin'].includes(role)) return res.status(400).json({ error: 'Papel inválido.' });
-    await userModel.updateRole(req.params.id, role);
+    const target = await userModel.findById(req.params.id);
+    if (!target) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    if (target.id === req.user.id) return res.status(400).json({ error: 'Você não pode alterar o seu próprio papel.' });
+    if (target.role === 'admin' && role !== 'admin' && (await userModel.countByRole('admin')) <= 1) {
+      return res.status(400).json({ error: 'Não é possível rebaixar o último administrador.' });
+    }
+    await userModel.updateRole(target.id, role);
     res.json({ message: 'Papel atualizado.' });
   } catch (err) { next(err); }
 }
 
 async function deleteUser(req, res, next) {
-  try { await userModel.remove(req.params.id); res.status(204).send(); } catch (err) { next(err); }
+  try {
+    const target = await userModel.findById(req.params.id);
+    if (!target) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    if (target.id === req.user.id) return res.status(400).json({ error: 'Você não pode excluir a sua própria conta por aqui.' });
+    if (target.role === 'admin' && (await userModel.countByRole('admin')) <= 1) {
+      return res.status(400).json({ error: 'Não é possível excluir o último administrador.' });
+    }
+    await userModel.remove(target.id);
+    res.status(204).send();
+  } catch (err) { next(err); }
 }
 
 module.exports = { stats, listUsers, updateUserRole, deleteUser };

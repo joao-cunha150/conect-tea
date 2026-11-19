@@ -1,6 +1,7 @@
 const conversationModel = require('../models/conversationModel');
 const messageModel = require('../models/messageModel');
 const { getChatCompletion } = require('../services/aiService');
+const v = require('../utils/validators');
 
 async function listConversations(req, res, next) {
   try { res.json({ conversations: await conversationModel.listByUser(req.user.id) }); } catch (err) { next(err); }
@@ -8,7 +9,13 @@ async function listConversations(req, res, next) {
 
 async function createConversation(req, res, next) {
   try {
-    const id = await conversationModel.create(req.user.id, req.body || {});
+    const body = v.isPlainObject(req.body) ? req.body : {};
+    const input = v.collect({
+      title: v.text(body.title, 'O título', { max: 150 }),
+      categoryId: body.categoryId === undefined || body.categoryId === null || body.categoryId === '' ? { value: null } : v.integer(body.categoryId, 'Categoria'),
+    });
+    if (input.error) return res.status(400).json({ error: input.error });
+    const id = await conversationModel.create(req.user.id, { title: input.value.title || undefined, categoryId: input.value.categoryId });
     res.status(201).json({ conversation: await conversationModel.findById(id, req.user.id) });
   } catch (err) { next(err); }
 }
@@ -23,9 +30,11 @@ async function getMessages(req, res, next) {
 
 async function renameConversation(req, res, next) {
   try {
-    const { title } = req.body;
+    const { title } = req.body || {};
     if (!title) return res.status(400).json({ error: 'Título é obrigatório.' });
-    await conversationModel.rename(req.params.id, req.user.id, title);
+    const checked = v.text(title, 'O título', { max: 150, required: true });
+    if (checked.error) return res.status(400).json({ error: checked.error });
+    await conversationModel.rename(req.params.id, req.user.id, checked.value);
     res.json({ message: 'Conversa renomeada.' });
   } catch (err) { next(err); }
 }
@@ -36,8 +45,9 @@ async function deleteConversation(req, res, next) {
 
 async function sendMessage(req, res, next) {
   try {
-    const { content } = req.body;
-    if (!content || !content.trim()) return res.status(400).json({ error: 'Mensagem não pode ser vazia.' });
+    const { content } = req.body || {};
+    if (typeof content !== 'string' || !content.trim()) return res.status(400).json({ error: 'Mensagem não pode ser vazia.' });
+    if (content.length > 4000) return res.status(413).json({ error: 'A mensagem deve ter no máximo 4000 caracteres.' });
     const conversation = await conversationModel.findById(req.params.id, req.user.id);
     if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
 

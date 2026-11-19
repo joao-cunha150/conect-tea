@@ -60,8 +60,13 @@ async function updateRole(id, role) {
   await pool.execute('UPDATE users SET role = :role WHERE id = :id', { role, id });
 }
 
+async function countByRole(role) {
+  const [rows] = await pool.execute('SELECT COUNT(*) AS total FROM users WHERE role = :role', { role });
+  return rows[0].total;
+}
+
 async function remove(id) {
   await pool.execute('DELETE FROM users WHERE id = :id', { id });
 }
 
-module.exports = { create, findByEmail, findById, updateProfile, updatePassword, setResetToken, findByResetToken, clearResetToken, listAll, count, updateRole, remove };
+module.exports = { create, findByEmail, findById, updateProfile, updatePassword, setResetToken, findByResetToken, clearResetToken, listAll, count, updateRole, countByRole, remove };

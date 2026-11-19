@@ -1,11 +1,14 @@
 const router = require('express').Router();
+const { idParam } = require('../utils/validators');
 const chatController = require('../controllers/chatController');
+router.param('id', idParam);
 const { requireAuth } = require('../middlewares/auth');
+const { limiters } = require('../middlewares/rateLimit');
 router.use(requireAuth);
 router.get('/conversations', chatController.listConversations);
 router.post('/conversations', chatController.createConversation);
 router.get('/conversations/:id', chatController.getMessages);
 router.put('/conversations/:id', chatController.renameConversation);
 router.delete('/conversations/:id', chatController.deleteConversation);
-router.post('/conversations/:id/messages', chatController.sendMessage);
+router.post('/conversations/:id/messages', limiters.iaPorMinuto, limiters.iaPorDia, chatController.sendMessage);
 module.exports = router;

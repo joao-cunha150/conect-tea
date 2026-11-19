@@ -1,5 +1,7 @@
 const router = require('express').Router();
+const { idParam } = require('../utils/validators');
 const toolsController = require('../controllers/toolsController');
+router.param('id', idParam);
 const { requireAuth } = require('../middlewares/auth');
 router.use(requireAuth);
 router.get('/reminders', toolsController.listReminders);

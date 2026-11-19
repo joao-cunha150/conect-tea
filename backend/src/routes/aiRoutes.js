@@ -1,27 +1,22 @@
 // Rotas da IA (Gemini) dentro da mesma API — funcionam local e no Vercel.
+// /health é público (o chat só consulta o status). /chat exige login e é limitado por usuário:
+// cada chamada consome a cota do Gemini, então não pode ficar aberta para qualquer visitante.
 const router = require('express').Router();
 const { geminiChat, aiStatus } = require('../services/aiService');
-
-const buckets = new Map();
-function allowed(req) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local').split(',')[0].trim();
-  const now = Date.now();
-  let b = buckets.get(ip);
-  if (!b || now - b.started > 60000) b = { started: now, count: 0 };
-  b.count += 1; buckets.set(ip, b);
-  return b.count <= 30;
-}
+const { requireAuth } = require('../middlewares/auth');
+const { limiters } = require('../middlewares/rateLimit');
 
 router.get('/health', (_req, res) => res.json({ ok: true, ...aiStatus() }));
 
-router.post('/chat', async (req, res) => {
-  if (!allowed(req)) return res.status(429).json({ error: 'Muitas mensagens em pouco tempo. Aguarde um minuto e tente novamente.' });
-  const message = String(req.body?.message || '').trim();
+router.post('/chat', requireAuth, limiters.iaPorMinuto, limiters.iaPorDia, async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  if (typeof body.message !== 'string') return res.status(400).json({ error: 'Mensagem vazia.' });
+  const message = body.message.trim();
   if (!message) return res.status(400).json({ error: 'Mensagem vazia.' });
   if (message.length > 4000) return res.status(413).json({ error: 'A mensagem deve ter no máximo 4000 caracteres.' });
   if (!aiStatus().configured) return res.status(503).json({ error: 'IA ainda não configurada. Defina GEMINI_API_KEY.' });
   try {
-    const history = Array.isArray(req.body?.history) ? req.body.history : [];
+    const history = Array.isArray(body.history) ? body.history : [];
     const text = await geminiChat([...history, { role: 'user', content: message }]);
     res.json({ response: text, ...aiStatus() });
   } catch (err) {

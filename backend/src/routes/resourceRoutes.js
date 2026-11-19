@@ -1,5 +1,7 @@
 const router = require('express').Router();
+const { idParam } = require('../utils/validators');
 const resourceController = require('../controllers/resourceController');
+router.param('id', idParam);
 const { requireAuth, requireRole, optionalAuth } = require('../middlewares/auth');
 router.get('/', resourceController.list);
 router.get('/:id', optionalAuth, resourceController.getById);

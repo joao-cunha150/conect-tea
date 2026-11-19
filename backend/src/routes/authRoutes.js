@@ -1,9 +1,10 @@
 const router = require('express').Router();
 const authController = require('../controllers/authController');
 const { requireAuth } = require('../middlewares/auth');
-router.post('/register', authController.register);
-router.post('/login', authController.login);
-router.post('/forgot-password', authController.forgotPassword);
-router.post('/reset-password', authController.resetPassword);
+const { limiters } = require('../middlewares/rateLimit');
+router.post('/register', limiters.cadastro, authController.register);
+router.post('/login', limiters.loginPorIp, limiters.loginPorConta, authController.login);
+router.post('/forgot-password', limiters.recuperarPorIp, limiters.recuperarPorConta, authController.forgotPassword);
+router.post('/reset-password', limiters.redefinir, authController.resetPassword);
 router.get('/me', requireAuth, authController.me);
 module.exports = router;
