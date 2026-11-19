@@ -15,7 +15,7 @@ const usr = `INSERT INTO users (id, name, email, password_hash, role) VALUES\n${
 const header = `-- =====================================================================
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+)
 -- Rode este arquivo INTEIRO uma vez. Ele:
---   1) cria o banco conect_tea e as 10 tabelas;
+--   1) cria o banco conect_tea e as 11 tabelas;
 --   2) cadastra ${T.length} temas e ${R.length} materiais (mesmo catálogo do site);
 --   3) cria 3 contas de teste (senhas criptografadas):
 --        admin@conecttea.local / admin123
@@ -30,5 +30,13 @@ fs.writeFileSync(path.join(__dirname, 'banco-completo.sql'), header + schema + c
 // Versão para bancos em nuvem (Aiven, TiDB...): o banco já existe, então sem CREATE DATABASE/USE.
 const schemaNuvem = schema.replace(/CREATE DATABASE IF NOT EXISTS[\s\S]*?;\s*USE \w+;/, '');
 const headerNuvem = header.replace('Rode este arquivo INTEIRO uma vez.', 'VERSÃO PARA NUVEM (Aiven/TiDB/Railway): rode este arquivo INTEIRO no banco que o serviço criou.');
-fs.writeFileSync(path.join(__dirname, 'banco-completo-nuvem.sql'), headerNuvem + schemaNuvem + corpo);
+// A versão da nuvem NÃO cria contas de teste (senhas conhecidas em site público = risco).
+// O administrador real é criado depois com:  node database/criar-admin.js
+const headerNuvemSemContas = headerNuvem.split('\n')
+  .filter((linha) => !/^--\s+(admin|demo|profissional)@conecttea\.local/.test(linha))
+  .map((linha) => linha.startsWith('--   3)') ? '--   3) NÃO cria contas de teste. Crie o administrador com: node database/criar-admin.js' : linha)
+  .join('\n');
+const corpoNuvem = `\n-- ---------- Catálogo ----------\nSET NAMES utf8mb4;\n${cats}\n${res}`;
+fs.writeFileSync(path.join(__dirname, 'banco-completo-nuvem.sql'), headerNuvemSemContas + schemaNuvem + corpoNuvem);
+console.log('banco-completo-nuvem.sql gerado SEM contas de teste');
 console.log('banco-completo.sql gerado:', T.length, 'temas,', R.length, 'recursos,', users.length, 'contas');

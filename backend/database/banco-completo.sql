@@ -1,7 +1,7 @@
 -- =====================================================================
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+)
 -- Rode este arquivo INTEIRO uma vez. Ele:
---   1) cria o banco conect_tea e as 10 tabelas;
+--   1) cria o banco conect_tea e as 11 tabelas;
 --   2) cadastra 9 temas e 107 materiais (mesmo catálogo do site);
 --   3) cria 3 contas de teste (senhas criptografadas):
 --        admin@conecttea.local / admin123
@@ -51,6 +51,8 @@ CREATE TABLE IF NOT EXISTS user_settings (
   vibration            TINYINT(1) NOT NULL DEFAULT 1,
   new_resources_alert  TINYINT(1) NOT NULL DEFAULT 1,
   daily_tips           TINYINT(1) NOT NULL DEFAULT 1,
+  internal_notifications TINYINT(1) NOT NULL DEFAULT 1,
+  high_contrast          TINYINT(1) NOT NULL DEFAULT 0,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -145,12 +147,22 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   CONSTRAINT fk_chk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS notification_reads (
+  user_id         INT UNSIGNED NOT NULL,
+  notification_id VARCHAR(50)  NOT NULL,
+  read_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, notification_id),
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- =====================================================================
 -- MIGRAÇÃO (para bancos já existentes, criados antes desta versão)
 -- =====================================================================
 -- Garante que avatar_url comporte uma foto em base64 (não só uma URL
 -- curta). Rodar de novo não tem efeito colateral se já estiver certo.
 ALTER TABLE users MODIFY COLUMN avatar_url LONGTEXT DEFAULT NULL;
+-- Notificações persistentes (tabela notification_reads + colunas internal_notifications/high_contrast):
+-- em bancos já existentes rode  node database/migrar-notificacoes.js --sim
 
 
 -- ---------- Catálogo ----------
@@ -277,7 +289,7 @@ INSERT INTO resources (id, title, summary, content, type, category_id, external_
 
 -- ---------- Contas de teste ----------
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$QqNqsRx0.oNKgP72Aw/.Cene3E0XtYtw8BkKoIjzBeSVr72G45FPW', 'admin'),
-(2, 'João Demo', 'demo@conecttea.local', '$2a$10$0zThLH7cWRZ9j4FDIFTO..OVFojf6L.owmPODPj175HkJU1/B4zBC', 'user'),
-(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$AodnEBQHIS/1kHBG8gW9setS9HdcAMn1WOTQyf/.WJRcJrUdwfZqy', 'professional');
+(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$qBdYAQrHbdXXJ9n4aOKZAeay6EoKQeVaNb6lZPBeLIA2IWHjHKU7q', 'admin'),
+(2, 'João Demo', 'demo@conecttea.local', '$2a$10$NdubMpExnXRIFJ5cT6kqW.LBnMyAJl9Vr/N89A66nFrFtTa.f9aoy', 'user'),
+(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$1KBRXjMaQTikA0zfn4UjGOQ2j6CvdGnc82gWo39T/t8iy/4Db8SWa', 'professional');
 INSERT INTO user_settings (user_id) VALUES (1), (2), (3);

@@ -1,12 +1,9 @@
 -- =====================================================================
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+)
 -- VERSÃO PARA NUVEM (Aiven/TiDB/Railway): rode este arquivo INTEIRO no banco que o serviço criou. Ele:
---   1) cria o banco conect_tea e as 10 tabelas;
+--   1) cria o banco conect_tea e as 11 tabelas;
 --   2) cadastra 9 temas e 107 materiais (mesmo catálogo do site);
---   3) cria 3 contas de teste (senhas criptografadas):
---        admin@conecttea.local / admin123
---        demo@conecttea.local / 123456
---        profissional@conecttea.local / 123456
+--   3) NÃO cria contas de teste. Crie o administrador com: node database/criar-admin.js
 -- Em serviços online (Aiven, TiDB, Railway...) o banco já existe: apague as
 -- linhas CREATE DATABASE e USE logo abaixo (veja DEPLOY-VERCEL.md).
 -- =====================================================================
@@ -47,6 +44,8 @@ CREATE TABLE IF NOT EXISTS user_settings (
   vibration            TINYINT(1) NOT NULL DEFAULT 1,
   new_resources_alert  TINYINT(1) NOT NULL DEFAULT 1,
   daily_tips           TINYINT(1) NOT NULL DEFAULT 1,
+  internal_notifications TINYINT(1) NOT NULL DEFAULT 1,
+  high_contrast          TINYINT(1) NOT NULL DEFAULT 0,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -141,12 +140,22 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   CONSTRAINT fk_chk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS notification_reads (
+  user_id         INT UNSIGNED NOT NULL,
+  notification_id VARCHAR(50)  NOT NULL,
+  read_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, notification_id),
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- =====================================================================
 -- MIGRAÇÃO (para bancos já existentes, criados antes desta versão)
 -- =====================================================================
 -- Garante que avatar_url comporte uma foto em base64 (não só uma URL
 -- curta). Rodar de novo não tem efeito colateral se já estiver certo.
 ALTER TABLE users MODIFY COLUMN avatar_url LONGTEXT DEFAULT NULL;
+-- Notificações persistentes (tabela notification_reads + colunas internal_notifications/high_contrast):
+-- em bancos já existentes rode  node database/migrar-notificacoes.js --sim
 
 
 -- ---------- Catálogo ----------
@@ -270,10 +279,3 @@ INSERT INTO resources (id, title, summary, content, type, category_id, external_
 (273, 'Ansiedade e autismo: sinais e quando buscar ajuda', 'Mudanças inesperadas, excesso de estímulos e cobrança podem aumentar a ansiedade.', 'Algumas pessoas autistas relatam ansiedade ligada a imprevistos, ambientes intensos ou pressão social. Rotinas previsíveis, avisos antecipados, pausas e comunicação clara podem ajudar. Se a ansiedade atrapalha sono, alimentação, escola, trabalho ou bem-estar, procure um profissional de saúde.', 'artigo', 8, NULL, 6, 1, 0, NOW() - INTERVAL 36 DAY),
 (274, 'Primeiros sinais: o que observar e quando conversar com o pediatra', 'Sinais de atenção no desenvolvimento e como buscar avaliação.', 'Alguns sinais podem chamar atenção no desenvolvimento, como pouca resposta ao nome, dificuldade em compartilhar interesse ou atraso na comunicação. Esses sinais, sozinhos, não confirmam o autismo. O caminho é conversar com o pediatra e procurar avaliação. Quanto antes houver acompanhamento, mais cedo apoios podem ser planejados.', 'artigo', 1, NULL, 6, 1, 0, NOW() - INTERVAL 37 DAY),
 (275, 'Níveis de suporte no TEA: o que significam', 'Entenda por que se fala em níveis de suporte e como eles variam.', 'Os níveis de suporte descrevem a quantidade de apoio de que uma pessoa pode precisar. Eles não medem valor, inteligência ou potencial e podem mudar conforme a fase da vida e o contexto. Uma avaliação profissional é necessária para entender as necessidades de cada pessoa.', 'artigo', 1, NULL, 6, 1, 0, NOW() - INTERVAL 38 DAY);
-
--- ---------- Contas de teste ----------
-INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$QqNqsRx0.oNKgP72Aw/.Cene3E0XtYtw8BkKoIjzBeSVr72G45FPW', 'admin'),
-(2, 'João Demo', 'demo@conecttea.local', '$2a$10$0zThLH7cWRZ9j4FDIFTO..OVFojf6L.owmPODPj175HkJU1/B4zBC', 'user'),
-(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$AodnEBQHIS/1kHBG8gW9setS9HdcAMn1WOTQyf/.WJRcJrUdwfZqy', 'professional');
-INSERT INTO user_settings (user_id) VALUES (1), (2), (3);

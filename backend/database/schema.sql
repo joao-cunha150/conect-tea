@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS user_settings (
   vibration            TINYINT(1) NOT NULL DEFAULT 1,
   new_resources_alert  TINYINT(1) NOT NULL DEFAULT 1,
   daily_tips           TINYINT(1) NOT NULL DEFAULT 1,
+  internal_notifications TINYINT(1) NOT NULL DEFAULT 1,
+  high_contrast          TINYINT(1) NOT NULL DEFAULT 0,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -133,10 +135,20 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   CONSTRAINT fk_chk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS notification_reads (
+  user_id         INT UNSIGNED NOT NULL,
+  notification_id VARCHAR(50)  NOT NULL,
+  read_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, notification_id),
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- =====================================================================
 -- MIGRAÇÃO (para bancos já existentes, criados antes desta versão)
 -- =====================================================================
 -- Garante que avatar_url comporte uma foto em base64 (não só uma URL
 -- curta). Rodar de novo não tem efeito colateral se já estiver certo.
 ALTER TABLE users MODIFY COLUMN avatar_url LONGTEXT DEFAULT NULL;
+-- Notificações persistentes (tabela notification_reads + colunas internal_notifications/high_contrast):
+-- em bancos já existentes rode  node database/migrar-notificacoes.js --sim
 

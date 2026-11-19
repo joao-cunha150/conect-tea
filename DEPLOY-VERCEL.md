@@ -20,8 +20,24 @@ Opções (gratuitas na data em que verifiquei; confira as condições atuais): *
 
 > Para MySQL no seu computador, use `banco-completo.sql` (esse cria o banco `conect_tea`): `mysql -u root -p < backend/database/banco-completo.sql`
 
-**Contas criadas:** `admin@conecttea.local` / `admin123` · `demo@conecttea.local` / `123456` · `profissional@conecttea.local` / `123456`
-⚠ Site público com senha conhecida: **troque a senha do admin** (Configurações → Perfil) ou apague as contas de teste depois da apresentação.
+**Contas:** a versão da nuvem **não cria contas de teste** (senhas conhecidas num site público seriam uma brecha). Crie o seu administrador na pasta `backend`, com as mesmas variáveis `DB_*` do banco da nuvem (o script mostra em qual banco vai agir e só executa com `--sim`):
+
+```
+# PowerShell
+$env:ADMIN_EMAIL='voce@email.com'; $env:ADMIN_NAME='Seu Nome'; $env:ADMIN_PASSWORD='uma-senha-forte-com-10+-caracteres'
+node database/criar-admin.js          # simulação (nada é alterado)
+node database/criar-admin.js --sim    # cria/promove o admin
+```
+
+Se o seu banco da nuvem **já foi carregado com a versão antiga** (que criava `admin@conecttea.local / admin123`), rode com `--sim --remover-demo` para apagar as 3 contas demo depois de criar o admin real.
+As contas de teste (`admin123` / `123456`) continuam existindo só no `banco-completo.sql` (uso local e testes automáticos).
+
+**Banco da nuvem que já existia (criado antes das notificações persistentes):** rode a migração, que só **acrescenta** a tabela `notification_reads` e as colunas `internal_notifications` e `high_contrast`, sem apagar nada. Sem ela o site continua funcionando, mas "notificações lidas" e as duas preferências ficam só no navegador. Bancos novos (carregados com `banco-completo-nuvem.sql`) já vêm prontos.
+
+```
+node database/migrar-notificacoes.js          # simulação: mostra o que falta
+node database/migrar-notificacoes.js --sim    # aplica (pode rodar mais de uma vez)
+```
 
 ## Parte 2 — GitHub
 1. Crie um repositório (pode ser privado).
@@ -40,14 +56,15 @@ Opções (gratuitas na data em que verifiquei; confira as condições atuais): *
 | `DB_PASSWORD` | senha |
 | `DB_NAME` | nome do banco (ex.: `defaultdb`) |
 | `DB_SSL` | `true` |
-| `JWT_SECRET` | um texto longo e aleatório (obrigatório) |
+| `JWT_SECRET` | texto aleatório com **32+ caracteres** (obrigatório; a API recusa subir sem ele). Gere com `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `NODE_ENV` | `production` |
 | `GEMINI_API_KEY` | sua chave do Google AI Studio |
-| `GEMINI_MODEL` | `gemini-2.0-flash` (ou o modelo que você usa) |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` (o `gemini-2.0-flash` foi descontinuado pelo Google). Opcional: `GEMINI_FALLBACK_MODELS` = `gemini-3.5-flash-lite,gemini-3.5-flash` (reservas automáticas) |
 
 3. **Deploy.** Depois teste:
    - `https://SEU-SITE.vercel.app/api/health` → deve mostrar `"status":"ok"`
    - `https://SEU-SITE.vercel.app/api/ai/health` → `"configured":true`
-   - entre com `demo@conecttea.local` / `123456`.
+   - entre com o administrador que você criou com `criar-admin.js` (ou cadastre uma conta nova em *Criar conta*).
 
 Se mudar variáveis depois, faça **Redeploy**.
 

@@ -1,0 +1,13 @@
+# Nunca enviar segredos nem arquivos que o servidor não usa em produção.
+backend/.env
+backend/.env.*
+!backend/.env.example
+.env
+.env.*
+backend/database
+backend/tests
+backend/start-ai.bat
+backend/ai-server.js
+docs
+scripts
+.github
