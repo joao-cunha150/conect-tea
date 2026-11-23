@@ -16,16 +16,14 @@ const needsSSL =
 let sslConfig = undefined;
 
 if (needsSSL) {
+  // Ordem: 1) ca.pem na pasta backend (uso local); 2) variável DB_SSL_CA com o texto do certificado (ex.: Vercel, onde o
+  // arquivo não vai para o GitHub); 3) certificados públicos do sistema (TiDB Cloud usa uma CA pública). Sempre verificando
+  // o servidor. Só desliga a verificação se DB_SSL_INSECURE=true for definido de propósito.
   try {
-    // Tenta ler o ca.pem que está na raiz da pasta backend
-    const caPath = path.join(__dirname, '../../ca.pem');
-    sslConfig = {
-      ca: fs.readFileSync(caPath),
-      rejectUnauthorized: true // Agora que temos o CA, podemos ser seguros
-    };
-  } catch (err) {
-    console.warn('⚠️ Aviso: Não foi possível ler o ca.pem. Usando modo inseguro.', err.message);
-    sslConfig = { rejectUnauthorized: false };
+    sslConfig = { ca: fs.readFileSync(path.join(__dirname, '../../ca.pem')), rejectUnauthorized: true };
+  } catch (_) {
+    const caEnv = String(process.env.DB_SSL_CA || '').replace(/\\n/g, '\n').trim();
+    sslConfig = caEnv ? { ca: caEnv, rejectUnauthorized: true } : { minVersion: 'TLSv1.2', rejectUnauthorized: process.env.DB_SSL_INSECURE !== 'true' };
   }
 }
 
