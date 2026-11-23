@@ -6,72 +6,175 @@
 <title>Biblioteca — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=6" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/biblioteca.css?v=5" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
   <div id="topnav"></div>
-  <main class="app-main">
-    <div class="vx-page" style="gap:20px">
+  <main class="app-main bb-main" id="main">
+    <a class="bb-skip" href="#bb-results">Pular para os resultados</a>
 
-      <div class="ph" style="margin-bottom:4px">
-        <div class="ph-text">
-          <span class="eyebrow">Biblioteca</span>
-          <h1>Biblioteca de recursos</h1>
-          <p>Artigos, vídeos, livros, podcasts, cartilhas e PDFs organizados por tema. Materiais externos abrem na fonte original.</p>
-        </div>
+    <header class="bb-hero">
+      <div class="bb-hero-copy">
+        <span class="eyebrow">Biblioteca</span>
+        <h1>Biblioteca de <em>recursos</em></h1>
+        <p>Artigos, vídeos, livros, podcasts, cartilhas e PDFs de fontes públicas, organizados por tema.<span class="bb-hero-extra"> Materiais externos abrem na fonte original.</span></p>
+      </div>
+      <div class="bb-hero-side">
+        <div class="bb-stat"><b class="gt" id="bb-total">107</b><span id="bb-total-label">materiais em 9 temas</span></div>
         <button class="vx-btn vx-btn-primary" id="btn-new-resource" style="display:none"></button>
       </div>
+    </header>
 
-      <div class="vx-search">
-        <span id="search-icon"></span>
-        <input id="search-input" type="search" placeholder="Buscar por título, tema ou assunto…" aria-label="Buscar na Biblioteca" />
+    <div class="bb-spectrum" id="bb-spectrum" aria-hidden="true"></div>
+
+    <div class="bb-searchrow">
+      <div class="bb-search" role="search">
+        <span class="bb-search-ic" id="search-icon" aria-hidden="true"></span>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar por título, tema ou assunto…" aria-label="Buscar na Biblioteca" />
+        <button type="button" class="bb-search-x" id="search-clear" aria-label="Limpar a busca" hidden></button>
+        <kbd class="bb-kbd" aria-hidden="true">/</kbd>
       </div>
+      <button type="button" class="bb-filter-btn" id="bb-open-filters" aria-haspopup="dialog" aria-controls="bb-filters" aria-expanded="false"></button>
+    </div>
 
-      <div class="lx-controls">
-        <div><div class="lx-label">Tema</div><div class="lx-row" id="lib-tabs"></div></div>
-        <div><div class="lx-label">Formato</div><div class="lx-row" id="lib-type-tabs"></div></div>
-        <div class="lx-filters">
-          <select id="audience-filter" aria-label="Filtrar público">
-            <option value="">Todos os públicos</option><option value="pessoa">Pessoa autista</option><option value="familia">Famílias e cuidadores</option><option value="escola">Escola e educação</option><option value="profissional">Profissionais</option>
-          </select>
-          <select id="duration-filter" aria-label="Filtrar duração">
-            <option value="">Qualquer duração</option><option value="short">Até 5 min</option><option value="medium">6 a 10 min</option><option value="long">Mais de 10 min</option>
-          </select>
-          <select id="sort-filter" aria-label="Ordenar biblioteca">
-            <option value="recent">Mais recentes</option><option value="popular">Mais acessados</option><option value="shortest">Mais rápidos</option><option value="az">A–Z</option>
-          </select>
-          <a class="vx-btn" href="chat.html?novo=1">✦ Pedir ajuda à IA</a>
-          <button class="vx-btn" id="btn-clear-library-filters">Limpar filtros</button>
+    <div class="bb-layout">
+      <div class="bb-scrim" id="bb-scrim" hidden></div>
+      <section class="bb-filters" id="bb-filters" aria-labelledby="bb-filters-h">
+        <div class="bb-filters-head">
+          <h2 id="bb-filters-h">Filtros</h2>
+          <button type="button" class="bb-link" id="btn-clear-library-filters">Limpar tudo</button>
+          <button type="button" class="bb-close" id="bb-close-filters" aria-label="Fechar filtros"></button>
         </div>
-      </div>
 
-      <div class="lx-bar"><span class="lx-count" id="library-result-count">Carregando recursos…</span></div>
+        <fieldset class="bb-group">
+          <legend>Tema</legend>
+          <div class="bb-themes" id="lib-tabs"></div>
+        </fieldset>
 
-      <div class="lx-empty" id="empty-state"></div>
-      <div class="rc-grid" id="resource-grid"></div>
+        <fieldset class="bb-group">
+          <legend>Formato</legend>
+          <div class="bb-types" id="lib-type-tabs"></div>
+        </fieldset>
+
+        <fieldset class="bb-group">
+          <legend>Duração</legend>
+          <div class="bb-seg" id="bb-duration"></div>
+        </fieldset>
+
+        <div class="bb-group">
+          <label class="bb-legend" for="audience-filter">Para quem</label>
+          <div class="bb-select">
+            <select id="audience-filter"><option value="">Todos os públicos</option></select>
+          </div>
+          <p class="bb-help" id="audience-help">Público indicado pela curadoria do Conect TEA; um material pode servir a mais de um grupo.</p>
+        </div>
+
+        <div class="bb-group">
+          <label class="bb-legend" for="age-filter">Faixa etária</label>
+          <div class="bb-select">
+            <select id="age-filter"><option value="">Todas as idades</option></select>
+          </div>
+        </div>
+
+        <div class="bb-group">
+          <label class="bb-legend" for="stage-filter">Etapa de ensino</label>
+          <div class="bb-select">
+            <select id="stage-filter"><option value="">Todas as etapas</option></select>
+          </div>
+          <p class="bb-help">Só mostra materiais voltados a uma etapa específica da escola ou da universidade.</p>
+        </div>
+
+        <div class="bb-group">
+          <label class="bb-check"><input type="checkbox" id="free-filter"> <span>Somente com acesso gratuito confirmado</span></label>
+        </div>
+
+        <div class="bb-group">
+          <label class="bb-legend" for="origin-filter">Origem do material</label>
+          <div class="bb-select"><select id="origin-filter"><option value="">Todas as origens</option></select></div>
+          <p class="bb-help">Definida pelo site de origem do link (órgão público, universidade, organização ou mídia).</p>
+        </div>
+
+        <div class="bb-group">
+          <label class="bb-legend" for="lang-filter">Idioma</label>
+          <div class="bb-select"><select id="lang-filter"><option value="">Todos os idiomas</option></select></div>
+        </div>
+
+        <a class="bb-ai" href="chat.html?novo=1" id="bb-ai-link">
+          <span class="bb-ai-ic" id="bb-ai-ic" aria-hidden="true"></span>
+          <span><strong>Não achou o que procura?</strong><small>Peça ajuda à IA do Conect TEA.</small></span>
+        </a>
+
+        <div class="bb-filters-foot">
+          <button type="button" class="vx-btn vx-btn-primary" id="bb-apply">Ver resultados</button>
+        </div>
+      </section>
+
+      <section class="bb-results" id="bb-results" aria-labelledby="bb-results-h" tabindex="-1">
+        <h2 id="bb-results-h" class="sr-only">Resultados</h2>
+        <section class="bb-foryou" id="bb-foryou" hidden></section>
+        <div class="bb-bar">
+          <p class="bb-count" id="library-result-count" role="status" aria-live="polite">Carregando recursos…</p>
+          <div class="bb-sort">
+            <label for="sort-filter">Ordenar por</label>
+            <div class="bb-select bb-select-sm">
+              <select id="sort-filter">
+                <option value="recent">Mais recentes</option><option value="popular">Mais acessados</option><option value="shortest">Mais rápidos</option><option value="az">A–Z</option><option value="relevance" hidden>Relevância</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="bb-active" id="bb-active" aria-label="Filtros ativos"></div>
+        <p class="bb-notice" id="bb-notice" role="status" hidden></p>
+
+        <div class="bb-empty" id="empty-state"></div>
+        <div class="bb-grid" id="resource-grid"></div>
+
+        <div class="bb-more" id="bb-more" hidden>
+          <p class="bb-more-info" id="bb-more-info"></p>
+          <div class="bb-progress" aria-hidden="true"><i id="bb-progress"></i></div>
+          <button type="button" class="vx-btn" id="bb-more-btn"></button>
+        </div>
+      </section>
     </div>
   </main>
 
   <div id="modal-root"></div>
+  <p class="sr-only" id="bb-live" role="status" aria-live="polite"></p>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/catalog-meta.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/topnav.js?v=11"></script>
-  <script src="js/experience.js?v=3"></script>
+  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=16"></script>
+  <script src="js/experience.js?v=4"></script>
   <script src="js/resource-card.js?v=3"></script>
   <script src="js/resource-form-modal.js?v=4"></script>
-  <script src="js/pages/biblioteca.js?v=4"></script>
+  <script src="js/pages/biblioteca.js?v=9"></script>
   <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

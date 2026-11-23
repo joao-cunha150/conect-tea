@@ -33,7 +33,7 @@ Prioridade: **A** alta · **M** média · **B** baixa. Situação: ✅ implement
 | RNF05 | **Acessibilidade e conforto sensorial** | tema claro/escuro, 3 tamanhos de fonte, redução de movimento, foco visível, sem animações bruscas | manual (`docs/07-testes.md`); auditoria WCAG no backlog |
 | RNF06 | **Responsividade** | grid/container queries; sem rolagem horizontal | script `docs/evidencias/verificar-responsividade.py` (360, 768 e 1920 px; 10 telas) |
 | RNF07 | **Manutenibilidade** | catálogo único (`catalog.js`) → gera o SQL; gerador de documentação | `npm run db:gerar` |
-| RNF08 | **Portabilidade** | roda local (Live Server/Node) e na nuvem (Vercel) | `DEPLOY-VERCEL.md` |
+| RNF08 | **Portabilidade** | roda local (Live Server/Node) e na nuvem (Vercel) | `docs/13-deploy-vercel.md` |
 | RNF09 | **Desempenho** | consultas indexadas; limite de 30 req/min na IA; função serverless com timeout de 30 s | testes rodam em ~1 s |
 | RNF10 | **Direitos autorais** | links para a fonte original; nenhum conteúdo de terceiros copiado | catálogo (`external_url`) |
 | RNF11 | **Segurança da IA** | instrução de sistema (sem diagnóstico, sem inventar fontes), limite de tamanho e de taxa, chave só no servidor | `services/aiService.js` |

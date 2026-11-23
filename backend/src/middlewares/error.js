@@ -13,7 +13,7 @@ function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON inválido na requisição.' });
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Requisição grande demais.' });
   const status = err.status || 500;
-  res.status(status).json({ error: err.publicMessage || 'Erro interno do servidor. Tente novamente mais tarde.' });
+  res.status(status).json({ error: err.publicMessage || 'Erro interno do servidor. Tente novamente mais tarde.', ...(err.aiCode ? { aiError: err.aiCode } : {}) });
 }
 
 module.exports = { notFound, errorHandler };

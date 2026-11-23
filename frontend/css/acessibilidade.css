@@ -1,0 +1,32 @@
+/* =====================================================================
+   Leitura e conforto (Configurações > Preferências): espaço entre linhas, espaço entre letras e leitura simplificada.
+   Ligados por js/access.js nos atributos data-line / data-letters e na classe html.simple-reading, em todas as páginas.
+   Carrega depois do estilo da página e antes do alto contraste. Não muda cores nem a identidade; só ritmo de leitura.
+   ===================================================================== */
+
+/* ---------- espaço entre linhas ---------- */
+html[data-line='medium'] :is(p, li, dd, blockquote, label, small, span, a, button, input, textarea, select, em, strong, b, i, td, th, summary) { line-height: 1.7 !important; }
+html[data-line='large'] :is(p, li, dd, blockquote, label, small, span, a, button, input, textarea, select, em, strong, b, i, td, th, summary) { line-height: 2 !important; }
+html[data-line='medium'] :is(h1, h2, h3, h4, h5) { line-height: 1.3 !important; }
+html[data-line='large'] :is(h1, h2, h3, h4, h5) { line-height: 1.45 !important; }
+
+/* ---------- espaço entre letras e palavras (títulos grandes mantêm o ajuste fino) ---------- */
+html[data-letters='medium'] :is(p, li, dd, label, small, span, a, button, input, textarea, select, em, strong, b, i, td, th, summary) { letter-spacing: .03em !important; word-spacing: .08em !important; }
+html[data-letters='large'] :is(p, li, dd, label, small, span, a, button, input, textarea, select, em, strong, b, i, td, th, summary) { letter-spacing: .06em !important; word-spacing: .16em !important; }
+html[data-letters='medium'] :is(h1, h2, h3, h4, h5) { letter-spacing: 0 !important; word-spacing: .08em !important; }
+html[data-letters='large'] :is(h1, h2, h3, h4, h5) { letter-spacing: .02em !important; word-spacing: .16em !important; }
+/* nada pode estourar a tela quando o texto fica mais largo */
+html[data-letters='medium'] :is(button, .btn, .vx-btn, a), html[data-letters='large'] :is(button, .btn, .vx-btn, a) { overflow-wrap: anywhere; }
+
+/* ---------- leitura simplificada: menos enfeite, texto mais organizado; nenhuma informação é removida ---------- */
+html.simple-reading body { background-image: none !important; }
+html.simple-reading :is(.bb-art, .bb-spectrum, .scene3d, .p3-scene, canvas.scene, .page-glow, .pg-hero::before, .pg-hero::after, .tw-stage::before, .lp-orb, [data-deco]) { display: none !important; }
+html.simple-reading :is(.glass, .card, [class*='-card'], .pn-panel, .tw-stage) { background-image: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 1px solid var(--border-strong) !important; }
+html.simple-reading :is(h1, h2, h3, h4) em, html.simple-reading h1 em, html.simple-reading h2 em { font-family: inherit !important; font-style: normal !important; font-weight: 700 !important; }
+html.simple-reading :is(.gt, h1 em, h2 em, [class*='gradient-text']) { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: currentColor !important; color: inherit !important; }
+html.simple-reading main :is(p, li, dd) { max-width: 70ch; margin-bottom: .75em; }
+html.simple-reading main :is(h2, h3) { margin-top: 1.4em; }
+html.simple-reading main a:not([class]), html.simple-reading .pn-link, html.simple-reading .pg-more { text-decoration: underline; text-underline-offset: 3px; }
+html.simple-reading :is(.eyebrow, .sb-note) { text-transform: none !important; letter-spacing: 0 !important; font-family: inherit !important; }
+html.simple-reading *, html.simple-reading *::before, html.simple-reading *::after { animation: none !important; }
+html.simple-reading .bb-cover { min-height: 0 !important; height: auto !important; padding-block: 8px; }

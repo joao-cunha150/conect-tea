@@ -1,10 +1,54 @@
-backend/.env
-backend/.env.*
-!backend/.env.example
-node_modules/
-.DS_Store
+# =====================================================================
+# Conect TEA — arquivos que NÃO devem ir para o GitHub
+# =====================================================================
+
+# ---- Segredos e credenciais (nunca publicar) ----
 .env
 .env.*
 !.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
 backend/.env.ai
+*.pem
+*.key
+*.p12
+
+# ---- Dependências (instale com npm install) ----
+node_modules/
+
+# ---- Logs e arquivos temporários ----
+*.log
+npm-debug.log*
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+.cache/
+
+# ---- Resultados locais de testes ----
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# ---- Backups, capturas e prévias locais ----
+backup-*/
+capturas-*/
+PREVIA-*/
+proposta-*/
+propostas-*/
 *.zip
+*.bak
+
+# ---- Arquivos do computador / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# ---- Vercel (pasta criada pela CLI) ----
+.vercel/

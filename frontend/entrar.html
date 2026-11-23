@@ -6,88 +6,81 @@
 <title>Entrar — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/acesso.css?v=6" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#040B1E" />
+<meta name="theme-color" content="#0A0D14" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
-<body>
-  <div class="a3-screen">
-    <aside class="a3-stage">
-      <a href="index.html" class="l3-brand a3-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
-      <div class="a3-copy">
-        <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Informação e apoio sobre TEA</span>
-        <h2>Conhecimento vira <span class="gt">apoio</span>.</h2>
-        <p>Converse com a IA, acesse a biblioteca de recursos e organize sua rotina em um só lugar, pensado para famílias, professores e profissionais do TEA.</p>
-        <div class="a3-chips" aria-hidden="true"><span data-ico="messageCircle">Conect IA</span><span data-ico="bookOpen">Biblioteca</span><span data-ico="calendar">Rotina</span></div>
-      </div>
-      <div class="a3-scene" id="a3-scene"></div>
-    </aside>
-
-    <div class="a3-formside">
-      <main class="a3-main" id="conteudo">
-        <div class="a3-card glass">
-          <h1>Entrar na sua conta</h1>
-          <p class="subtitle">Acesse o chat, a biblioteca e suas ferramentas.</p>
-
-          <div id="alert-box" aria-live="polite"></div>
-
-          <form id="login-form">
-            <div>
-              <label class="label" for="email">Email</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-mail"></span>
-                <input id="email" type="email" class="input" placeholder="voce@email.com" autocomplete="username" required />
-              </div>
-            </div>
-            <div>
-              <label class="label" for="password">Senha</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-lock"></span>
-                <input id="password" type="password" class="input" placeholder="Digite sua senha" autocomplete="current-password" required />
-                <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
-              </div>
-              <div class="a3-forgot">
-                <a href="recuperar-senha.html">Esqueceu a senha?</a>
-              </div>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Entrar</button>
-          </form>
-
-          <p class="auth-switch">Não tem uma conta? <a href="cadastro.html">Criar conta</a></p>
-        </div>
-      </main>
-      <footer class="a3-prefs">
-        <span id="a3-comfort"></span>
-        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
-        <a class="a3-back" href="index.html">← Página inicial</a>
-      </footer>
+<body class="ac">
+  <a class="ac-skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="ac-top">
+    <a href="index.html" class="ac-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
+    <div class="ac-top-r">
+      <span id="a3-comfort"></span>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
+      <a class="ac-back" href="index.html">← Página inicial</a>
     </div>
-  </div>
+  </header>
+  <main class="ac-split" id="conteudo">
+    <section class="ac-aside" aria-label="Sobre o Conect TEA">
+      <span class="ac-eyebrow"><i aria-hidden="true"></i>Informação e apoio sobre TEA</span>
+      <h2>Conhecimento vira <em>apoio</em>.</h2>
+      <p>Converse com a IA, acesse a biblioteca de recursos e organize sua rotina em um só lugar, pensado para famílias, professores e profissionais do TEA.</p>
+      <ul class="ac-list" aria-label="O que você encontra">
+        <li><span data-ico="messageCircle"></span><div><b>Conect IA</b><small>Dúvidas sobre comunicação, rotina e direitos</small></div></li>
+        <li><span data-ico="bookOpen"></span><div><b>Biblioteca</b><small>Materiais de fontes públicas, com a fonte original</small></div></li>
+        <li><span data-ico="calendar"></span><div><b>Rotina e ferramentas</b><small>Checklist, agenda, respiração e simulador</small></div></li>
+      </ul>
+    </section>
+    <section class="ac-panel">
+      <div class="ac-form-wrap">
+        <h1>Entrar na sua conta</h1>
+        <p class="ac-sub">Acesse o chat, a biblioteca e suas ferramentas.</p>
+        <div id="alert-box" aria-live="polite"></div>
+        <form id="login-form" class="ac-form">
+          <div class="ac-field">
+            <label for="email">Email</label>
+            <div class="ac-input"><span class="ac-ic" id="icon-mail"></span><input id="email" type="email" placeholder="voce@email.com" autocomplete="username" required /></div>
+          </div>
+          <div class="ac-field">
+            <div class="ac-label-row"><label for="password">Senha</label><a href="recuperar-senha.html">Esqueceu a senha?</a></div>
+            <div class="ac-input"><span class="ac-ic" id="icon-lock"></span><input id="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required /><button type="button" class="ac-eye" id="toggle-password" aria-label="Mostrar senha"></button></div>
+          </div>
+          <button class="ac-btn" type="submit" id="submit-btn">Entrar</button>
+        </form>
+        <p class="ac-switch">Não tem uma conta? <a href="cadastro.html">Criar conta</a></p>
+      </div>
+    </section>
+  </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=1"></script>
-  <script src="js/auth3d.js?v=1"></script>
+  <script src="js/brand.js?v=6"></script>
+  <script src="js/acesso.js?v=2"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
   <script>
     redirectIfLoggedIn();
-
-    Auth3D.init({ lifts: [60, 110, 36, 84] });
-
-    let showPassword = false;
-    document.getElementById('toggle-password').onclick = () => {
-      showPassword = !showPassword;
-      const input = document.getElementById('password');
-      input.type = showPassword ? 'text' : 'password';
-      document.getElementById('toggle-password').innerHTML = showPassword ? ICONS.eyeOff : ICONS.eye;
-    };
+    Acesso.init();
+    if (new URLSearchParams(location.search).get('sessao') === 'expirada') showAlert('alert-box', 'error', 'Sua sessão expirou. Entre novamente para continuar.');
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -105,7 +98,6 @@
       }
     });
   </script>
-<script src="js/app-enhancements.js?v=1">
-</script>
+<script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

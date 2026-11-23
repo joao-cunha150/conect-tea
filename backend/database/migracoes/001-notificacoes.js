@@ -5,12 +5,12 @@
 //
 // É IDEMPOTENTE (pode rodar mais de uma vez) e não apaga nem altera dados existentes.
 // Uso (na pasta backend; o banco é o definido em backend/.env ou nas variáveis de ambiente):
-//   node database/migrar-notificacoes.js          -> SIMULAÇÃO (mostra o que faria, não altera nada)
-//   node database/migrar-notificacoes.js --sim    -> executa de verdade
+//   node database/migracoes/001-notificacoes.js          -> SIMULAÇÃO (mostra o que faria, não altera nada)
+//   node database/migracoes/001-notificacoes.js --sim    -> executa de verdade
 //
 // Bancos novos criados com schema.sql / banco-completo*.sql já vêm com tudo isto: não precisam rodar.
 // =====================================================================
-const { pool } = require('../src/config/db');
+const { pool } = require('../../src/config/db');
 
 const COLUMNS = [
   ['internal_notifications', 'TINYINT(1) NOT NULL DEFAULT 1'],

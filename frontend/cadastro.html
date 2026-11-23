@@ -6,99 +6,96 @@
 <title>Criar conta — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/acesso.css?v=6" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#040B1E" />
+<meta name="theme-color" content="#0A0D14" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
-<body>
-  <div class="a3-screen">
-    <aside class="a3-stage a3-long">
-      <a href="index.html" class="l3-brand a3-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
-      <div class="a3-copy">
-        <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Informação e apoio sobre TEA</span>
-        <h2>Crie sua conta e comece a <span class="gt">transformar</span> conhecimento em apoio.</h2>
-        <p>Cadastro rápido, simples e seguro para acessar conteúdos, conversar com a IA e usar as ferramentas de apoio.</p>
-      </div>
-      <div class="a3-scene" id="a3-scene"></div>
-    </aside>
-
-    <div class="a3-formside">
-      <main class="a3-main" id="conteudo">
-        <div class="a3-card glass">
-          <h1>Criar conta</h1>
-          <p class="subtitle">Preencha seus dados para se cadastrar.</p>
-
-          <div id="alert-box" aria-live="polite"></div>
-
-          <form id="register-form">
-            <div>
-              <label class="label" for="name">Nome completo</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-user"></span>
-                <input id="name" class="input" placeholder="Digite seu nome completo" autocomplete="name" required />
-              </div>
-            </div>
-            <div>
-              <label class="label" for="email">Email</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-mail"></span>
-                <input id="email" type="email" class="input" placeholder="Digite seu email" autocomplete="email" required />
-              </div>
-            </div>
-            <div>
-              <label class="label" for="password">Senha</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-lock1"></span>
-                <input id="password" type="password" class="input" placeholder="Digite sua senha" autocomplete="new-password" aria-describedby="pw-hint" required />
-                <button type="button" class="password-toggle" id="toggle-password" aria-label="Mostrar senha"></button>
-              </div>
-              <p class="a3-hint" id="pw-hint">Use pelo menos 6 caracteres.</p>
-            </div>
-            <div>
-              <label class="label" for="confirm">Confirme sua senha</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-lock2"></span>
-                <input id="confirm" type="password" class="input" placeholder="Confirme sua senha" autocomplete="new-password" required />
-              </div>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Criar conta</button>
-          </form>
-
-          <p class="auth-switch">Já tem uma conta? <a href="entrar.html">Entrar</a></p>
-        </div>
-      </main>
-      <footer class="a3-prefs">
-        <span id="a3-comfort"></span>
-        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
-        <a class="a3-back" href="index.html">← Página inicial</a>
-      </footer>
+<body class="ac">
+  <a class="ac-skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="ac-top">
+    <a href="index.html" class="ac-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
+    <div class="ac-top-r">
+      <span id="a3-comfort"></span>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
+      <a class="ac-back" href="index.html">← Página inicial</a>
     </div>
-  </div>
+  </header>
+  <main class="ac-wide" id="conteudo">
+    <header class="ac-wide-head">
+      <span class="ac-eyebrow"><i aria-hidden="true"></i>Informação e apoio sobre TEA</span>
+      <h2>Crie sua conta e comece a <em>transformar</em> conhecimento em apoio.</h2>
+      <p>Cadastro rápido, simples e seguro para acessar conteúdos, conversar com a IA e usar as ferramentas de apoio.</p>
+    </header>
+    <div class="ac-wide-grid">
+      <section class="ac-card" aria-labelledby="cad-h">
+        <h1 id="cad-h">Criar conta</h1>
+        <p class="ac-sub">Preencha seus dados para se cadastrar.</p>
+        <div id="alert-box" aria-live="polite"></div>
+        <form id="register-form" class="ac-form">
+          <div class="ac-field">
+            <label for="name">Nome completo</label>
+            <div class="ac-input"><span class="ac-ic" id="icon-user"></span><input id="name" placeholder="Digite seu nome completo" autocomplete="name" required /></div>
+          </div>
+          <div class="ac-field">
+            <label for="email">Email</label>
+            <div class="ac-input"><span class="ac-ic" id="icon-mail"></span><input id="email" type="email" placeholder="Digite seu email" autocomplete="email" required /></div>
+          </div>
+          <div class="ac-two">
+            <div class="ac-field">
+              <label for="password">Senha</label>
+              <div class="ac-input"><span class="ac-ic" id="icon-lock1"></span><input id="password" type="password" placeholder="Digite sua senha" autocomplete="new-password" aria-describedby="pw-hint" required /><button type="button" class="ac-eye" id="toggle-password" aria-label="Mostrar senha"></button></div>
+            </div>
+            <div class="ac-field">
+              <label for="confirm">Confirme sua senha</label>
+              <div class="ac-input"><span class="ac-ic" id="icon-lock2"></span><input id="confirm" type="password" placeholder="Confirme sua senha" autocomplete="new-password" required /></div>
+            </div>
+          </div>
+          <div class="ac-meter" id="ac-meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Digite uma senha</b></div>
+          <p class="ac-hint" id="pw-hint">Use pelo menos 6 caracteres. <span id="ac-match" role="status" aria-live="polite"></span></p>
+          <button class="ac-btn" type="submit" id="submit-btn">Criar conta</button>
+        </form>
+        <p class="ac-switch">Já tem uma conta? <a href="entrar.html">Entrar</a></p>
+      </section>
+      <aside class="ac-gain" aria-label="O que você ganha com a conta">
+        <h2>O que você ganha</h2>
+        <ul>
+          <li><span data-ico="heart"></span><div><b>Favoritos e histórico</b><small>Salve materiais e continue de onde parou.</small></div></li>
+          <li><span data-ico="messageCircle"></span><div><b>Conversas com a IA</b><small>Tire dúvidas e receba indicações da Biblioteca.</small></div></li>
+          <li><span data-ico="target"></span><div><b>Plano pessoal</b><small>Escolha objetivos e acompanhe as etapas.</small></div></li>
+          <li><span data-ico="users"></span><div><b>Simulador de situações sociais</b><small>Treine conversas do dia a dia, sem certo ou errado.</small></div></li>
+        </ul>
+      </aside>
+    </div>
+  </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=1"></script>
-  <script src="js/auth3d.js?v=1"></script>
+  <script src="js/brand.js?v=6"></script>
+  <script src="js/acesso.js?v=2"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
   <script>
     redirectIfLoggedIn();
-
-    // A peça âmbar chega para se encaixar: o cadastro é o "encaixe" da pessoa na plataforma
-    Auth3D.init({ lifts: [26, 40, 18, 32], amberLift: 150 });
-
-    let showPassword = false;
-    document.getElementById('toggle-password').onclick = () => {
-      showPassword = !showPassword;
-      document.getElementById('password').type = showPassword ? 'text' : 'password';
-      document.getElementById('toggle-password').innerHTML = showPassword ? ICONS.eyeOff : ICONS.eye;
-    };
+    Acesso.init();
 
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -121,7 +118,6 @@
       }
     });
   </script>
-<script src="js/app-enhancements.js?v=1">
-</script>
+<script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

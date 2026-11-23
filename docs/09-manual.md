@@ -26,14 +26,14 @@ npm test                      # 41 testes (com a API rodando)
 Contas de teste: `admin@conecttea.local` / `admin123` · `demo@conecttea.local` / `123456` · `profissional@conecttea.local` / `123456`.
 
 ## 9.4 Opção C — Publicado na internet
-Veja [`../DEPLOY-VERCEL.md`](../DEPLOY-VERCEL.md): banco em nuvem (Aiven/TiDB) → GitHub → Vercel, com as variáveis de ambiente.
+Veja [`13-deploy-vercel.md`](13-deploy-vercel.md): banco em nuvem (Aiven/TiDB) → GitHub → Vercel, com as variáveis de ambiente.
 
 ## 9.5 Atualizar o conteúdo
 Edite `frontend/js/catalog.js` e rode `cd backend && npm run db:gerar` para regenerar os SQLs. Em um banco já em uso, administradores e profissionais também podem criar/editar materiais pela interface.
 
 ## 9.6 Repositório (acesso do professor)
 ```bash
-git remote add origin https://github.com/SEU-USUARIO/conect-tea.git
+git remote add origin https://github.com/joao-cunha150/conect-tea.git
 git push -u origin main
 ```
 No GitHub: **Settings → Collaborators → Add people** e convide o professor (ou torne o repositório público). Inclua o link do repositório e do site publicado na entrega.

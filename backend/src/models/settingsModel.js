@@ -5,7 +5,7 @@ async function get(userId) {
   return rows[0] || null;
 }
 
-// As colunas internal_notifications/high_contrast vêm da migração database/migrar-notificacoes.js.
+// As colunas internal_notifications/high_contrast vêm da migração database/migracoes/001-notificacoes.js.
 // Detectamos se existem para o código funcionar ANTES e DEPOIS da migração (sem erro 500 no meio do caminho).
 let notificationColumns = { exists: false, checkedAt: 0 };
 async function hasNotificationColumns() {

@@ -6,37 +6,56 @@
 <title>Favoritos — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=6" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/paginas.css?v=13" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
   <div id="topnav"></div>
-  <main class="app-main">
-    <header class="ph">
-      <div class="ph-text">
+  <main class="app-main pg-main">
+    <header class="pg-hero pg-hero--compact">
+      <div class="pg-copy">
         <span class="eyebrow">Meu espaço</span>
-        <h1>Seus favoritos</h1>
+        <h1>Seus <em>favoritos</em></h1>
         <p>Recursos que você salvou para acessar rapidamente.</p>
       </div>
+      <div class="pg-side"><div class="pg-stat" id="pg-count"></div></div>
     </header>
+    <div class="pg-chips" id="pg-chips" hidden aria-label="Filtrar por tema"></div>
     <div id="empty-state" style="display:none" class="empty-state"></div>
+    <h2 class="sr-only">Recursos desta lista</h2>
     <div class="resource-grid" id="resource-grid"></div>
   </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/topnav.js?v=11"></script>
-  <script src="js/experience.js?v=3"></script>
+  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=16"></script>
+  <script src="js/experience.js?v=4"></script>
+  <script src="js/collection-view.js?v=1"></script>
   <script src="js/resource-card.js?v=3"></script>
   <script>
     (async function () {
@@ -51,8 +70,7 @@
         const data = await api.get('/favorites');
         document.getElementById('empty-state').style.display = data.favorites.length ? 'none' : 'block';
         const grid = document.getElementById('resource-grid');
-        grid.innerHTML = data.favorites.map((r) => resourceCardHtml(r, { favorited: true, showFavoriteBtn: true })).join('');
-        wireFavoriteButtons(grid, () => load());
+        CollectionView.mount({ items: data.favorites, label: ['material salvo', 'materiais salvos'], chipsEl: document.getElementById('pg-chips'), statEl: document.getElementById('pg-count'), gridEl: grid, render: (r) => resourceCardHtml(r, { favorited: true, showFavoriteBtn: true }), after: (g) => wireFavoriteButtons(g, () => load()) });
       }
       load();
     })();

@@ -46,7 +46,7 @@ async function requireAuth() {
     // Sessão recusada pelo servidor (token inválido, expirado ou usuário removido): apaga o token,
     // senão o login o enxergaria como "já logado" e mandaria de volta para cá (loop de redirecionamento).
     if (isSessionRejected(err)) clearSession();
-    location.href = 'entrar.html';
+    location.href = err && err.status === 401 ? 'entrar.html?sessao=expirada' : 'entrar.html';
     return null;
   }
 }

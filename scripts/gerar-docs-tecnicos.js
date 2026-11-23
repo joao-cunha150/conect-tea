@@ -1,5 +1,5 @@
 // Gera docs/04-banco-de-dados.md (a partir do MySQL real) e docs/05-api.md (a partir das rotas).
-// Uso: com o banco criado e as variáveis DB_* definidas ->  node docs/gerar-docs-tecnicos.js
+// Uso: com o banco criado e as variáveis DB_* definidas ->  node scripts/gerar-docs-tecnicos.js
 const fs = require('fs'), path = require('path');
 const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promise'));
 
@@ -9,9 +9,9 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
   const [fks] = await db.query(`SELECT k.TABLE_NAME t, k.COLUMN_NAME c, k.REFERENCED_TABLE_NAME rt, k.REFERENCED_COLUMN_NAME rc, r.DELETE_RULE del FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.CONSTRAINT_SCHEMA = k.TABLE_SCHEMA WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL`);
   const [cnt] = await db.query(`SELECT (SELECT COUNT(*) FROM resources) r,(SELECT COUNT(*) FROM categories) c,(SELECT COUNT(*) FROM users) u`);
   const tables = [...new Set(cols.map((x) => x.t))];
-  const desc = { users: 'Contas de usuário, com papel (user, professional, admin).', user_settings: 'Preferências de acessibilidade e notificações (1 por usuário).', categories: 'Temas da biblioteca.', resources: 'Materiais (artigo, vídeo, livro, PDF, cartilha, podcast).', favorites: 'Materiais favoritados (N:N usuário–recurso).', history: 'Materiais acessados por usuário.', conversations: 'Conversas do chat com a IA.', messages: 'Mensagens de cada conversa (usuário e assistente).', reminders: 'Lembretes e agenda do usuário.', checklist_items: 'Itens de checklist do usuário.' };
+  const desc = { users: 'Contas de usuário, com papel (user, professional, admin).', user_settings: 'Preferências de acessibilidade e notificações (1 por usuário).', categories: 'Temas da biblioteca.', resources: 'Materiais (artigo, vídeo, livro, PDF, cartilha, podcast).', favorites: 'Materiais favoritados (N:N usuário–recurso).', history: 'Materiais acessados por usuário.', conversations: 'Conversas do chat com a IA.', messages: 'Mensagens de cada conversa (usuário e assistente).', reminders: 'Lembretes e agenda do usuário.', checklist_items: 'Itens de checklist do usuário.', notification_reads: 'Notificações já marcadas como lidas por usuário.', user_plan_goals: 'Temas escolhidos no Meu plano (um por linha).', trusted_contacts: 'Pessoa de confiança do Modo crise, com o registro da autorização (1 por usuário).', crisis_alerts: 'Registro dos avisos do Modo crise: quando, resultado e hash do destinatário (sem o texto da mensagem).', user_profile: 'Primeiros passos: como a pessoa usa a plataforma e seus interesses (só para sugerir conteúdo).', user_access_prefs: 'Preferências de leitura: espaço entre linhas e letras, leitura simplificada.', user_activity: 'Atividades reais registradas pelo uso (ferramenta aberta, objetivos salvos, etapa concluída), base da Minha evolução.', user_milestones: 'Conquistas escritas pelo usuário e conquistas automáticas que ele ocultou.', feedback: 'Opiniões enviadas (privadas): tipo, recurso, página, nota, comentário e status.' };
 
-  let md = `# 4. Banco de dados\n\nSGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: \`backend/database/banco-completo.sql\` (nuvem: \`banco-completo-nuvem.sql\`). **${tables.length} tabelas**, ${cnt[0].c} temas, ${cnt[0].r} materiais e ${cnt[0].u} contas de teste.\n\n> Este arquivo é **gerado automaticamente** do banco real por \`docs/gerar-docs-tecnicos.js\`.\n\n## 4.1 Diagrama entidade-relacionamento\n\n\`\`\`mermaid\nerDiagram\n`;
+  let md = `# 4. Banco de dados\n\nSGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: \`backend/database/banco-completo.sql\` (nuvem: \`banco-completo-nuvem.sql\`). **${tables.length} tabelas**, ${cnt[0].c} temas, ${cnt[0].r} materiais e ${cnt[0].u} contas de teste.\n\n> Este arquivo é **gerado automaticamente** do banco real por \`scripts/gerar-docs-tecnicos.js\`.\n\n## 4.1 Diagrama entidade-relacionamento\n\n\`\`\`mermaid\nerDiagram\n`;
   const rel = { 'user_settings.user_id': '||--||', 'resources.author_id': '|o--o{' };
   for (const f of fks) {
     const key = `${f.t}.${f.c}`;
@@ -26,7 +26,7 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
     for (const c of cols.filter((x) => x.t === t)) md += `| ${c.c} | ${c.ty} | ${c.n} | ${c.k || ''} | ${c.d === null ? '' : String(c.d).replace(/\|/g, '/')} ${c.e ? '(' + c.e + ')' : ''} |\n`;
   }
   md += `\n## 4.4 Decisões de projeto\n\n- **Senhas** nunca são guardadas em texto: apenas o hash **bcrypt** (\`users.password_hash\`).\n- **Exclusão em cascata**: ao apagar um usuário somem seus favoritos, histórico, conversas, mensagens, lembretes e checklist (privacidade/LGPD).\n- **Consultas parametrizadas** (placeholders nomeados do mysql2) em todos os acessos — previnem SQL Injection.\n- **\`resources.external_url\`** (600 caracteres) guarda o link da fonte original: o sistema indica materiais de terceiros sem copiá-los (direitos autorais).\n- **\`users.role\`** (ENUM) sustenta o controle de acesso por papel (RBAC).\n`;
-  fs.writeFileSync(path.join(__dirname, '04-banco-de-dados.md'), md);
+  fs.writeFileSync(path.join(__dirname, '..', 'docs', '04-banco-de-dados.md'), md);
 
   // ---------- API ----------
   const routesDir = path.join(__dirname, '../backend/src/routes');
@@ -34,7 +34,7 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
   const mounts = [...app.matchAll(/app\.use\('(\/api\/[\w-]+)',\s*(\w+)\)/g)].map((m) => ({ prefix: m[1], varName: m[2] }));
   const reqs = {}; for (const m of app.matchAll(/const (\w+) = require\('\.\/src\/routes\/(\w+)'\)/g)) reqs[m[1]] = m[2];
   const groups = { auth: 'Autenticação', users: 'Usuário (perfil e preferências)', resources: 'Biblioteca de recursos', categories: 'Temas', favorites: 'Favoritos', history: 'Histórico', chat: 'Chat com IA', tools: 'Ferramentas (lembretes e checklist)', admin: 'Administração', ai: 'IA (Gemini)' };
-  let api = `# 5. API REST\n\nBase: \`/api\` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho \`Authorization: Bearer <token>\`.\n\n> Gerado automaticamente das rotas por \`docs/gerar-docs-tecnicos.js\`. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).\n\n`;
+  let api = `# 5. API REST\n\nBase: \`/api\` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho \`Authorization: Bearer <token>\`.\n\n> Gerado automaticamente das rotas por \`scripts/gerar-docs-tecnicos.js\`. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).\n\n`;
   let total = 0;
   for (const m of mounts) {
     const file = reqs[m.varName]; if (!file) continue;
@@ -53,7 +53,7 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
     api += `## ${groups[m.prefix.split('/').pop()] || m.prefix}\n\n| Método | Endpoint | Acesso |\n|---|---|---|\n${rows.join('\n')}\n\n`;
   }
   api += `## Infraestrutura\n\n| Método | Endpoint | Acesso |\n|---|---|---|\n| GET | \`/api/health\` | Público |\n\n**Total: ${total + 1} endpoints.**\n\n## Padrões\n\n- Sucesso: 200/201 (204 sem corpo). Erros: \`{ "error": "mensagem em português" }\` com 400, 401, 403, 404, 409, 413, 429, 500, 503.\n- Rota inexistente: 404 em JSON. Limite de 30 mensagens/min por IP na IA. Corpo JSON limitado a 2 MB.\n- As rotas principais (autenticação, recursos, favoritos, histórico, chat, ferramentas, preferências e administração) são exercitadas pelos 41 testes automatizados (\`backend/tests/api.test.js\`). Recuperação de senha e algumas ações de administração ainda não têm teste (veja docs/07-testes.md).\n`;
-  fs.writeFileSync(path.join(__dirname, '05-api.md'), api);
+  fs.writeFileSync(path.join(__dirname, '..', 'docs', '05-api.md'), api);
   console.log('docs gerados:', tables.length, 'tabelas,', fks.length, 'FKs,', total + 1, 'endpoints');
   await db.end();
 })();

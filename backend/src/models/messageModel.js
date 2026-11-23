@@ -12,4 +12,9 @@ async function listByConversation(conversationId) {
   return rows;
 }
 
-module.exports = { add, listByConversation };
+// Remove uma mensagem (usado quando a IA falha, para não deixar a pergunta "órfã" e duplicada ao tentar de novo).
+async function remove(id, conversationId) {
+  await pool.execute('DELETE FROM messages WHERE id = :id AND conversation_id = :conversationId', { id, conversationId });
+}
+
+module.exports = { add, remove, listByConversation };

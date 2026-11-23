@@ -1,0 +1,119 @@
+/* =====================================================================
+   Conect TEA — Camada do sistema (componentes compartilhados)
+   Carregado por último em todas as páginas logadas (Painel, Biblioteca, Chat, Explorar,
+   Meu plano, Favoritos, Histórico, Configurações, Admin, Artigo).
+   Reformula janelas (modais), pesquisa global, central de notificações, confirmações,
+   avisos (toasts) e carregamentos com a mesma linguagem de vidro, pílulas e serifa.
+   Respeita tema claro/escuro, Conforto sensorial (Padrão / Calmo / Mínimo) e movimento reduzido.
+   ===================================================================== */
+
+/* ---------- Fundo das janelas ---------- */
+.experience-overlay, .confirm-modal-overlay, .modal-overlay {
+  background: radial-gradient(900px 520px at 50% 0%, color-mix(in srgb, var(--brand-vivid) 16%, transparent), transparent 70%), rgba(2, 8, 22, .66);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+:root[data-theme='light'] .experience-overlay, :root[data-theme='light'] .confirm-modal-overlay, :root[data-theme='light'] .modal-overlay {
+  background: radial-gradient(900px 520px at 50% 0%, color-mix(in srgb, var(--brand-vivid) 14%, transparent), transparent 70%), rgba(214, 226, 248, .62);
+}
+
+/* ---------- Janela (base) ---------- */
+.experience-modal, .confirm-modal, .modal-box {
+  position: relative; isolation: isolate; background: var(--glass-solid) !important; border: 1px solid var(--glass-border) !important; border-radius: 30px !important;
+  box-shadow: var(--glass-hi), 0 50px 90px -40px rgba(0, 0, 0, .85) !important;
+}
+:root[data-theme='light'] .experience-modal, :root[data-theme='light'] .confirm-modal, :root[data-theme='light'] .modal-box { box-shadow: var(--glass-hi), 0 40px 80px -40px rgba(20, 60, 140, .45) !important; }
+.experience-modal::before, .confirm-modal::before, .modal-box::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 160px; border-radius: 30px 30px 0 0; pointer-events: none;
+  background: radial-gradient(420px 150px at 12% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%), radial-gradient(360px 140px at 100% 0%, color-mix(in srgb, var(--brand-vivid) 20%, transparent), transparent 70%);
+}
+.experience-modal { padding: 26px 26px 22px; gap: 18px; }
+.experience-modal-head { align-items: center; }
+.experience-modal-head .eyebrow { display: block; margin-bottom: 6px; }
+.experience-modal-head h3 { margin: 0; font: 600 clamp(22px, 2.4vw, 28px)/1.1 var(--display); letter-spacing: -.03em; }
+.experience-modal-head .icon-btn, .modal-close, .confirm-modal-close {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-soft); transition: background .2s, color .2s, border-color .2s;
+}
+.experience-modal-head .icon-btn:hover, .modal-close:hover, .confirm-modal-close:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); border-color: var(--border-strong); }
+.experience-modal-head .icon-btn svg, .modal-close svg { width: 18px; height: 18px; }
+.modal-box { padding: 28px; }
+.modal-head h3 { font: 600 24px var(--display); letter-spacing: -.025em; }
+
+/* ---------- Pesquisa global (Ctrl + K) ---------- */
+.global-search-box { position: relative; height: 60px; padding: 0 16px 0 20px; gap: 12px; border-radius: 99px; border: 1px solid var(--glass-border); background: var(--glass-fill); box-shadow: var(--glass-hi); transition: border-color .2s, box-shadow .2s; }
+.global-search-box:focus-within { border-color: var(--accent); box-shadow: var(--glass-hi), var(--ring); }
+.global-search-box svg { width: 22px; height: 22px; color: var(--ink-faint); }
+.global-search-box input { font: 400 17px var(--sans); }
+.global-search-box::after { content: 'Esc'; flex: none; padding: 5px 10px; border-radius: 9px; border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--ink) 6%, transparent); font: 500 12px/1 var(--mono); color: var(--ink-faint); }
+.global-search-results { gap: 4px; max-height: min(52vh, 460px); margin: 0 -8px; padding: 0 8px; scrollbar-width: thin; }
+.global-result { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; padding: 10px 12px; border-radius: 18px; border: 1px solid transparent; transition: background .18s, border-color .18s; }
+.global-result:hover, .global-result:focus-visible { background: color-mix(in srgb, var(--brand-vivid) 12%, transparent); border-color: color-mix(in srgb, var(--brand-vivid) 38%, transparent); outline: none; }
+.global-result strong { font: 600 15.5px var(--display); letter-spacing: -.01em; }
+.global-result small { font-size: 13px; }
+.result-icon, .notification-icon { width: 44px; height: 44px; border-radius: 15px; background: color-mix(in srgb, var(--brand-vivid) 18%, transparent); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-vivid) 32%, transparent); }
+.result-kind { padding: 5px 11px; border: 1px solid var(--glass-border); background: transparent; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.search-empty { padding: 40px 16px; font-size: 15px; line-height: 1.5; }
+
+/* ---------- Central de notificações ---------- */
+.notification-list { gap: 8px; }
+.notification-item { position: relative; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 14px 16px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--brand-vivid) 34%, transparent); background: color-mix(in srgb, var(--brand-vivid) 11%, transparent); transition: background .2s, border-color .2s, transform .25s var(--ease); }
+.notification-item:not(.read)::after { content: ''; position: absolute; top: 16px; right: 16px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent); }
+.notification-item.read { border-color: var(--glass-border); background: transparent; opacity: .72; }
+.notification-item:hover { background: color-mix(in srgb, var(--brand-vivid) 17%, transparent); transform: translateY(-1px); }
+.notification-item.read:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.notification-item strong { font: 600 15.5px var(--display); letter-spacing: -.01em; padding-right: 18px; }
+.notification-item small { font-size: 14px; }
+.notification-item em { font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---------- Confirmações e janelas de ação ---------- */
+.confirm-modal { padding: 30px 28px 24px; }
+.confirm-modal-close { top: 14px; right: 14px; }
+.confirm-modal-content { gap: 10px; }
+.confirm-modal-icon { width: 54px; height: 54px; margin-bottom: 8px; border-radius: 18px; background: color-mix(in srgb, var(--brand-vivid) 18%, transparent); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-vivid) 34%, transparent); }
+.confirm-modal-icon.danger { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 38%, transparent); }
+.confirm-modal-icon svg { width: 24px; height: 24px; }
+.confirm-modal-content h3, .confirm-modal-content h2 { font: 600 24px/1.15 var(--display); letter-spacing: -.025em; }
+.confirm-modal-content p { margin: 0; line-height: 1.55; color: var(--ink-soft); }
+.rename-chat-input, .confirm-modal .input, .modal-box .input, .modal-box select, .modal-box textarea { min-height: 52px; border-radius: 16px; }
+
+/* ---------- Avisos (toast) ---------- */
+.demo-toast { display: flex; align-items: center; gap: 12px; padding: 14px 22px 14px 18px; border-radius: 99px; border: 1px solid var(--glass-border); background: var(--glass-solid); color: var(--ink); font: 500 15px var(--sans); box-shadow: var(--glass-hi), 0 24px 50px -20px rgba(0, 0, 0, .75); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); }
+.demo-toast::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ok, #54B27A); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok, #54B27A) 24%, transparent); }
+.demo-toast.error { background: var(--glass-solid); color: var(--ink); border-color: color-mix(in srgb, var(--danger) 55%, var(--glass-border)); }
+.demo-toast.error::before { background: var(--danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 24%, transparent); }
+:root[data-theme='light'] .demo-toast { box-shadow: var(--glass-hi), 0 24px 50px -22px rgba(20, 60, 140, .5); }
+
+/* ---------- Carregando ---------- */
+.skeleton-line { border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 8%, transparent) 0%, color-mix(in srgb, var(--ink) 15%, transparent) 50%, color-mix(in srgb, var(--ink) 8%, transparent) 100%); background-size: 200% 100%; animation: sysShimmer 1.6s ease-in-out infinite; }
+@keyframes sysShimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ---------- Celular: janelas viram folhas na base ---------- */
+@media (max-width: 640px) {
+  .experience-overlay { padding: 0; place-items: end center; }
+  .experience-overlay .experience-modal { width: 100%; max-height: calc(100dvh - 24px); border-radius: 30px 30px 0 0 !important; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .experience-overlay .experience-modal::after { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .confirm-modal, .modal-box { padding: 24px 20px 20px; }
+  .global-search-box::after { display: none; }
+  .global-search-box { height: 56px; }
+}
+
+/* ---------- Conforto sensorial e movimento reduzido ---------- */
+:root[data-comfort='calm'] .experience-overlay, :root[data-comfort='minimal'] .experience-overlay,
+:root[data-comfort='calm'] .confirm-modal-overlay, :root[data-comfort='minimal'] .confirm-modal-overlay,
+:root[data-comfort='calm'] .modal-overlay, :root[data-comfort='minimal'] .modal-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(2, 8, 22, .72); animation: none; }
+:root[data-theme='light'][data-comfort='calm'] .experience-overlay, :root[data-theme='light'][data-comfort='minimal'] .experience-overlay,
+:root[data-theme='light'][data-comfort='calm'] .confirm-modal-overlay, :root[data-theme='light'][data-comfort='minimal'] .confirm-modal-overlay { background: rgba(214, 226, 248, .8); }
+:root[data-comfort='calm'] .experience-modal, :root[data-comfort='minimal'] .experience-modal, :root[data-comfort='calm'] .confirm-modal, :root[data-comfort='minimal'] .confirm-modal, :root[data-comfort='calm'] .modal-box, :root[data-comfort='minimal'] .modal-box { animation: none; box-shadow: none !important; }
+:root[data-comfort='calm'] .experience-modal::before, :root[data-comfort='minimal'] .experience-modal::before, :root[data-comfort='calm'] .confirm-modal::before, :root[data-comfort='minimal'] .confirm-modal::before, :root[data-comfort='calm'] .modal-box::before, :root[data-comfort='minimal'] .modal-box::before { display: none; }
+:root[data-comfort='calm'] .demo-toast, :root[data-comfort='minimal'] .demo-toast { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; animation: none; }
+:root[data-comfort='calm'] .skeleton-line, :root[data-comfort='minimal'] .skeleton-line, html.reduce-motion .skeleton-line { animation: none; }
+:root[data-comfort='calm'] .notification-item, :root[data-comfort='minimal'] .notification-item, html.reduce-motion .notification-item { transition: none; }
+:root[data-comfort='calm'] .notification-item:hover, :root[data-comfort='minimal'] .notification-item:hover, html.reduce-motion .notification-item:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .experience-overlay, .confirm-modal-overlay, .modal-overlay, .experience-modal, .confirm-modal, .modal-box, .demo-toast, .skeleton-line { animation: none !important; }
+  .notification-item { transition: none !important; } .notification-item:hover { transform: none !important; }
+}
+
+/* ---------- Painel: ajustes de legibilidade do Palco (sem mudar a composição aprovada) ---------- */
+.p5-sum { max-width: min(23em, 100%); }
+@container p5s (min-width: 961px) { .p5-copy h1 em.is-long { font-size: .6em; } }
+.global-search-box input, .global-search-box input:focus, .global-search-box input:focus-visible { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none; height: 100%; padding: 0; border-radius: 0; }

@@ -6,7 +6,7 @@ const fs = require('fs');
 const vm = require('vm');
 const code = fs.readFileSync(__dirname + '/../frontend/js/catalog.js', 'utf8');
 const ctx = {}; vm.createContext(ctx);
-vm.runInContext(code + ';this.R=CATALOG_RESOURCES;', ctx);
+vm.runInContext(code + require('fs').readFileSync(__dirname + '/../frontend/js/catalog-ampliado.js', 'utf8') + require('fs').readFileSync(__dirname + '/../frontend/js/catalog-ampliado-2.js', 'utf8') + ';this.R=CATALOG_RESOURCES;', ctx);
 const items = ctx.R.filter(r => /^https?:/.test(r.url));
 const unique = [...new Map(items.map(r => [r.url, r])).values()];
 (async () => {

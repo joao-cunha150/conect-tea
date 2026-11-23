@@ -6,50 +6,68 @@
 <title>Meu Plano — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=6" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/paginas.css?v=13" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
   <div id="topnav"></div>
-  <main class="app-main">
-    <section class="plan-hero">
-      <div><span class="eyebrow">MINHA JORNADA</span><h1>Meu Plano</h1><p>Escolha temas importantes para você e transforme a plataforma em um caminho mais organizado. O plano é apenas uma ferramenta de organização pessoal, não uma avaliação clínica.</p></div>
-      <div class="plan-progress-ring" id="plan-progress-ring"><strong>0%</strong><span>concluído</span></div>
-    </section>
+  <main class="app-main pg-main">
+    <header class="pg-hero pg-hero--compact">
+      <div class="pg-copy"><span class="eyebrow">Minha jornada</span><h1>Meu <em>plano</em></h1><p>Escolha temas importantes para você e transforme a plataforma em um caminho mais organizado. O plano é apenas uma ferramenta de organização pessoal, não uma avaliação clínica.</p></div>
+      <div class="pg-side"><div class="pg-ring" id="plan-progress-ring"><strong>0%</strong><span>plano configurado</span></div></div>
+    </header>
 
-    <section class="card plan-section-card">
-      <div class="dash-section-head"><div><span class="eyebrow">PASSO 1</span><h3 style="margin:3px 0 0">O que você quer explorar?</h3></div><button class="btn btn-primary" id="save-goals">Salvar objetivos</button></div>
+    <div class="plan-cols">
+    <section class="card plan-section-card plan-goals">
+      <div class="dash-section-head"><div><span class="eyebrow">PASSO 1</span><h3 role="heading" aria-level="2" style="margin:3px 0 0">O que você quer explorar?</h3></div><button class="btn btn-primary" id="save-goals">Salvar objetivos</button></div>
       <p class="muted-copy">Você pode mudar isso quando quiser. Escolha quantos temas fizerem sentido.</p>
+      <div class="plan-suggest" id="plan-suggest" hidden></div>
       <div class="goal-grid" id="goal-grid"></div>
     </section>
 
-    <section class="card plan-section-card">
-      <div class="dash-section-head"><div><span class="eyebrow">PASSO 2</span><h3 style="margin:3px 0 0">Próximas etapas</h3></div><span class="plan-counter" id="plan-counter"></span></div>
+    <section class="card plan-section-card plan-next">
+      <div class="dash-section-head"><div><span class="eyebrow">PASSO 2</span><h3 role="heading" aria-level="2" style="margin:3px 0 0">Próximas etapas</h3></div><span class="plan-counter" id="plan-counter"></span></div>
       <div class="plan-task-list" id="plan-task-list"></div>
     </section>
+    </div>
 
     <section class="dash-section">
-      <div class="dash-section-head"><div><span class="eyebrow">CONTEÚDOS</span><h3 style="margin:3px 0 0">Recomendados para seus objetivos</h3></div><a href="biblioteca.html">Abrir Biblioteca</a></div>
+      <div class="dash-section-head"><div><span class="eyebrow">CONTEÚDOS</span><h3 role="heading" aria-level="2" style="margin:3px 0 0">Recomendados para seus objetivos</h3></div><a class="pg-more" href="biblioteca.html">Abrir Biblioteca →</a></div>
       <div class="resource-grid" id="plan-resources"></div>
     </section>
   </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/topnav.js?v=11"></script>
-  <script src="js/experience.js?v=3"></script>
+  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=16"></script>
+  <script src="js/experience.js?v=4"></script>
   <script src="js/resource-card.js?v=3"></script>
-  <script src="js/pages/meu-plano.js?v=3"></script>
+  <script src="js/pages/meu-plano.js?v=4"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

@@ -33,6 +33,9 @@ npm start          # terminal 1
 npm test           # terminal 2  (TEST_API_URL opcional)
 ```
 
+## 7.3b Atualização (23/11/2026)
+O conjunto automatizado cresceu para **80 testes em 4 arquivos** (`backend/tests/`: `api.test.js`, `dashboard.test.js`, `care.test.js`, `me.test.js`), todos aprovados em um banco de teste isolado criado com o instalador atual (`banco-completo.sql`: 19 tabelas, 393 materiais, 15 temas). Os testes novos cobrem Meu plano na conta, pessoa de confiança do Modo crise (sem enviar e-mail), Primeiros passos, preferências de leitura, Minha evolução, conquistas, Opinião e a área administrativa. Rode com `npm test` na pasta `backend` (veja o README da raiz). Os resultados das seções 7.2 e do arquivo de evidências acima são os da primeira versão e foram mantidos como registro histórico.
+
 ## 7.4 Checklist de testes manuais (a executar antes da apresentação)
 - [ ] Cadastro com e-mail novo → cai no Início já logado.
 - [ ] Login errado mostra mensagem clara (sem recarregar a página).

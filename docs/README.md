@@ -1,0 +1,38 @@
+# Documentação do Conect TEA
+
+Índice dos documentos. O guia de instalação e uso está no [README da raiz](../README.md).
+
+## Para começar
+| Documento | Conteúdo |
+|---|---|
+| [00 · Resumo para avaliação](00-resumo-para-avaliacao.md) | Visão rápida do projeto (versão do Trabalho de Conclusão de Curso). |
+| [09 · Manual](09-manual.md) | Como usar o sistema. |
+| [13 · Deploy no Vercel](13-deploy-vercel.md) | Banco em nuvem, GitHub e Vercel, com as variáveis de ambiente. |
+
+## Projeto e arquitetura
+| Documento | Conteúdo |
+|---|---|
+| [01 · Visão geral](01-visao-geral.md) | Objetivo, público e escopo. |
+| [02 · Requisitos](02-requisitos.md) | Requisitos funcionais e não funcionais. |
+| [03 · Arquitetura](03-arquitetura.md) | Camadas, pastas e fluxo das requisições. |
+| [04 · Banco de dados](04-banco-de-dados.md) | Diagrama e tabelas. *Gerado do banco real* por `scripts/gerar-docs-tecnicos.js`. Sequência de instalação e migrações: [`backend/database/README.md`](../backend/database/README.md). |
+| [05 · API](05-api.md) | Rotas e permissões. *Gerado das rotas* por `scripts/gerar-docs-tecnicos.js`. |
+| [10 · Segurança e acessibilidade](10-seguranca-acessibilidade.md) | Decisões e práticas. |
+| [14 · Conect IA (Gemini)](14-conect-ia-gemini.md) | Configuração, funcionamento e limites da IA. |
+
+## Qualidade e histórico
+| Documento | Conteúdo |
+|---|---|
+| [06 · Kanban](06-kanban.md) | Tarefas e evidências (gerado por `scripts/gerar-kanban.js`; dados em [`kanban/kanban.csv`](kanban/kanban.csv)). |
+| [07 · Testes](07-testes.md) | Estratégia e resultados de testes (evidências em [`evidencias/`](evidencias/)). |
+| [08 · Evolução](08-evolucao.md) | Como o projeto evoluiu. |
+| [11 · Funcionamento real e pendências](11-funcionamento-real-e-pendencias.md) | Testes ponta a ponta com banco e IA reais e o que depende de configuração. |
+| [12 · Evolução recente](12-evolucao-ferramentas-simulador-ia-biblioteca-logo.md) | Ferramentas, simulador, Biblioteca ampliada, logo, Modo crise, acessibilidade, Minha evolução, Opinião e Central de ajuda. |
+| [Histórico](historico/) | Notas de versões anteriores (mantidas como registro). |
+
+## Imagens
+- [`screenshots/atual/`](screenshots/atual/): capturas da interface atual (usadas no README).
+- [`screenshots/`](screenshots/): capturas da versão anterior, citadas nos documentos 00 e no histórico.
+
+## Geradores
+Os documentos 04, 05 e 06 são gerados; **não os edite à mão**. Veja a pasta [`../scripts/`](../scripts/).

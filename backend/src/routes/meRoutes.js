@@ -1,0 +1,25 @@
+// Perfil de uso (primeiros passos), preferências de leitura, atividades, Minha evolução e opiniões. Tudo por conta (requireAuth).
+const router = require('express').Router();
+const me = require('../controllers/meController');
+const { idParam } = require('../utils/validators');
+const { requireAuth } = require('../middlewares/auth');
+const { rateLimit } = require('../middlewares/rateLimit');
+router.param('id', idParam);
+router.use(requireAuth);
+const porUsuario = (name, max, windowMs, message) => rateLimit({ name, windowMs, max, withIp: false, key: (req) => (req.user ? `u${req.user.id}` : null), message });
+const escrever = porUsuario('me-escrita', 60, 60 * 1000, 'Muitas alterações em pouco tempo. Aguarde um minuto.');
+const atividade = porUsuario('me-atividade', 120, 60 * 1000, 'Muitos registros em pouco tempo.');
+const opiniao = porUsuario('me-opiniao', 10, 60 * 1000, 'Muitas opiniões em pouco tempo. Aguarde um minuto.');
+router.get('/profile', me.getProfile);
+router.put('/profile', escrever, me.putProfile);
+router.get('/access', me.getAccess);
+router.put('/access', escrever, me.putAccess);
+router.post('/activity', atividade, me.logActivity);
+router.get('/evolution', me.getEvolution);
+router.post('/milestones', escrever, me.addMilestone);
+router.delete('/milestones/:id', escrever, me.removeMilestone);
+router.post('/milestones/hide', escrever, me.hideAuto);
+router.delete('/milestones/hide/:key', escrever, me.showAuto);
+router.post('/feedback', opiniao, me.sendFeedback);
+router.get('/feedback', me.myFeedback);
+module.exports = router;

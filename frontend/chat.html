@@ -6,10 +6,17 @@
 <title>Chat — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=6" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/chat.css?v=20" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
   <div id="topnav"></div>
@@ -29,7 +36,7 @@
           <button class="cc-text-btn cc-conv-toggle" id="btn-conversations" type="button" aria-controls="chat-side" aria-expanded="false" aria-label="Abrir conversas"><span id="chat-list-icon" aria-hidden="true"></span><span class="cc-conv-label">Conversas</span></button>
           <div class="cc-head-title">
             <div class="cc-avatar" id="chat-ai-avatar"></div>
-            <div><strong>Conect IA</strong><span class="cc-status" id="ai-status"><i></i> Verificando conexão…</span></div>
+            <div><h1 class="cc-title">Conect IA</h1><span class="cc-status" id="ai-status"><i></i> Verificando conexão…</span></div>
           </div>
           <div class="cc-head-actions">
             <button class="cc-icon-btn" id="btn-clear-chat" type="button" title="Limpar conversa" aria-label="Limpar conversa"><span id="chat-clear-icon"></span></button>
@@ -42,31 +49,37 @@
         <form class="cc-composer" id="chat-form">
           <div class="cc-box">
             <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Escreva sua pergunta…" aria-label="Mensagem"></textarea>
-            <div class="cc-box-bar">
-              <span class="cc-hint"><span id="chat-counter">0/4000</span> · Enter envia · Shift+Enter quebra linha</span>
-              <button type="submit" class="cc-send" id="chat-send" aria-label="Enviar mensagem"></button>
-            </div>
+            <button type="submit" class="cc-send" id="chat-send" aria-label="Enviar mensagem"></button>
           </div>
+          <p class="cc-note"><span class="cc-hint"><span id="chat-counter">0/4000</span> · Enter envia · Shift+Enter quebra linha</span><span class="cc-disc">Conteúdo educativo. Não substitui avaliação, diagnóstico ou atendimento profissional.</span></p>
         </form>
       </section>
     </div>
   </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/topnav.js?v=11"></script>
-  <script src="js/experience.js?v=3"></script>
+  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=16"></script>
+  <script src="js/experience.js?v=4"></script>
   <script src="js/resource-card.js?v=3"></script>
   <script>document.getElementById('chat-clear-icon').innerHTML=ICONS.trash;document.getElementById('chat-ai-avatar').innerHTML=ICONS.star;document.getElementById('chat-search-icon').innerHTML=ICONS.search;document.getElementById('chat-list-icon').innerHTML=ICONS.messageCircle;</script>
-  <script src="js/pages/chat.js?v=4"></script>
+  <script src="js/pages/chat.js?v=12"></script>
   <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

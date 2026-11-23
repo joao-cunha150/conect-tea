@@ -3,6 +3,12 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 
+// Trava de segurança para testes locais: com SOMENTE_BANCO_LOCAL=true o servidor se recusa a usar qualquer banco que não seja
+// localhost (evita tocar o banco de nuvem por engano se alguma variável DB_* ficar sem definir e o .env for usado).
+if (process.env.SOMENTE_BANCO_LOCAL === 'true' && !/^(localhost|127\.0\.0\.1|::1)$/.test(process.env.DB_HOST || 'localhost')) {
+  throw new Error('SOMENTE_BANCO_LOCAL=true, mas DB_HOST não é local. Defina DB_HOST=127.0.0.1 neste terminal.');
+}
+
 const needsSSL =
   process.env.DB_SSL === 'true' ||
   /aivencloud\.com|planetscale|render\.com|railway\.app|tidbcloud\.com|rlwy\.net/.test(process.env.DB_HOST || '');

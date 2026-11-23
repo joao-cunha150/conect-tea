@@ -6,67 +6,64 @@
 <title>Recuperar senha — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/acesso.css?v=6" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#040B1E" />
+<meta name="theme-color" content="#0A0D14" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
-<body>
-  <div class="a3-screen">
-    <aside class="a3-stage">
-      <a href="index.html" class="l3-brand a3-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
-      <div class="a3-copy">
-        <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Recuperação de acesso</span>
-        <h2>Vamos recuperar seu <span class="gt">acesso</span>.</h2>
-        <p>Informe o email da sua conta e enviaremos as instruções para redefinir sua senha.</p>
-      </div>
-      <div class="a3-scene" id="a3-scene"></div>
-    </aside>
-
-    <div class="a3-formside">
-      <main class="a3-main" id="conteudo">
-        <div class="a3-card glass">
-          <h1>Recuperar senha</h1>
-          <p class="subtitle">Digite o email cadastrado na sua conta.</p>
-
-          <div id="alert-box" aria-live="polite"></div>
-          <p id="dev-token-hint" style="display:none;font-size:12.5px;color:var(--ink-faint)"></p>
-
-          <form id="forgot-form">
-            <div>
-              <label class="label" for="email">Email</label>
-              <div class="icon-input">
-                <span class="field-icon" id="icon-mail"></span>
-                <input id="email" type="email" class="input" placeholder="voce@email.com" autocomplete="email" required />
-              </div>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Enviar instruções</button>
-          </form>
-
-          <p class="auth-switch">Lembrou sua senha? <a href="entrar.html">Voltar para o login</a></p>
-        </div>
-      </main>
-      <footer class="a3-prefs">
-        <span id="a3-comfort"></span>
-        <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
-        <a class="a3-back" href="index.html">← Página inicial</a>
-      </footer>
+<body class="ac">
+  <a class="ac-skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="ac-top">
+    <a href="index.html" class="ac-brand" id="panel-brand" aria-label="Conect TEA — página inicial"></a>
+    <div class="ac-top-r">
+      <span id="a3-comfort"></span>
+      <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
+      <a class="ac-back" href="index.html">← Página inicial</a>
     </div>
-  </div>
+  </header>
+  <main class="ac-center" id="conteudo">
+    <div class="ac-center-card">
+      <span class="ac-badge" data-ico="mail" aria-hidden="true"></span>
+      <h1>Recuperar senha</h1>
+      <p class="ac-sub">Digite o email cadastrado na sua conta e enviaremos as instruções para redefinir sua senha.</p>
+      <div id="alert-box" aria-live="polite"></div>
+      <p id="dev-token-hint" class="ac-hint" style="display:none"></p>
+      <form id="forgot-form" class="ac-form">
+        <div class="ac-field">
+          <label for="email">Email</label>
+          <div class="ac-input"><span class="ac-ic" id="icon-mail"></span><input id="email" type="email" placeholder="voce@email.com" autocomplete="email" required /></div>
+        </div>
+        <button class="ac-btn" type="submit" id="submit-btn">Enviar instruções</button>
+      </form>
+      <p class="ac-switch">Lembrou sua senha? <a href="entrar.html">Voltar para o login</a></p>
+    </div>
+  </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=1"></script>
-  <script src="js/auth3d.js?v=1"></script>
+  <script src="js/brand.js?v=6"></script>
+  <script src="js/acesso.js?v=2"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=4"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
   <script src="js/utils.js?v=3"></script>
   <script>
-    // Uma peça fica no alto, esperando voltar ao lugar
-    Auth3D.init({ lifts: [20, 150, 14, 30], amberLift: 120, nodes: [[-300, -60], [330, -200]] });
+    Acesso.init();
 
     document.getElementById('forgot-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -76,7 +73,9 @@
       btn.textContent = 'Enviando…';
       try {
         const data = await api.post('/auth/forgot-password', { email: document.getElementById('email').value });
-        showAlert('alert-box', 'success', data.message);
+        // Honestidade: se o servidor não tem e-mail configurado, avisa em vez de prometer uma mensagem que não vai chegar.
+        if (data.mailConfigured === false && !data.devToken) showAlert('alert-box', 'error', 'O envio de e-mail ainda não está ativo neste servidor, então nenhuma mensagem será enviada. Fale com o administrador do Conect TEA para ativar o envio ou redefinir sua senha.');
+        else showAlert('alert-box', 'success', data.message);
         if (data.devToken) {
           const hint = document.getElementById('dev-token-hint');
           hint.style.display = 'block';

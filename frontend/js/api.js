@@ -20,7 +20,7 @@ const DEMO_MODE = (() => {
 })();
 const IS_LOCAL_HOST = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API_BASE = window.CONECT_API_BASE || (IS_LOCAL_HOST && location.port !== '3333' ? 'http://localhost:3333/api' : '/api');
-const DEMO_VERSION = '2.0-catalogo-v10';
+const DEMO_VERSION = '2.6-catalogo-393';
 const STORE = `conectTea:demo:v${DEMO_VERSION}`;
 
 function demoSeed() {
@@ -137,14 +137,7 @@ async function realAIReply(text, history) {
   }
 }
 
-function demoChatReply(text) {
-  const t = String(text || '').toLowerCase();
-  if (/crise|grit|barulho|sensor|ouvido|mercado/.test(t)) return 'Em uma crise sensorial, tente reduzir luzes, sons e outras demandas. Ofereça um ambiente mais calmo, presença tranquila e frases curtas. Respeite o tempo de regulação da pessoa.';
-  if (/comunic|fala|gesto|não fala/.test(t)) return 'Toda tentativa de comunicação é válida. Gestos, sons, apontar e recursos visuais também comunicam. Você pode experimentar pranchas de figuras ou outros recursos de comunicação alternativa.';
-  if (/rotina|escola|agenda/.test(t)) return 'Uma rotina visual pode usar fotos, desenhos ou palavras para mostrar as próximas atividades. Comece com poucas etapas e avise mudanças com antecedência.';
-  if (/direito|lei/.test(t)) return 'No Brasil, a Lei 12.764/2012 instituiu a Política Nacional de Proteção dos Direitos da Pessoa com TEA. Para uma situação jurídica específica, consulte fontes oficiais ou orientação profissional.';
-  return 'Posso ajudar com temas como comunicação, rotina, crises sensoriais, inclusão e direitos. Conte um pouco mais sobre a situação que você quer entender.';
-}
+// (Sem respostas prontas: se a IA falhar, o erro chega ao usuário; nada é inventado em nome da Conect IA.)
 
 async function demoApiFetch(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
@@ -166,6 +159,7 @@ async function demoApiFetch(path, options = {}) {
     if (data.users.some((u) => u.email.toLowerCase() === String(body.email).trim().toLowerCase())) return demoResponseError('Já existe uma conta com este email.', 409);
     const id = demoId();
     const user = { id, name: String(body.name).trim(), email: String(body.email).trim().toLowerCase(), role: 'user', avatarUrl: null, phone: '', birthDate: '', bio: '', created_at: new Date().toISOString(), password: body.password };
+    try { localStorage.setItem('conectTea:me:' + id + ':profile', JSON.stringify({ status: 'pending', role: null, interests: [] })); } catch (_) { /* sem armazenamento */ }
     data.users.push(user); data.settings[id] = { reduce_motion: 0, daily_tips: 1, email_notifications: 0, font_scale: 'normal' }; data.favorites[id] = []; data.history[id] = []; data.conversations[id] = []; data.checklist[id] = []; data.reminders[id] = []; demoSave(data);
     return { token: demoToken(id), user: demoPublicUser(user) };
   }
@@ -258,7 +252,7 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'GET') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); return { conversation: c, messages: demoClone(data.messages[id] || []) }; }
   if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'PUT') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c || !body.title) return demoResponseError('Título é obrigatório.'); c.title = body.title; c.updated_at = new Date().toISOString(); demoSave(data); return { message: 'Conversa renomeada.' }; }
   if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'DELETE') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); data.conversations[u.id] = (data.conversations[u.id] || []).filter((x) => x.id !== id); delete data.messages[id]; demoSave(data); return null; }
-  if (cleanPath.match(/^\/chat\/conversations\/\d+\/messages$/) && method === 'POST') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); if (!String(body.content || '').trim()) return demoResponseError('Mensagem não pode ser vazia.'); const list = data.messages[id] || []; const userMsg = { id: demoId(), role: 'user', content: String(body.content).trim(), created_at: new Date().toISOString() }; const aiText = await realAIReply(body.content, list.slice(-10)); const aiMsg = { id: demoId(), role: 'assistant', content: aiText || demoChatReply(body.content), created_at: new Date().toISOString() }; list.push(userMsg, aiMsg); data.messages[id] = list; if (list.length === 2) c.title = userMsg.content.slice(0, 40) + (userMsg.content.length > 40 ? '…' : ''); c.updated_at = new Date().toISOString(); demoSave(data); return { messages: demoClone(list) }; }
+  if (cleanPath.match(/^\/chat\/conversations\/\d+\/messages$/) && method === 'POST') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); if (!String(body.content || '').trim()) return demoResponseError('Mensagem não pode ser vazia.'); const list = data.messages[id] || []; const userMsg = { id: demoId(), role: 'user', content: String(body.content).trim(), created_at: new Date().toISOString() }; const aiText = await realAIReply(body.content, list.slice(-10)); const aiMsg = { id: demoId(), role: 'assistant', content: aiText, created_at: new Date().toISOString() }; list.push(userMsg, aiMsg); data.messages[id] = list; if (list.length === 2) c.title = userMsg.content.slice(0, 40) + (userMsg.content.length > 40 ? '…' : ''); c.updated_at = new Date().toISOString(); demoSave(data); return { messages: demoClone(list) }; }
 
   // Settings/profile
   if (cleanPath === '/users/settings' && method === 'GET') { const u = demoRequireUser(); return { settings: demoClone(data.settings[u.id] || {}) }; }
@@ -299,7 +293,14 @@ async function realApiFetch(path, options = {}) {
   }
   if (res.status === 204) return {};
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.error || `Erro ${res.status}`); e.status = res.status; throw e; }
+  if (!res.ok) {
+    // Sessão que expirou no meio do uso: limpa o acesso e leva para a entrada com um aviso claro (em vez de erros soltos em cada tela).
+    if (res.status === 401 && token && !/^\/auth\/(login|register|forgot-password|reset-password)/.test(path) && path !== '/users/password' && !/entrar\.html$/.test(location.pathname)) {
+      localStorage.removeItem('conectTea:token'); localStorage.removeItem('conectTea:user');
+      location.href = 'entrar.html?sessao=expirada';
+    }
+    const e = new Error(data.error || `Erro ${res.status}`); e.status = res.status; throw e;
+  }
   return data;
 }
 

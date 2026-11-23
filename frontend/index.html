@@ -7,270 +7,289 @@
 <meta name="description" content="Informação confiável, assistente de IA e ferramentas de apoio para navegar no espectro autista com confiança." />
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=5" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/landing.css?v=6" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#040B1E" />
+<meta name="theme-color" content="#0A0D14" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
-<body>
+<body class="lp">
   <script src="js/theme.js?v=3"></script>
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=1"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/scenarios.js?v=1"></script>
 
-  <header class="l3-nav">
-    <div class="l3-nav-inner glass">
-      <a href="index.html" class="l3-brand" id="landing-brand" aria-label="Conect TEA — início"></a>
-      <nav class="l3-links" aria-label="Seções da página">
-        <a href="#recursos">Recursos</a><a href="#biblioteca">Biblioteca</a><a href="#conect-ia">Conect IA</a><a href="#ferramentas">Ferramentas</a><a href="#conforto">Conforto</a>
+  <a class="lp-skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="lp-nav">
+    <div class="lp-nav-in">
+      <a href="index.html" class="lp-brand" id="landing-brand" aria-label="Conect TEA — início"></a>
+      <nav class="lp-links" aria-label="Seções da página">
+        <a href="#proposito">Propósito</a><a href="#biblioteca">Biblioteca</a><a href="#conect-ia">Conect IA</a><a href="#ferramentas">Ferramentas</a><a href="#conforto">Conforto</a>
       </nav>
-      <div class="l3-actions">
-        <span class="l3-comfort-nav" id="comfort-nav"></span>
+      <div class="lp-actions">
+        <span class="lp-comfort-nav" id="comfort-nav"></span>
         <button type="button" class="theme-btn" id="theme-btn" aria-label="Alternar tema claro e escuro" onclick="toggleTheme()"><span id="theme-icon"></span></button>
-        <a href="entrar.html" class="btn btn-sm l3-enter">Entrar</a>
-        <a href="cadastro.html" class="btn btn-primary btn-sm"><span>Começar<span class="l3-more"> agora</span></span></a>
+        <a href="entrar.html" class="btn btn-sm lp-enter">Entrar</a>
+        <a href="cadastro.html" class="btn btn-primary btn-sm"><span>Começar<span class="lp-more"> agora</span></span></a>
       </div>
     </div>
   </header>
 
   <main id="conteudo">
     <!-- 1. Abertura -->
-    <section class="l3-hero" aria-labelledby="titulo-principal">
-      <div class="l3-wrap">
-        <div class="l3-copy">
-          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Informação e apoio sobre TEA</span>
-          <h1 id="titulo-principal">Conectando famílias ao <span class="gt">conhecimento</span> sobre autismo</h1>
-          <p class="l3-lead">Informação confiável, assistente de IA e ferramentas de apoio para navegar no espectro autista com confiança.</p>
-          <div class="l3-cta">
-            <a href="cadastro.html" class="btn btn-primary" id="cta-conversa"></a>
-            <a href="entrar.html" class="btn" id="cta-biblioteca"></a>
+    <section class="lp-hero" aria-labelledby="titulo-principal">
+      <div class="lp-wrap lp-hero-grid">
+        <div class="lp-hero-copy">
+          <span class="lp-eyebrow"><i aria-hidden="true"></i>Informação e apoio sobre TEA</span>
+          <h1 id="titulo-principal">Conectando famílias ao <em>conhecimento</em> sobre autismo</h1>
+          <p class="lp-lead">Informação confiável, assistente de IA e ferramentas de apoio para navegar no espectro autista com confiança.</p>
+          <div class="lp-cta">
+            <a href="cadastro.html" class="lp-btn lp-btn-primary" id="cta-conversa"></a>
+            <a href="entrar.html" class="lp-btn" id="cta-biblioteca"></a>
           </div>
-          <div class="l3-stats" id="hero-stats" aria-label="Números da Biblioteca"></div>
+          <ul class="lp-trust" aria-label="Princípios do projeto">
+            <li><span id="tr1"></span>Materiais de fontes públicas, sempre com a fonte original</li>
+            <li><span id="tr2"></span>IA educativa que não substitui profissionais</li>
+            <li><span id="tr3"></span>Pensado para diferentes sensibilidades</li>
+          </ul>
+        </div>
+        <div class="lp-collage" aria-hidden="true">
+          <div class="lp-co-chat">
+            <div class="lp-co-top"><span id="co-mark"></span><b>Conect IA</b><small>Assistente educativo</small></div>
+            <p class="lp-co-user">Como criar uma rotina visual em casa?</p>
+            <p class="lp-co-ai">Uma rotina visual usa imagens para mostrar o que vem a seguir. Comece com 3 a 5 atividades do dia e avise antes de qualquer mudança.</p>
+          </div>
+          <div class="lp-co-mat" id="co-mat"></div>
+          <div class="lp-co-day">
+            <b>Seu dia</b>
+            <ul><li class="ok"><i></i>Organizar a mochila</li><li class="ok"><i></i>Separar a roupa</li><li><i></i>Respiração guiada</li></ul>
+            <span class="lp-co-bar"><i></i></span>
+          </div>
         </div>
       </div>
-      <div class="l3-scene" id="scene-hero"></div>
-      <span class="l3-tag glass" style="--c:#3BB3C4;left:calc(50% - 90px);top:330px"><i></i>Comunicação</span>
-      <span class="l3-tag glass" style="--c:#54B27A;right:7%;top:140px"><i></i>Rotina</span>
-      <span class="l3-tag glass" style="--c:#8B6FD6;right:2%;top:570px"><i></i>Direitos</span>
-      <span class="l3-tag glass" style="--c:#F2B84B;left:calc(50% + 40px);top:660px"><i></i>Sensorial</span>
+      <div class="lp-wrap"><ul class="lp-stats" id="hero-stats" aria-label="Números do Conect TEA"></ul></div>
     </section>
 
-    <!-- 2. Visão geral: seis frentes, em uma frase cada -->
-    <section class="l3-sec" id="recursos" aria-labelledby="t-recursos">
-      <div class="l3-wrap">
-        <div class="l3-center rv">
-          <h2 id="t-recursos">Tudo o que a plataforma oferece, <span class="gt">em um só lugar</span></h2>
-          <p class="l3-sub">Materiais de fontes públicas, uma IA educativa e ferramentas simples para o dia a dia.</p>
+    <!-- 2. Propósito -->
+    <section class="lp-sec" id="proposito" aria-labelledby="t-prop">
+      <div class="lp-wrap lp-prop">
+        <div class="rv">
+          <span class="lp-eyebrow"><i aria-hidden="true"></i>Propósito</span>
+          <h2 id="t-prop">Tudo o que a plataforma oferece, <em>em um só lugar</em></h2>
+          <p class="lp-sub">Materiais de fontes públicas, uma IA educativa e ferramentas simples para o dia a dia. Um projeto acadêmico de Técnico em Informática, feito para reunir informação, recursos educativos e apoio relacionados ao Transtorno do Espectro Autista (TEA).</p>
         </div>
-        <div class="l3-hub" id="landing-cards"></div>
+        <ol class="lp-fronts" id="landing-cards"></ol>
       </div>
     </section>
 
-    <!-- 3. Biblioteca: números reais, filtros reais e materiais reais -->
-    <section class="l3-sec" id="biblioteca" aria-labelledby="t-biblioteca">
-      <div class="l3-wrap">
-        <div class="l3-num">
-          <div class="rv">
-            <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Biblioteca</span>
-            <div class="l3-big gt" id="big-total" aria-hidden="true"></div>
-            <h2 id="t-biblioteca" class="l3-h2-s">materiais selecionados</h2>
-            <p class="l3-sub" id="num-text"></p>
-          </div>
-          <div class="l3-panel glass rv">
-            <h3>Materiais por tema</h3>
-            <div class="l3-bars" id="bars-theme"></div>
-            <div class="l3-split">
-              <div class="l3-donut" id="donut" role="img" aria-label="Materiais por formato"></div>
-              <div class="l3-legend" id="legend-type"></div>
-            </div>
-          </div>
+    <!-- 3. Biblioteca -->
+    <section class="lp-sec lp-band" id="biblioteca" aria-labelledby="t-biblioteca">
+      <div class="lp-wrap lp-lib">
+        <div class="rv">
+          <span class="lp-eyebrow"><i aria-hidden="true"></i>Biblioteca</span>
+          <div class="lp-big" id="big-total" aria-hidden="true"></div>
+          <h2 id="t-biblioteca" class="lp-h-s">materiais selecionados</h2>
+          <p class="lp-sub" id="num-text"></p>
+          <div class="lp-bars" id="bars-theme"></div>
+          <div class="lp-formats" id="legend-type"></div>
         </div>
-        <div class="l3-lib">
-          <div class="l3-filters glass rv">
-            <h3>Encontre do seu jeito</h3>
-            <p>Busque por título, tema ou assunto e refine os resultados.</p>
-            <div class="l3-fgroup"><span>Público</span><div><i>Pessoa autista</i><i>Famílias e cuidadores</i><i>Escola e educação</i><i>Profissionais</i></div></div>
-            <div class="l3-fgroup"><span>Duração</span><div><i>Até 5 min</i><i>6 a 10 min</i><i>Mais de 10 min</i></div></div>
-            <div class="l3-fgroup"><span>Ordenar</span><div><i>Mais recentes</i><i>Mais acessados</i><i>Mais rápidos</i><i>A–Z</i></div></div>
-          </div>
-          <div class="l3-mats" id="mats"></div>
+        <div class="rv">
+          <div class="lp-find"><b>Encontre do seu jeito</b><span>Busque por título, tema ou assunto e refine por público, duração e ordem.</span>
+            <div class="lp-pills"><i>Pessoa autista</i><i>Famílias e cuidadores</i><i>Escola e educação</i><i>Profissionais</i><i>Até 5 min</i><i>6 a 10 min</i><i>Mais de 10 min</i></div></div>
+          <ul class="lp-mats" id="mats"></ul>
         </div>
       </div>
     </section>
 
     <!-- 4. Conect IA -->
-    <section class="l3-sec" id="conect-ia" aria-labelledby="t-ia">
-      <div class="l3-wrap l3-ia">
-        <div class="rv">
-          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Conect IA</span>
-          <h2 id="t-ia">Uma dúvida, <span class="gt">o material certo.</span></h2>
-          <p class="l3-sub">Assistente de inteligência artificial para tirar dúvidas sobre comunicação, rotina e direitos, que indica materiais da Biblioteca. Não substitui um profissional.</p>
-        </div>
-        <div class="l3-win glass rv" role="img" aria-label="Exemplo ilustrativo: pergunta sobre rotina visual e materiais indicados da Biblioteca">
-          <div class="l3-win-top"><span id="orb-win"></span><div><b>Conect IA</b><span>Assistente educativo</span></div></div>
-          <div class="l3-q"><span>Como criar uma rotina visual em casa?</span></div>
-          <p class="l3-note">O assistente conversa sobre comunicação, rotina, inclusão e direitos e indica materiais da Biblioteca. Conteúdo educativo: não substitui avaliação, diagnóstico ou atendimento profissional.</p>
-          <div class="l3-rel-label">Na Biblioteca</div>
-          <div id="land-rel-list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Ferramentas: o que há de verdade em Configurações > Ferramentas -->
-    <section class="l3-sec" id="ferramentas" aria-labelledby="t-ferr">
-      <div class="l3-wrap">
-        <div class="rv">
-          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Ferramentas de apoio</span>
-          <h2 id="t-ferr" style="margin-top:20px">Recursos simples para <span class="gt">foco, rotina e calma.</span></h2>
-        </div>
-        <div class="l3-bento">
-          <article class="l3-tile l3-b1 glass rv"><div class="l3-b1-copy"><span class="no">Respiração guiada</span><h3>Acompanhe o círculo.</h3><p>Inspire enquanto ele cresce, expire enquanto ele diminui.</p></div>
-            <div class="l3-breath-wrap" aria-hidden="true"><div class="l3-breath" id="breath" data-s="out"><span>Inspire</span></div></div></article>
-          <article class="l3-tile l3-b2 glass rv"><span class="no">Modo foco · Cronômetro</span><h3>Uma atividade por vez.</h3><p>Escolha um período e concentre-se, sem interrupções. Use o cronômetro para medir atividades ou pausas.</p>
-            <svg class="l3-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DD6F5"/><stop offset="1" stop-color="#4D8DFF"/></linearGradient></defs><circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="96" transform="rotate(-90 60 60)"/></svg></article>
-          <article class="l3-tile l3-b3 glass rv"><span class="no">Checklist</span><h3>Passos simples.</h3><p>Organize tarefas e rotinas em passos pequenos.</p>
-            <div class="l3-check" aria-hidden="true"><div><i>✓</i><span style="width:62%"></span></div><div><i>✓</i><span style="width:78%"></span></div><div><i class="todo"></i><span style="width:50%;opacity:.6"></span></div></div></article>
-          <article class="l3-tile l3-b4 glass rv"><span class="no">Agenda e lembretes</span><h3>Antecipe o que vem.</h3><p>Compromissos e mudanças na rotina, avisados com antecedência.</p>
-            <div class="l3-days" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div></article>
-          <article class="l3-tile l3-b5 glass rv"><span class="no">Sons ambientes</span><h3>Foco ou relaxamento.</h3><p>Selecione um som para ajudar no foco ou no relaxamento sensorial.</p>
-            <div class="l3-sounds" id="sounds"></div></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Modo crise: os cinco passos reais -->
-    <section class="l3-sec" id="crise" aria-labelledby="t-crise">
-      <div class="l3-wrap">
-        <div class="l3-crisis">
-          <div class="l3-crisis-head rv">
-            <span class="l3-badge">Modo de baixo estímulo</span>
-            <h2 id="t-crise">Uma etapa <span class="gt">de cada vez.</span></h2>
-            <p class="l3-sub">Use apenas o que fizer sentido para a situação. Este recurso é informativo e não substitui atendimento profissional ou emergência.</p>
-            <div class="l3-crisis-acts" aria-hidden="true"><span class="btn btn-primary">Respirar comigo</span><span class="btn">Reduzir estímulos visuais</span></div>
-            <p class="l3-safety">Se houver risco imediato de ferimento, dificuldade para respirar, perda de consciência ou outra emergência médica, procure o serviço de emergência da sua região.</p>
+    <section class="lp-sec" id="conect-ia" aria-labelledby="t-ia">
+      <div class="lp-wrap">
+        <div class="lp-ia">
+          <div class="lp-ia-copy rv">
+            <span class="lp-eyebrow"><i aria-hidden="true"></i>Conect IA</span>
+            <h2 id="t-ia">Uma dúvida, <em>o material certo.</em></h2>
+            <p class="lp-sub">Assistente de inteligência artificial para tirar dúvidas sobre comunicação, rotina e direitos, que indica materiais da Biblioteca. Não substitui um profissional.</p>
+            <p class="lp-note">O assistente conversa sobre comunicação, rotina, inclusão e direitos e indica materiais da Biblioteca. Conteúdo educativo: não substitui avaliação, diagnóstico ou atendimento profissional.</p>
+            <a href="cadastro.html" class="lp-btn lp-btn-light" id="cta-ia"></a>
           </div>
-          <ol class="l3-steps" id="crisis-steps"></ol>
+          <div class="lp-ia-win rv" role="img" aria-label="Exemplo ilustrativo: pergunta sobre rotina visual e materiais indicados da Biblioteca">
+            <div class="lp-ia-top"><span id="orb-win"></span><div><b>Conect IA</b><small>Assistente educativo</small></div></div>
+            <p class="lp-ia-q">Como criar uma rotina visual em casa?</p>
+            <div class="lp-ia-a"><p>Uma <b>rotina visual</b> usa imagens para mostrar o que vem a seguir. Isso ajuda a reduzir a ansiedade com mudanças.</p><ol><li>Escolha 3 a 5 atividades do dia.</li><li>Use uma imagem simples para cada uma.</li><li>Avise antes de qualquer mudança.</li></ol></div>
+            <div class="lp-rel-label">Na Biblioteca</div>
+            <div class="lp-rel" id="land-rel-list"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 7. Conforto sensorial: o seletor funciona aqui mesmo -->
-    <section class="l3-sec" id="conforto" aria-labelledby="t-conf">
-      <div class="l3-wrap">
-        <div class="l3-center rv">
-          <span class="l3-eyebrow"><span class="dot-live" aria-hidden="true"></span>Conforto sensorial</span>
-          <h2 id="t-conf" style="margin-top:20px">Cada pessoa sente <span class="gt">de um jeito.</span></h2>
-          <p class="l3-sub">Escolha como o Conect TEA aparece para você. A mudança vale na hora, em toda a página, e fica salva neste navegador.</p>
-          <div class="l3-conf-ctl"><span id="comfort-main"></span><button type="button" class="btn btn-sm" onclick="toggleTheme()">Alternar tema claro / escuro</button></div>
+    <!-- 5. Central de ferramentas -->
+    <section class="lp-sec" id="ferramentas" aria-labelledby="t-ferr">
+      <div class="lp-wrap">
+        <div class="lp-head rv">
+          <span class="lp-eyebrow"><i aria-hidden="true"></i>Central de ferramentas</span>
+          <h2 id="t-ferr">Recursos simples para <em>foco, rotina e calma.</em></h2>
         </div>
-        <div class="l3-modes" id="modes"></div>
-        <ul class="l3-more-a rv" aria-label="Outras opções em Configurações">
-          <li class="lab">Também em Configurações</li><li>Tamanho do texto</li><li>Alto contraste</li><li>Reduzir movimento e animações</li><li>Tema claro ou escuro</li>
-        </ul>
+        <div class="lp-tools">
+          <article class="lp-sim rv">
+            <span class="lp-tag">Novo · Prática social</span>
+            <h3>Simulador de <em>situações sociais</em></h3>
+            <p>Entre em cenários do cotidiano, escolha como responder e veja o que pode acontecer. Sem certo nem errado: cada resposta tem uma leitura acolhedora e outras possibilidades.</p>
+            <div class="lp-sim-demo" aria-hidden="true">
+              <p class="lp-sim-say"><b>Léo</b>Eu estou meio perdido aqui, não conheço quase ninguém. E você, costuma ir a festas assim?</p>
+              <ul><li><i>A</i>Na verdade festa me cansa um pouco. Mas vim por causa da Bia.</li><li><i>B</i>Costumo ir pouco. Prefiro grupos pequenos.</li><li><i>C</i>Eu vou, sim. Você gosta de jogos?</li></ul>
+            </div>
+            <span class="lp-sim-meta" id="sim-meta"></span>
+          </article>
+          <div class="lp-tl rv">
+            <article class="lp-tool lp-tool-breath"><div class="lp-breath-wrap" aria-hidden="true"><div class="lp-breath" id="breath" data-s="out"><span>Inspire</span></div></div><div><b>Respiração guiada</b><p>Acompanhe o círculo: inspire enquanto ele cresce, expire enquanto ele diminui.</p></div></article>
+            <article class="lp-tool"><span class="lp-tool-ic" id="ic-foco"></span><div><b>Modo foco · Cronômetro</b><p>Escolha um período e concentre-se, sem interrupções. Use o cronômetro para medir atividades ou pausas.</p></div></article>
+            <article class="lp-tool"><span class="lp-tool-ic" id="ic-check"></span><div><b>Checklist</b><p>Organize tarefas e rotinas em passos pequenos.</p></div></article>
+            <article class="lp-tool"><span class="lp-tool-ic" id="ic-agenda"></span><div><b>Agenda e lembretes</b><p>Compromissos e mudanças na rotina, avisados com antecedência.</p></div></article>
+            <article class="lp-tool"><span class="lp-tool-ic" id="ic-sons"></span><div><b>Sons ambientes</b><p>Selecione um som para ajudar no foco ou no relaxamento sensorial.</p><div class="lp-pills" id="sounds"></div></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Modo crise -->
+    <section class="lp-sec" id="crise" aria-labelledby="t-crise">
+      <div class="lp-wrap">
+        <div class="lp-crisis">
+          <div class="lp-crisis-head rv">
+            <span class="lp-badge">Modo de baixo estímulo</span>
+            <h2 id="t-crise">Uma etapa <em>de cada vez.</em></h2>
+            <p class="lp-sub">Use apenas o que fizer sentido para a situação. Este recurso é informativo e não substitui atendimento profissional ou emergência.</p>
+          </div>
+          <ol class="lp-steps" id="crisis-steps"></ol>
+          <p class="lp-safety rv">Se houver risco imediato de ferimento, dificuldade para respirar, perda de consciência ou outra emergência médica, procure o serviço de emergência da sua região.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Conforto sensorial -->
+    <section class="lp-sec lp-band" id="conforto" aria-labelledby="t-conf">
+      <div class="lp-wrap lp-conf">
+        <div class="rv">
+          <span class="lp-eyebrow"><i aria-hidden="true"></i>Conforto sensorial</span>
+          <h2 id="t-conf">Cada pessoa sente <em>de um jeito.</em></h2>
+          <p class="lp-sub">Escolha como o Conect TEA aparece para você. A mudança vale na hora, em toda a página, e fica salva neste navegador.</p>
+          <div class="lp-conf-ctl"><span id="comfort-main"></span><button type="button" class="btn btn-sm" onclick="toggleTheme()">Alternar tema claro / escuro</button></div>
+          <ul class="lp-more-a" aria-label="Outras opções em Configurações">
+            <li class="lab">Também em Configurações</li><li>Tamanho do texto</li><li>Alto contraste</li><li>Reduzir movimento e animações</li><li>Tema claro ou escuro</li>
+          </ul>
+        </div>
+        <ul class="lp-modes rv" id="modes"></ul>
       </div>
     </section>
 
     <!-- 8. Perguntas frequentes -->
-    <section class="l3-sec" id="perguntas" aria-labelledby="t-faq">
-      <div class="l3-wrap l3-faq-wrap">
-        <div class="rv"><h2 id="t-faq">Perguntas <span class="gt">frequentes</span></h2><p class="l3-sub">O essencial sobre o projeto, antes de começar.</p></div>
-        <div class="l3-faq rv" id="faq"></div>
+    <section class="lp-sec" id="perguntas" aria-labelledby="t-faq">
+      <div class="lp-wrap lp-faq-wrap">
+        <div class="rv"><h2 id="t-faq">Perguntas <em>frequentes</em></h2><p class="lp-sub">O essencial sobre o projeto, antes de começar.</p></div>
+        <div class="lp-faq rv" id="faq"></div>
       </div>
     </section>
 
     <!-- 9. Chamada final -->
-    <section class="l3-final" aria-labelledby="t-final">
-      <div class="l3-wrap">
-        <h2 id="t-final">Comece a explorar o <span class="gt">Conect TEA</span></h2>
+    <section class="lp-final" aria-labelledby="t-final">
+      <div class="lp-wrap lp-final-in">
+        <span class="lp-final-mark" id="final-mark" aria-hidden="true"></span>
+        <h2 id="t-final">Comece a explorar o <em>Conect TEA</em></h2>
         <p>Crie sua conta para salvar favoritos, conversar com a IA e montar seu plano.</p>
-        <div class="l3-cta">
-          <a href="cadastro.html" class="btn btn-primary">Criar conta</a>
-          <a href="entrar.html" class="btn">Entrar</a>
+        <div class="lp-cta lp-cta-c">
+          <a href="cadastro.html" class="lp-btn lp-btn-light">Criar conta</a>
+          <a href="entrar.html" class="lp-btn lp-btn-ghost">Entrar</a>
         </div>
       </div>
-      <div class="l3-scene" id="scene-final"></div>
     </section>
   </main>
 
-  <footer class="l3-foot">
-    <div class="l3-wrap">
-      <a href="index.html" class="l3-brand" id="foot-brand" aria-label="Conect TEA — início"></a>
+  <footer class="lp-foot">
+    <div class="lp-wrap lp-foot-in">
+      <a href="index.html" class="lp-brand" id="foot-brand" aria-label="Conect TEA — início"></a>
       <span>© <span id="year"></span> Conect TEA — Apoio, informação e acolhimento.</span>
-      <span class="l3-foot-ctl"><span id="comfort-foot"></span><button type="button" class="theme-btn l3-theme-foot" aria-label="Alternar tema claro e escuro" onclick="toggleTheme()"><span id="theme-icon-foot"></span></button></span>
+      <span class="lp-foot-ctl"><span id="comfort-foot"></span><button type="button" class="theme-btn" aria-label="Alternar tema claro e escuro" onclick="toggleTheme()"><span id="theme-icon-foot"></span></button></span>
     </div>
   </footer>
 
   <script>
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const $ = (id) => document.getElementById(id);
-    const brandHtml = () => ICONS.logoPuzzle + '<span>CONECT <b>TEA</b></span>';
+    const brandHtml = () => ConectBrand.lockup();
     $('landing-brand').innerHTML = brandHtml();
     $('foot-brand').innerHTML = brandHtml();
     const themeIco = document.documentElement.getAttribute('data-theme') === 'light' ? ICONS.moon : ICONS.sun;
     $('theme-icon').innerHTML = themeIco; $('theme-icon-foot').innerHTML = themeIco;
     $('cta-conversa').innerHTML = ICONS.messageCircle + ' Iniciar conversa';
     $('cta-biblioteca').innerHTML = ICONS.bookOpen + ' Biblioteca';
+    $('cta-ia').innerHTML = 'Conversar com a IA ' + ICONS.arrowRight;
     $('year').textContent = new Date().getFullYear();
     ['comfort-nav', 'comfort-main', 'comfort-foot'].forEach((i) => ConectComfort.mount($(i)));
+    $('tr1').innerHTML = ICONS.checkCircle; $('tr2').innerHTML = ICONS.messageCircle; $('tr3').innerHTML = ICONS.volume;
+    $('co-mark').innerHTML = ConectBrand.mark(26, 'lp-mini-mark');
+    $('final-mark').innerHTML = ConectBrand.mark(96, 'lp-big-mark', { mode: 'dark' });
+    $('orb-win').innerHTML = ConectBrand.mark(34, 'lp-mini-mark');
+    $('ic-foco').innerHTML = ICONS.timer; $('ic-check').innerHTML = ICONS.listChecks; $('ic-agenda').innerHTML = ICONS.calendarClock; $('ic-sons').innerHTML = ICONS.volume;
 
-    // Cenas 3D (decorativas)
-    $('scene-hero').innerHTML = Scene3D.scene();
-    $('scene-final').innerHTML = Scene3D.scene({ lifts: [50, 90, 30, 70], nodes: [[-300, -60], [330, -200]] });
-    $('orb-win').innerHTML = Scene3D.orb(56);
-
-    // Números: tudo calculado a partir do catálogo real
+    // Números: tudo calculado a partir do catálogo real e dos cenários do simulador
     const R = CATALOG_RESOURCES, T = CATALOG_THEMES;
     const TYPES = [['artigo', 'Artigos', '#5A93E0'], ['video', 'Vídeos', '#F0806B'], ['podcast', 'Podcasts', '#54B27A'], ['livro', 'Livros', '#8B6FD6'], ['cartilha', 'Cartilhas', '#3BB3C4'], ['pdf', 'PDFs', '#F2B84B']];
     const byTheme = T.map((t) => ({ ...t, n: R.filter((r) => r.theme === t.slug).length }));
     const byType = TYPES.map(([k, n, c]) => ({ k, n, c, v: R.filter((r) => r.type === k).length })).filter((x) => x.v);
-    $('hero-stats').innerHTML = [[R.length, 'materiais'], [T.length, 'temas'], [byType.length, 'formatos']]
-      .map(([v, l]) => `<div class="l3-stat glass"><b class="gt">${v}</b><span>${l}</span></div>`).join('');
+    const nSim = typeof SIM_SCENARIOS !== 'undefined' ? SIM_SCENARIOS.length : 0;
+    $('hero-stats').innerHTML = [[R.length, 'materiais na Biblioteca'], [T.length, 'temas'], [byType.length, 'formatos'], [nSim, 'cenários no simulador']].filter((x) => x[0])
+      .map(([v, l]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
+    $('sim-meta').textContent = nSim ? `${nSim} cenários · ${nSim * 12} respostas para explorar` : '';
     $('big-total').textContent = R.length;
     $('num-text').textContent = 'Artigos, vídeos, livros, podcasts, cartilhas e PDFs, sempre com a fonte original.';
     const max = Math.max(...byTheme.map((t) => t.n));
-    $('bars-theme').innerHTML = byTheme.map((t) => `<div class="l3-bar" style="--c:${t.color}"><span>${t.name}</span><span class="l3-track"><i style="width:${(t.n / max * 100).toFixed(1)}%"></i></span><em>${t.n}</em></div>`).join('');
-    $('legend-type').innerHTML = byType.map((x) => `<div class="l3-bar" style="--c:${x.c}"><i class="sw"></i><span>${x.n}</span><em>${x.v}</em></div>`).join('');
-    (function donut() {
-      const Rr = 104, r = 72, tot = R.length; let a0 = -Math.PI / 2;
-      const pt = (rad, a) => `${(115 + rad * Math.cos(a)).toFixed(1)} ${(115 + rad * Math.sin(a)).toFixed(1)}`;
-      const arcs = byType.map((x) => { const sweep = (x.v / tot) * Math.PI * 2, a1 = a0 + sweep - 0.04, L = a1 - a0 > Math.PI ? 1 : 0;
-        const d = `M${pt(Rr, a0)}A${Rr} ${Rr} 0 ${L} 1 ${pt(Rr, a1)}L${pt(r, a1)}A${r} ${r} 0 ${L} 0 ${pt(r, a0)}Z`; a0 += sweep;
-        return `<path d="${d}" fill="${x.c}" style="filter:drop-shadow(0 0 8px ${x.c}88)"/>`; }).join('');
-      $('donut').innerHTML = `<svg viewBox="0 0 230 230" aria-hidden="true">${arcs}<text x="115" y="124" text-anchor="middle" font-family="Inter Tight, sans-serif" font-weight="300" font-size="48" letter-spacing="-2" fill="currentColor">${tot}</text><text x="115" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="1.5" fill="currentColor" opacity=".7">MATERIAIS</text></svg>`;
-      $('donut').setAttribute('aria-label', 'Materiais por formato: ' + byType.map((x) => `${x.n} ${x.v}`).join(', '));
-    })();
+    $('bars-theme').innerHTML = byTheme.map((t) => `<div class="lp-bar" style="--c:${t.color}"><span>${esc(t.name)}</span><span class="lp-track"><i style="width:${(t.n / max * 100).toFixed(1)}%"></i></span><em>${t.n}</em></div>`).join('');
+    $('legend-type').innerHTML = byType.map((x) => `<span style="--c:${x.c}"><i></i>${x.n} <em>${x.v}</em></span>`).join('');
 
-    // Seis frentes (uma frase cada: o detalhe vem nas seções seguintes)
+    // Propósito: as seis frentes, como um índice (uma frase cada)
     const cards = [
-      { icon: ICONS.bookOpen, c: '#5A93E0', title: 'Biblioteca de materiais', text: 'Artigos, vídeos, livros, podcasts e cartilhas organizados por tema, sempre com a fonte original.' },
-      { icon: ICONS.messageCircle, c: '#3DD6F5', title: 'Conect IA', text: 'Tira dúvidas sobre comunicação, rotina e direitos e indica materiais. Não substitui um profissional.' },
-      { icon: ICONS.calendar, c: '#54B27A', title: 'Rotina e Organização', text: 'Checklist, agenda com lembretes e um plano pessoal para ter mais previsibilidade e autonomia.' },
-      { icon: ICONS.volume, c: '#F2B84B', title: 'Percepções Sensoriais', text: 'Conteúdos sobre estímulos sensoriais e uma ferramenta de respiração guiada.' },
-      { icon: ICONS.lifebuoy, c: '#EE6F5A', title: 'Modo crise', text: 'Interface de baixo estímulo, com passos simples para situações de sobrecarga.' },
-      { icon: ICONS.heart, c: '#8B6FD6', title: 'Seu espaço', text: 'Favoritos, histórico de leitura, tema e tamanho do texto para uma leitura confortável.' },
+      { c: '#5A93E0', title: 'Biblioteca de materiais', text: 'Artigos, vídeos, livros, podcasts e cartilhas organizados por tema, sempre com a fonte original.' },
+      { c: '#3CC8E4', title: 'Conect IA', text: 'Tira dúvidas sobre comunicação, rotina e direitos e indica materiais. Não substitui um profissional.' },
+      { c: '#54B27A', title: 'Rotina e Organização', text: 'Checklist, agenda com lembretes e um plano pessoal para ter mais previsibilidade e autonomia.' },
+      { c: '#F2B84B', title: 'Percepções Sensoriais', text: 'Conteúdos sobre estímulos sensoriais e uma ferramenta de respiração guiada.' },
+      { c: '#EE6F5A', title: 'Modo crise', text: 'Interface de baixo estímulo, com passos simples para situações de sobrecarga.' },
+      { c: '#8B6FD6', title: 'Seu espaço', text: 'Favoritos, histórico de leitura, tema e tamanho do texto para uma leitura confortável.' },
     ];
-    $('landing-cards').innerHTML = `<div class="l3-orb" aria-hidden="true">${Scene3D.orb(300)}</div>` +
-      cards.map((c, i) => `<article class="l3-card glass ${i % 2 ? 'r' : 'l'} rv" style="--c:${c.c}"><div class="ic">${c.icon}</div><h3>${c.title}</h3><p>${c.text}</p></article>`).join('');
+    $('landing-cards').innerHTML = cards.map((c, i) => `<li class="rv" style="--c:${c.c}"><span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3>${c.title}</h3><p>${c.text}</p></div></li>`).join('');
 
-    // Materiais reais do catálogo (um artigo, um vídeo e um podcast) e a prévia da Conect IA
+    // Materiais reais do catálogo
     const kinds = { video: ['Vídeo', ICONS.play, '#F0806B'], artigo: ['Artigo', ICONS.fileText, '#5A93E0'], cartilha: ['Cartilha', ICONS.bookOpen, '#3BB3C4'], podcast: ['Podcast', ICONS.volume, '#54B27A'] };
     const themeOf = (r) => T.find((t) => t.slug === r.theme) || T[0];
-    $('land-rel-list').innerHTML = ['video', 'artigo', 'cartilha'].map((t) => {
-      const r = R.find((x) => x.type === t);
-      return r ? `<div class="l3-rel" style="--c:${kinds[t][2]}"><span class="g">${kinds[t][1]}</span><strong>${esc(r.title)}</strong><small>${kinds[t][0]} · ${r.min} min</small></div>` : '';
-    }).join('');
+    const pick = (t) => R.find((x) => x.type === t);
+    $('land-rel-list').innerHTML = ['video', 'artigo', 'cartilha'].map((t) => { const r = pick(t);
+      return r ? `<div class="lp-rel-i" style="--c:${kinds[t][2]}"><span class="g">${kinds[t][1]}</span><strong>${esc(r.title)}</strong><small>${kinds[t][0]} · ${r.min} min</small></div>` : ''; }).join('');
+    { const r = pick('video'); if (r) { const th = themeOf(r); $('co-mat').style.setProperty('--c', th.color);
+      $('co-mat').innerHTML = `<span class="lp-co-tag">${esc(th.name)} · ${kinds.video[0]}</span><b>${esc(r.title)}</b><small>${r.min} min · fonte original</small><span class="lp-co-play">${ICONS.play}</span>`; } }
     const usedThemes = new Set();
-    $('mats').innerHTML = ['artigo', 'video', 'podcast'].map((t) => { const r = R.find((x) => x.type === t && !usedThemes.has(x.theme)); if (r) usedThemes.add(r.theme); return r; }).filter(Boolean).map((r) => {
+    $('mats').innerHTML = ['artigo', 'video', 'podcast', 'cartilha'].map((t) => { const r = R.find((x) => x.type === t && !usedThemes.has(x.theme)); if (r) usedThemes.add(r.theme); return r; }).filter(Boolean).map((r) => {
       const th = themeOf(r), k = kinds[r.type] || [r.type, ICONS.fileText, th.color];
-      return `<a class="l3-mat glass rv" href="entrar.html" style="--c:${th.color}" aria-label="${esc(r.title)} — entre para abrir">
-        <span class="l3-mat-art" aria-hidden="true"><span class="pill">${k[0]}</span><span class="gl">${k[1]}</span></span>
-        <span class="l3-mat-body"><small>${esc(th.name)} · ${r.min} min</small><strong>${esc(r.title)}</strong><span>${esc(r.summary)}</span></span></a>`;
+      return `<li class="rv"><a class="lp-mat" href="entrar.html" style="--c:${th.color}" aria-label="${esc(r.title)} — entre para abrir">
+        <span class="g" aria-hidden="true">${k[1]}</span>
+        <span class="b"><small><i></i>${esc(th.name)} · ${k[0]} · ${r.min} min</small><strong>${esc(r.title)}</strong><span>${esc(r.summary)}</span></span><span class="go" aria-hidden="true">${ICONS.arrowRight}</span></a></li>`;
     }).join('');
 
-    // Ferramentas: sons reais, respiração (mesma sequência e ritmo da ferramenta: 2 s por etapa)
+    // Ferramentas: sons reais e respiração (mesma sequência e ritmo da ferramenta: 2 s por etapa)
     $('sounds').innerHTML = ['Chuva', 'Ondas do mar', 'Floresta', 'Ruído branco', 'Vento suave', 'Silêncio guiado'].map((s) => `<i>${s}</i>`).join('');
     (function breathing() {
       const el = $('breath'), label = el.querySelector('span'), seq = [['Inspire', 'in'], ['Segure', 'hold'], ['Expire', 'out'], ['Segure', 'rest']];
@@ -291,18 +310,17 @@
       ['Use comunicação simples', 'Prefira frases curtas e tempo suficiente para resposta.'],
       ['Ofereça escolhas pequenas', 'Duas opções simples podem ser mais fáceis do que perguntas muito abertas.'],
       ['Respeite o tempo', 'A pessoa pode precisar de tempo e silêncio para se reorganizar.'],
-    ].map(([t, d], i) => `<li class="l3-step rv"><b>${i + 1}</b><div><strong>${t}</strong><p>${d}</p></div></li>`).join('');
+    ].map(([t, d], i) => `<li class="rv"><b>${i + 1}</b><strong>${t}</strong><p>${d}</p></li>`).join('');
 
-    // Conforto sensorial: três modos, mostrados sem depender do modo atual da página
-    const flat = (s) => s.replace(/class="p3-[a-z]+"/g, '');
-    const duo = (a, lift) => `<svg viewBox="-70 -25 290 165" aria-hidden="true"><g transform="translate(40 10) scale(.7)">${flat(Scene3D.block({ x: 0, y: 0, s: 84, rx: 16, knobs: [[96, 42, 15]], top: a, side: [Scene3D.mix(a[1], '#000000', .4), Scene3D.mix(a[1], '#000000', .75)], depth: 12, lift }))}</g><g transform="translate(110 20) scale(.7)">${flat(Scene3D.block({ x: 0, y: 0, s: 84, rx: 16, notches: [[0, 42, 17]], top: ['#B4F1FF', '#3DD6F5'], side: ['#12809F', '#073A5C'], depth: 12, lift }))}</g></svg>`;
+    // Conforto sensorial: três modos, descritos sem depender do modo atual da página
     const modes = [
-      ['default', 'Padrão', 'Efeitos completos: as peças flutuam devagar, há vidro e brilho suaves e os blocos entram ao rolar.', duo(['#78AEFF', '#2F6BFF'], 30)],
-      ['calm', 'Calmo', 'Nada se move sozinho. Sem vidro desfocado e com brilho reduzido; só mudanças curtas de estado.', duo(['#78AEFF', '#2F6BFF'], 0)],
-      ['minimal', 'Mínimo', 'Zero animação, superfícies sólidas e peças chapadas, sem sombra nem profundidade.', `<svg viewBox="-70 -25 290 165" aria-hidden="true"><rect x="10" y="22" width="76" height="76" rx="14" fill="#3B6FD1"/><rect x="96" y="22" width="76" height="76" rx="14" fill="#2B8FA6"/><circle cx="91" cy="60" r="13" fill="#3B6FD1"/></svg>`],
+      ['default', 'Padrão', 'Efeitos completos: as peças flutuam devagar, há vidro e brilho suaves e os blocos entram ao rolar.'],
+      ['calm', 'Calmo', 'Nada se move sozinho. Sem vidro desfocado e com brilho reduzido; só mudanças curtas de estado.'],
+      ['minimal', 'Mínimo', 'Zero animação, superfícies sólidas e peças chapadas, sem sombra nem profundidade.'],
     ];
-    $('modes').innerHTML = modes.map(([k, n, d, art]) => `<article class="l3-mode glass rv" data-for="${k}"><div class="l3-mode-art">${art}</div><h3>${n}</h3><p>${d}</p></article>`).join('');
-    const markMode = () => { const m = ConectComfort.get(); document.querySelectorAll('.l3-mode').forEach((e) => e.classList.toggle('on', e.dataset.for === m)); };
+    $('modes').innerHTML = modes.map(([k, n, d]) => `<li class="lp-mode" data-for="${k}"><button type="button" data-set="${k}" aria-pressed="false"><b>${n}</b><span>${d}</span></button></li>`).join('');
+    $('modes').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if (b) ConectComfort.set(b.dataset.set); });
+    const markMode = () => { const m = ConectComfort.get(); document.querySelectorAll('.lp-mode').forEach((e) => { const on = e.dataset.for === m; e.classList.toggle('on', on); e.firstChild.setAttribute('aria-pressed', String(on)); }); };
     markMode(); document.addEventListener('conect:comfort', markMode);
 
     // Perguntas frequentes (respostas tiradas dos textos do próprio sistema)
@@ -318,9 +336,14 @@
     if (localStorage.getItem('conectTea:token')) {
       $('cta-conversa').href = 'painel.html';
       $('cta-biblioteca').href = 'painel.html';
+      $('cta-ia').href = 'chat.html?novo=1';
     }
 
-    Scene3D.watch();
+    // Barra do topo ganha fundo ao rolar
+    const nav = document.querySelector('.lp-nav');
+    const onScroll = () => nav.classList.toggle('on', window.scrollY > 12);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
     // Entrada suave ao rolar (só quando há suporte e o movimento está permitido)
     (function reveal() {
       const calm = document.documentElement.getAttribute('data-comfort') !== 'default' || document.documentElement.classList.contains('reduce-motion')

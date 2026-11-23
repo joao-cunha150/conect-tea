@@ -75,7 +75,7 @@ describe('Autenticação (RF01–RF03)', () => {
 
 describe('Biblioteca de recursos (RF04–RF06)', () => {
   it('lista o catálogo completo (>= 100 materiais)', async () => {
-    const r = await call('GET', '/resources?limit=500'); assert.equal(r.status, 200); assert.ok(r.data.resources.length >= 100);
+    const r = await call('GET', '/resources?limit=500'); assert.equal(r.status, 200); assert.ok(r.data.resources.length >= 300);
   });
   it('cada recurso traz tema (categoria) associado', async () => {
     const { data } = await call('GET', '/resources?limit=5'); assert.ok(data.resources.every((x) => x.category_slug && x.category_name));
@@ -91,8 +91,8 @@ describe('Biblioteca de recursos (RF04–RF06)', () => {
   it('busca por texto', async () => {
     const { data } = await call('GET', '/resources?search=PECS&limit=500'); assert.ok(data.resources.length > 0);
   });
-  it('lista os 9 temas', async () => {
-    const r = await call('GET', '/categories'); assert.equal(r.status, 200); assert.equal(firstArray(r.data).length, 9);
+  it('lista os 15 temas (9 originais + 6 da Biblioteca ampliada)', async () => {
+    const r = await call('GET', '/categories'); assert.equal(r.status, 200); assert.equal(firstArray(r.data).length, 15);
   });
   it('detalhe de recurso existente e incremento de visualizações', async () => {
     const a = (await call('GET', '/resources/204')).data.resource.views;

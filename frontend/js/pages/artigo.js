@@ -106,7 +106,7 @@
 
         <p class="ax-disclaimer">Conteúdo educativo. Não substitui avaliação, diagnóstico ou acompanhamento profissional. ${r.external_url ? 'O conteúdo externo é de responsabilidade da fonte indicada e pode ter sido atualizado depois da seleção.' : ''}</p>
 
-        ${related.length ? `<section class="ax-related"><h3>Mais sobre ${escapeHtml(r.category_name)}</h3><div class="rc-grid" id="related-grid">${related.map(x => resourceCardHtml(x, { favorited: false, showFavoriteBtn: false })).join('')}</div></section>` : ''}
+        ${related.length ? `<section class="ax-related"><h3 role="heading" aria-level="2">Mais sobre ${escapeHtml(r.category_name)}</h3><div class="rc-grid" id="related-grid">${related.map(x => resourceCardHtml(x, { favorited: false, showFavoriteBtn: false })).join('')}</div></section>` : ''}
       </article>`;
 
     document.getElementById('btn-back').onclick = () => (history.length > 1 ? history.back() : (location.href = 'biblioteca.html'));

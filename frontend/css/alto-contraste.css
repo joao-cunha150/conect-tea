@@ -1,0 +1,68 @@
+/* =====================================================================
+   Alto contraste (Configurações > Preferências > Alto contraste).
+   Ligado pela classe html.high-contrast (js/theme.js, em todas as páginas; a escolha também fica na conta).
+   Carrega por ÚLTIMO. Vale para o tema escuro e para o claro, sem trocar a identidade (azul/ciano da marca).
+   - texto em contraste máximo; fundos e cartões com borda firme; sem vidro, brilho ou degradê de fundo
+   - links sublinhados; botões e campos com contorno; foco amarelo/azul bem grosso; seleção que não depende só de cor
+   ===================================================================== */
+html.high-contrast, html.high-contrast[data-theme='dark'] {
+  --bg: #000000; --surface: #0B0B0B; --surface-solid: #0B0B0B; --surface-2: #141414; --surface-3: #1E1E1E; --glass-solid: #0B0B0B;
+  --ink: #FFFFFF; --ink-soft: #F2F5FC; --ink-faint: #DCE2F0;
+  --border: #A9B3CC; --border-strong: #E3E8F5; --control-border: #E3E8F5; --glass-border: #A9B3CC;
+  --brand: #3E73FF; --brand-hover: #5C89FF; --brand-text: #B9D0FF; --brand-ink: #FFFFFF; --brand-vivid: #8DB0FF; --on-brand: #FFFFFF;
+  --accent: #55D8F2; --accent-text: #8BE6F7;
+  --ok: #6FE0A8; --warn: #FFD25E; --danger: #FF9C92;
+  --hc-focus: #FFE14D; --hc-sel-bg: #FFFFFF; --hc-sel-fg: #000000;
+  --btn-grad: linear-gradient(#2F63EE, #2F63EE); --btn-grad-hover: linear-gradient(#4A7AFF, #4A7AFF); --btn-glow: none;
+}
+html.high-contrast[data-theme='light'] {
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-solid: #FFFFFF; --surface-2: #F1F3F8; --surface-3: #E3E7F0; --glass-solid: #FFFFFF;
+  --ink: #000000; --ink-soft: #0A1020; --ink-faint: #1F2940;
+  --border: #3A4560; --border-strong: #0A1020; --control-border: #0A1020; --glass-border: #3A4560;
+  --brand: #123CC4; --brand-hover: #0C2C99; --brand-text: #0B2C9A; --brand-ink: #0B2C9A; --brand-vivid: #123CC4; --on-brand: #FFFFFF;
+  --accent: #00566F; --accent-text: #00566F;
+  --ok: #0F5E38; --warn: #6B4400; --danger: #8F1D16;
+  --hc-focus: #0B2CC9; --hc-sel-bg: #000000; --hc-sel-fg: #FFFFFF;
+  --btn-grad: linear-gradient(#123CC4, #123CC4); --btn-grad-hover: linear-gradient(#0C2C99, #0C2C99); --btn-glow: none;
+}
+html.high-contrast {
+  --glass-fill: linear-gradient(var(--glass-solid), var(--glass-solid)); --glass-hi: none; --glass-shadow: none; --glass-blur: 0px;
+  --page-glow: none; --bg-glow: transparent; --sh-1: none; --sh-2: none; --sh-3: none;
+  --ring: 0 0 0 3px var(--hc-focus);
+}
+html.high-contrast body { background: var(--bg) !important; background-image: none !important; color: var(--ink); }
+html.high-contrast * { text-shadow: none !important; }
+html.high-contrast :is(.glass, .card, [class*='-card'], [class*='panel'], .pn-panel, .tw-stage, .tw-show-box, .bb-filters, .modal, [role='dialog']) {
+  background: var(--surface) !important; background-image: none !important; border: 2px solid var(--border-strong) !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* texto de apoio nunca em cinza apagado */
+html.high-contrast :is(small, .muted, .muted-copy, [class*='faint'], [class*='-sub'], .eyebrow, .bb-help, .bb-src, .bb-meta) { color: var(--ink-soft) !important; opacity: 1 !important; }
+/* links reconhecíveis sem depender de cor */
+html.high-contrast :is(main, .app-main, footer) a:not([class]), html.high-contrast :is(.pn-link, .pg-more, .bb-link, .link) { color: var(--brand-text) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+/* botões, abas e chips com contorno */
+html.high-contrast :is(.btn, .vx-btn, .tw-act, .tw-seg button, .bb-ibtn, .bb-type, .bb-theme, .bb-cta, .bb-pill, .tools-tab, .goal-card, .pn-chips a, .cc-chip, .mini-stat) {
+  border: 2px solid var(--control-border) !important; box-shadow: none !important; background-image: none;
+}
+html.high-contrast :is(.btn-primary, .vx-btn-primary, .tw-act.primary) { background: var(--brand) !important; color: var(--on-brand) !important; border-color: var(--ink) !important; }
+/* campos de formulário */
+html.high-contrast :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea, .input) {
+  background: var(--bg) !important; color: var(--ink) !important; border: 2px solid var(--control-border) !important; box-shadow: none !important;
+}
+html.high-contrast ::placeholder { color: var(--ink-soft) !important; opacity: 1 !important; }
+html.high-contrast :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--brand); outline: 2px solid var(--control-border); outline-offset: 1px; }
+/* foco sempre visível */
+html.high-contrast :focus-visible { outline: 4px solid var(--hc-focus) !important; outline-offset: 3px !important; box-shadow: none !important; }
+/* seleção e estado atual: preenchimento invertido + marca na borda, não só cor */
+html.high-contrast :is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'], [aria-current='true'], .active, .selected, .is-active) {
+  background: var(--hc-sel-bg) !important; color: var(--hc-sel-fg) !important; border-color: var(--hc-focus) !important; outline: 2px solid var(--hc-focus); outline-offset: 1px;
+}
+html.high-contrast :is([aria-pressed='true'], [aria-selected='true'], .active, .selected) :is(svg, small, span, b, strong, p) { color: inherit !important; }
+/* ícones e traçados */
+html.high-contrast svg { stroke-width: max(1.9, 1em / 12); }
+html.high-contrast :is(hr, .divider) { border-color: var(--border-strong) !important; background: var(--border-strong) !important; }
+/* menus e rodapés fixos separados do conteúdo */
+html.high-contrast :is(.sidebar, .sb, #topnav nav, .mobile-bar, .mb, header[role='banner']) { background: var(--bg) !important; border-color: var(--border-strong) !important; border-width: 0 0 2px 0; }
+html.high-contrast .sb, html.high-contrast .sidebar { border-width: 0 2px 0 0; }
+/* efeitos decorativos (cena 3D, brilhos) ficam em segundo plano */
+html.high-contrast :is(.scene3d, .p3-scene, canvas.scene, .bb-art, .tw-stage::before, .pg-hero::before) { opacity: .18 !important; }

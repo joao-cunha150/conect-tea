@@ -1,6 +1,7 @@
 const conversationModel = require('../models/conversationModel');
 const messageModel = require('../models/messageModel');
-const { getChatCompletion } = require('../services/aiService');
+const resourceModel = require('../models/resourceModel');
+const { geminiChat, toHttpError } = require('../services/aiService');
 const v = require('../utils/validators');
 
 async function listConversations(req, res, next) {
@@ -51,9 +52,18 @@ async function sendMessage(req, res, next) {
     const conversation = await conversationModel.findById(req.params.id, req.user.id);
     if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
 
-    await messageModel.add(conversation.id, 'user', content.trim());
+    const userMsgId = await messageModel.add(conversation.id, 'user', content.trim());
     const history = await messageModel.listByConversation(conversation.id);
-    const aiReply = await getChatCompletion(history.map((m) => ({ role: m.role, content: m.content })));
+    let aiReply;
+    try {
+      // materiais REAIS da Biblioteca que combinam com a pergunta (a IA só pode citar estes)
+      const resources = await resourceModel.suggestForText(content, 4).catch(() => []);
+      aiReply = await geminiChat(history.map((m) => ({ role: m.role, content: m.content })), { resources });
+    } catch (aiErr) {
+      // Falha honesta: nada de resposta pronta. Remove a pergunta recém-salva para o usuário poder reenviar sem duplicar.
+      await messageModel.remove(userMsgId, conversation.id).catch(() => {});
+      throw toHttpError(aiErr);
+    }
     await messageModel.add(conversation.id, 'assistant', aiReply);
     await conversationModel.touch(conversation.id);
 

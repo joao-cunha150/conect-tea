@@ -6,32 +6,34 @@
 <title>Início — Conect TEA</title>
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/conect-v12.css?v=3" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=6" />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/painel.css?v=3" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
   <div id="topnav"></div>
-  <main class="app-main d3 p5" id="conteudo">
-    <header class="p5-stage" aria-labelledby="dash-title"><div class="p5-st">
-      <div class="p5-copy">
-        <p class="p5-eyebrow"><span class="p5-av" id="dash-av" aria-hidden="true"></span><span id="dash-date">Seu painel</span></p>
+  <main class="app-main pn" id="conteudo">
+    <header class="pn-head" aria-labelledby="dash-title">
+      <div class="pn-hello">
+        <p class="pn-date"><span class="pn-av" id="dash-av" aria-hidden="true"></span><span id="dash-date">Seu painel</span></p>
         <h1 id="dash-title">Bem-vindo(a)</h1>
-        <p class="p5-sum" id="dash-summary">Carregando o resumo da sua atividade…</p>
-        <div class="p5-cta">
-          <a class="p5-btn" href="chat.html?novo=1"><span>Conversar com a IA</span><i id="p5-btn-ic" aria-hidden="true"></i></a>
-          <a class="p5-link" href="biblioteca.html">Explorar a Biblioteca <span aria-hidden="true">→</span></a>
-        </div>
+        <p class="pn-sum" id="dash-summary">Carregando o resumo da sua atividade…</p>
       </div>
-      <div class="p5-stagebox">
-        <div class="p5-scene" id="d3-scene" aria-hidden="true"></div>
-        <nav class="p5-tags" id="p5-tags" aria-label="Atalhos para as áreas do Conect TEA"></nav>
+      <div class="pn-cta">
+        <a class="pn-btn pn-btn-primary" href="chat.html?novo=1"><span>Conversar com a IA</span><i id="p5-btn-ic" aria-hidden="true"></i></a>
+        <a class="pn-btn" href="biblioteca.html"><span>Explorar a Biblioteca</span></a>
       </div>
-      <section class="p5-vital" id="p5-vital" aria-label="Resumo da sua atividade"></section>
-    </div></header>
+    </header>
 
-    <div id="dash-root" class="p5-root" aria-busy="true">
+    <div id="dash-root" class="pn-root" aria-busy="true">
       <div class="d3-skel" aria-hidden="true"></div><div class="d3-skel" aria-hidden="true"></div><div class="d3-skel" aria-hidden="true"></div>
     </div>
 
@@ -39,19 +41,27 @@
   </main>
 
   <script src="js/theme.js?v=3"></script>
+
+  <script src="js/access.js?v=1"></script>
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
-  <script src="js/reduce-motion.js?v=2"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
   <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
   <script src="js/catalog.js?v=1"></script>
-  <script src="js/api.js?v=5"></script>
-  <script src="js/auth.js?v=2"></script>
+  <script src="js/catalog-ampliado.js?v=1"></script>
+  <script src="js/catalog-ampliado-2.js?v=1"></script>
+  <script src="js/catalog-ampliado-3.js?v=3"></script>
+  <script src="js/api.js?v=9"></script>
+  <script src="js/auth.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/topnav.js?v=11"></script>
+  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=16"></script>
   <script src="js/experience.js?v=4"></script>
   <script src="js/resource-card.js?v=3"></script>
-  <script src="js/pages/painel.js?v=14"></script>
+  <script src="js/pages/painel.js?v=15"></script>
   <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

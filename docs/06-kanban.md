@@ -73,7 +73,7 @@ Cada atividade foi **fracionada** em cartões pequenos e verificáveis, com **de
 - **Status:** Concluído · **Tipo:** Documentação · **Prioridade:** Alta · **Estimativa:** 3 pt · **Fase 5 · Qualidade e entrega**
 - **Descrição:** Escrever passo a passo para rodar em modo demonstração, local com MySQL e na nuvem (Vercel).
 - **Critérios de aceite:** Pessoa externa consegue subir o sistema seguindo apenas o manual.
-- **Evidência:** docs/09-manual.md · DEPLOY-VERCEL.md
+- **Evidência:** docs/09-manual.md · docs/13-deploy-vercel.md
 
 ### C08 — Registrar a evolução das versões
 - **Status:** Concluído · **Tipo:** Documentação · **Prioridade:** Média · **Estimativa:** 2 pt · **Fase 5 · Qualidade e entrega**
@@ -447,7 +447,7 @@ Cada atividade foi **fracionada** em cartões pequenos e verificáveis, com **de
 - **Status:** Concluído · **Tipo:** Tarefa · **Prioridade:** Alta · **Estimativa:** 3 pt · **Fase 5 · Qualidade e entrega**
 - **Descrição:** vercel.json com saída estática, rewrite /api e função de 30 s.
 - **Critérios de aceite:** Endereço público abre o site e /api/health responde.
-- **Evidência:** vercel.json · DEPLOY-VERCEL.md
+- **Evidência:** vercel.json · docs/13-deploy-vercel.md
 
 ### C67 — Variáveis de ambiente e segredos fora do código
 - **Status:** Concluído · **Tipo:** Tarefa · **Prioridade:** Alta · **Estimativa:** 1 pt · **Fase 5 · Qualidade e entrega**

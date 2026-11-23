@@ -9,12 +9,14 @@ function renderTopNav(user, activePage) {
   const file = (location.pathname.split('/').pop() || '').replace('.html', '');
   const current = activePage || (file.startsWith('configuracoes') ? 'configuracoes' : file);
   const cls = (key) => (current === key ? 'active' : '');
-  const isTools = file === 'configuracoes-ferramentas';
+  const isTools = file === 'configuracoes-ferramentas' || file === 'ferramentas' || file === 'simulador';
   document.body.classList.add('has-shell');
 
   // Menu lateral recolhível (só neste navegador). "rail" = trilho de ícones com dicas.
   const SB_KEY = 'conectTea:sidebar';
-  const sbGet = () => { try { return localStorage.getItem(SB_KEY) === 'rail' ? 'rail' : 'open'; } catch (_) { return 'open'; } };
+  // Menu recolhido (trilho) por escolha da pessoa; sem escolha, ele recolhe sozinho em telas abaixo de 1360px para dar espaço ao conteúdo.
+  const SB_AUTO_W = 1360;
+  const sbGet = () => { try { if (localStorage.getItem(SB_KEY) === 'rail') return 'rail'; } catch (_) { /* sem armazenamento */ } return window.innerWidth < SB_AUTO_W ? 'rail' : 'open'; };
   const sbSet = (v) => { try { localStorage.setItem(SB_KEY, v); } catch (_) { /* sem armazenamento: vale só nesta página */ } document.documentElement.setAttribute('data-sb', v); };
   document.documentElement.setAttribute('data-sb', sbGet());
   const totalBiblioteca = typeof CATALOG_RESOURCES !== 'undefined' ? CATALOG_RESOURCES.length : 0;
@@ -22,7 +24,7 @@ function renderTopNav(user, activePage) {
   el.innerHTML = `
     <aside class="sb" aria-label="Menu lateral">
       <div class="sb-top">
-        <a href="painel.html" class="sb-brand" aria-label="Conect TEA, ir para o Início">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+        <a href="painel.html" class="sb-brand" aria-label="Conect TEA, ir para o Início">${ConectBrand.lockup()}</a>
         <button class="sb-collapse" id="sb-collapse" type="button" aria-label="Recolher o menu lateral" aria-pressed="false">${ICONS.chevronLeft || '‹'}</button>
       </div>
       <nav aria-label="Navegação principal">
@@ -36,13 +38,16 @@ function renderTopNav(user, activePage) {
         <div class="sb-group">
           <span>Meu espaço</span>
           <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="evolucao.html" class="sb-link ${cls('evolucao')}" data-tip="Minha evolução">${ICONS.trendingUp || ICONS.target}<span>Minha evolução</span></a>
           <a href="favoritos.html" class="sb-link ${cls('favoritos')}" data-tip="Favoritos">${ICONS.heart}<span>Favoritos</span><em class="sb-n" data-count="favoritos" hidden></em></a>
           <a href="historico.html" class="sb-link ${cls('historico')}" data-tip="Histórico">${ICONS.history}<span>Histórico</span></a>
-          <a href="configuracoes-ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
         </div>
         <div class="sb-group">
           <span>Conta</span>
           <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}" data-tip="Configurações">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
+          <a href="ajuda.html" class="sb-link ${cls('ajuda')}" data-tip="Central de ajuda">${ICONS.helpCircle || ICONS.lightbulb}<span>Central de ajuda</span></a>
+          <a href="opiniao.html" class="sb-link ${cls('opiniao')}" data-tip="Opinião">${ICONS.messageSquare}<span>Opinião</span></a>
           ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}" data-tip="Administração">${ICONS.shield}<span>Administração</span></a>` : ''}
         </div>
       </nav>
@@ -57,12 +62,13 @@ function renderTopNav(user, activePage) {
     </aside>
     <header class="tb">
       <div class="tb-inner">
-        <a href="painel.html" class="tb-brand">${ICONS.logoPuzzle}<span>CONECT <b>TEA</b></span></a>
+        <a href="painel.html" class="tb-brand">${ConectBrand.lockup()}</a>
         <button class="tb-search" id="btn-global-search" type="button" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}<span>Pesquisar no Conect TEA…</span></button>
         <div class="tb-actions">
           <span class="tb-comfort" id="tb-comfort"></span>
           <button class="theme-btn" id="tb-theme" type="button" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
           <button class="icon-btn notification-nav-btn" id="btn-notifications" aria-label="Notificações">${ICONS.bell || ICONS.lightbulb}<span class="notification-dot" id="notification-dot"></span></button>
+          <a class="icon-btn tb-help" id="btn-help" href="ajuda.html" aria-label="Central de ajuda" title="Central de ajuda">${ICONS.helpCircle || ICONS.lightbulb}</a>
           <button class="icon-btn tb-crisis" id="btn-crisis" aria-label="Modo crise">${ICONS.lifebuoy}</button>
           <div class="topnav-profile">
             <button class="topnav-avatar-btn" id="btn-profile-menu">
@@ -98,7 +104,7 @@ function renderTopNav(user, activePage) {
           <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
           <a href="favoritos.html" class="${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
           <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
-          <a href="configuracoes-ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
           <a href="configuracoes-perfil.html" class="${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
           ${user.role === 'admin' ? `<a href="admin.html" class="${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
           <button type="button" class="mb-sos" id="btn-crisis-sheet">${ICONS.lifebuoy}<span>Modo crise</span></button>
@@ -117,6 +123,7 @@ function renderTopNav(user, activePage) {
     document.querySelectorAll('.sb [data-tip]').forEach((a) => { rail ? a.setAttribute('aria-label', a.dataset.tip) : a.removeAttribute('aria-label'); });
     const me = document.querySelector('.sb-user'); if (me) me.setAttribute('aria-label', `Meu perfil: ${user.name}`);
   };
+  let sbRz; window.addEventListener('resize', () => { clearTimeout(sbRz); sbRz = setTimeout(() => { const want = sbGet(); if (document.documentElement.getAttribute('data-sb') !== want) { document.documentElement.setAttribute('data-sb', want); sbSync(); } }, 150); });
   sbBtn.onclick = () => { sbSet(document.documentElement.getAttribute('data-sb') === 'rail' ? 'open' : 'rail'); sbSync(); hideTip(); };
   let tipEl = null;
   function showTip(a) {
@@ -177,11 +184,17 @@ function renderTopNav(user, activePage) {
         const data = await api.get('/resources?limit=100&search=' + encodeURIComponent(q));
         const pages = [
           ['Meu plano','Defina objetivos e acompanhe seu progresso','meu-plano.html',ICONS.checkCircle],
+          ['Simulador de situações sociais','Pratique conversas do dia a dia, sem certo ou errado','simulador.html',ICONS.users],
+          ['Central de ferramentas','Respiração, foco, checklist, agenda e simulador','ferramentas.html',ICONS.timer || ICONS.wind],
           ['Explorar','Descubra conteúdos, ferramentas e jornadas','explorar.html',ICONS.compass || ICONS.search],
           ['Respiração guiada','Ferramenta de regulação','configuracoes-ferramentas.html?modo=respiracao',ICONS.wind],
           ['Modo crise','Interface de baixo estímulo','configuracoes-ferramentas.html?modo=crise',ICONS.lifebuoy],
           ['Checklist','Organize tarefas em etapas','configuracoes-ferramentas.html?modo=checklist',ICONS.listChecks],
           ['Agenda e lembretes','Antecipe mudanças e compromissos','configuracoes-ferramentas.html?modo=agenda',ICONS.calendarClock],
+          ['Como estou','Termômetro pessoal para perceber como você está','configuracoes-ferramentas.html?modo=estou',ICONS.heart],
+          ['Cartões de comunicação','Frases para mostrar ou falar em voz alta','configuracoes-ferramentas.html?modo=comunicacao',ICONS.messageCircle],
+          ['Agora e depois','Uma etapa de cada vez, na sua ordem','configuracoes-ferramentas.html?modo=agora',ICONS.clock],
+          ['Modo foco','Disco de tempo para se concentrar','configuracoes-ferramentas.html?modo=foco',ICONS.timer],
         ].filter(x => (x[0]+' '+x[1]).toLowerCase().includes(q.toLowerCase()));
         const resourceHtml = (data.resources || []).slice(0,8).map(r => `<a class="global-result" href="artigo.html?id=${r.id}"><span class="result-icon">${ICONS.bookOpen}</span><span><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.summary || 'Recurso da Biblioteca')}</small></span><span class="result-kind">${escapeHtml(r.type || 'recurso')}</span></a>`).join('');
         const pageHtml = pages.map(t => `<a class="global-result" href="${t[2]}"><span class="result-icon">${t[3]}</span><span><strong>${t[0]}</strong><small>${t[1]}</small></span><span class="result-kind">atalho</span></a>`).join('');
@@ -190,16 +203,13 @@ function renderTopNav(user, activePage) {
     };
   }
 
+  // Sugestão do dia (js/daily-notifications.js): uma por dia, de tipos diferentes, usando os temas do Meu plano e materiais reais da Biblioteca.
   function notificationItems() {
     const read = readIds();
-    const progress = typeof ConectExperience !== 'undefined' ? ConectExperience.progress() : { percent: 0 };
-    const items = [
-      { id:'welcome', icon:ICONS.messageCircle, title:'Bem-vindo ao Conect TEA', text:'Explore a Biblioteca, o Chat e as ferramentas.', when:'Agora' },
-      { id:'plan', icon:ICONS.checkCircle, title:'Seu plano pessoal', text: progress.percent ? `Sua jornada está em ${progress.percent}%.` : 'Escolha objetivos para criar uma jornada personalizada.', when:'Hoje', href:'meu-plano.html' },
-      { id:'library', icon:ICONS.bookOpen, title:'Biblioteca disponível', text:'Use categorias e formatos para encontrar conteúdos com mais facilidade.', when:'Hoje', href:'biblioteca.html' },
-      { id:'tip', icon:ICONS.lightbulb, title:'Leitura confortável', text:'Ajuste o tema, o tamanho do texto e a redução de movimento nas Preferências.', when:'Hoje', href:'configuracoes-notificacoes.html' },
-    ];
-    return items.map(i => ({...i, read: read.includes(i.id)}));
+    const goals = typeof ConectExperience !== 'undefined' ? ConectExperience.getGoals() : [];
+    const interests = typeof ConectMe !== 'undefined' ? ConectMe.goalsFor(ConectMe.cachedProfile()) : [];   // interesses dos Primeiros passos
+    const items = typeof ConectDaily !== 'undefined' ? ConectDaily.items(user, goals, interests) : [];
+    return items.map((i) => ({ ...i, icon: ICONS[{ organizacao: 'listChecks', biblioteca: 'bookOpen', comunicacao: 'messageCircle', pausa: 'wind', curiosidade: 'lightbulb', conquista: 'checkCircle', ferramenta: 'sparkles' }[i.kind]] || ICONS.lightbulb, title: escapeHtml(i.title), text: escapeHtml(i.text), read: read.includes(i.id) }));
   }
 
   // "Lida" = cache local POR USUÁRIO (chave com o id) + cópia no banco (API real). Se o servidor falhar,
@@ -222,6 +232,7 @@ function renderTopNav(user, activePage) {
       if (data.persisted) persistRead(local.filter((id) => !server.includes(id))); // reenvia o que só existia no navegador
       const p = data.prefs || {};
       if (typeof p.internalNotifications === 'boolean') localStorage.setItem('conectTea:internalNotifications', p.internalNotifications ? '1' : '0');
+      if (typeof p.dailyTips === 'boolean') localStorage.setItem('conectTea:dailyTips', p.dailyTips ? '1' : '0');
       if (typeof p.highContrast === 'boolean') {
         localStorage.setItem('conectTea:highContrast', p.highContrast ? '1' : '0');
         document.documentElement.classList.toggle('high-contrast', p.highContrast);
@@ -255,7 +266,7 @@ function renderTopNav(user, activePage) {
     overlay.className = 'experience-overlay';
     overlay.innerHTML = `<div class="experience-modal notification-modal">
       <div class="experience-modal-head"><div><span class="eyebrow">CENTRAL</span><h3>Notificações</h3></div><button class="icon-btn" data-close>${ICONS.x || '×'}</button></div>
-      <div class="notification-list">${items.map(n=>`<button class="notification-item ${n.read?'read':''}" data-notification="${n.id}" data-href="${n.href || ''}"><span class="notification-icon">${n.icon}</span><span><strong>${n.title}</strong><small>${n.text}</small><em>${n.when}</em></span></button>`).join('')}</div>
+      <div class="notification-list">${!items.length ? '<p class="notification-empty">As sugestões do dia estão desativadas. Você pode ligá-las em Configurações &gt; Preferências.</p>' : ''}${items.map(n=>`<button class="notification-item ${n.read?'read':''}" data-notification="${n.id}" data-href="${n.href || ''}"><span class="notification-icon">${n.icon}</span><span><strong>${n.title}</strong><small>${n.text}</small><em>${n.when}</em></span></button>`).join('')}</div>
       <button class="btn btn-ghost btn-block" id="mark-all-read">Marcar todas como lidas</button>
     </div>`;
     document.body.appendChild(overlay);
@@ -292,6 +303,13 @@ function renderTopNav(user, activePage) {
   window.addEventListener('conect:notif-pref', syncNotificationDot); // a tela de Preferências avisa quando o usuário liga/desliga
   syncNotificationDot();
   syncFromServer();
+  // ajuda: leva à categoria da página em que a pessoa está
+  const helpBtn = document.getElementById('btn-help');
+  if (helpBtn) helpBtn.href = 'ajuda.html?de=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
+  if (typeof ConectMe !== 'undefined') {
+    ConectMe.syncAccess();            // espaçamentos e leitura simplificada salvos na conta valem em qualquer aparelho
+    ConectMe.ensureOnboarding();      // conta recém-criada: leva aos Primeiros passos (dá para pular)
+  }
 
   const goCrisis = () => { location.href = 'configuracoes-ferramentas.html?modo=crise'; };
   document.getElementById('btn-crisis').onclick = goCrisis;
@@ -306,7 +324,7 @@ function renderTopNav(user, activePage) {
   document.getElementById('menu-plano').onclick = () => location.href = 'meu-plano.html';
   document.getElementById('menu-favoritos').onclick = () => location.href = 'favoritos.html';
   document.getElementById('menu-historico').onclick = () => location.href = 'historico.html';
-  document.getElementById('menu-ferramentas').onclick = () => location.href = 'configuracoes-ferramentas.html';
+  document.getElementById('menu-ferramentas').onclick = () => location.href = 'ferramentas.html';
   document.getElementById('menu-logout').onclick = logout;
   const adminBtn = document.getElementById('menu-admin');
   if (adminBtn) adminBtn.onclick = () => location.href = 'admin.html';

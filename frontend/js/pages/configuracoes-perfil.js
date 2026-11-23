@@ -7,12 +7,12 @@
   try {
     const [favData, histData, convData] = await Promise.all([api.get('/favorites'), api.get('/history'), api.get('/chat/conversations')]);
     const progress = document.getElementById('profile-progress');
-    const plan = typeof ConectExperience !== 'undefined' ? ConectExperience.progress() : { percent: 0 };
+    const plan = typeof ConectExperience !== 'undefined' ? ConectExperience.setup() : { percent: 0 };
     if (progress) progress.innerHTML = `
       <a class="mini-stat mini-stat-link" href="favoritos.html"><strong>${favData.favorites.length}</strong><span>Favoritos</span><small>Conteúdos salvos</small></a>
       <a class="mini-stat mini-stat-link" href="historico.html"><strong>${histData.history.length}</strong><span>Itens lidos</span><small>Seu histórico</small></a>
       <a class="mini-stat mini-stat-link" href="chat.html"><strong>${convData.conversations.length}</strong><span>Conversas</span><small>Histórico da IA</small></a>
-      <a class="mini-stat mini-stat-link" href="meu-plano.html"><strong>${plan.percent}%</strong><span>Meu plano</span><small>Acompanhar jornada</small></a>`;
+      <a class="mini-stat mini-stat-link" href="meu-plano.html"><strong>${plan.percent}%</strong><span>Plano configurado</span><small>Ver meu plano</small></a>`;
   } catch (e) { /* mantém perfil disponível mesmo se os dados não carregarem */ }
 
 

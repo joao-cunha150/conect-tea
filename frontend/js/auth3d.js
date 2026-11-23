@@ -8,7 +8,7 @@
 
   function init(o = {}) {
     const brand = $('panel-brand');
-    if (brand) brand.innerHTML = ICONS.logoPuzzle + '<span>CONECT <b>TEA</b></span>';
+    if (brand) brand.innerHTML = ConectBrand.lockup();
 
     const scene = $('a3-scene');
     if (scene && window.Scene3D) {

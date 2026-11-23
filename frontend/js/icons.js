@@ -119,6 +119,8 @@ const ICONS = {
     x: svgIcon('<path d="M18 6 6 18M6 6l12 12"/>'),
     check: svgIcon('<path d="m5 12.5 4.5 4.5L19 7"/>'),
     sparkles: svgIcon('<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/>'),
+    helpCircle: svgIcon('<circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 3.8"/><path d="M12 17.6h.01"/>'),
+    trendingUp: svgIcon('<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
     menu: svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     more: svgIcon('<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>'),
     chevronRight: svgIcon('<path d="m9 6 6 6-6 6"/>'),

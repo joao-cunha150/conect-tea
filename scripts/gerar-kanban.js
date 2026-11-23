@@ -10,7 +10,7 @@ const C = [
 ['E01 Descoberta e documentação','Entrevistar/observar o público-alvo (famílias, professores, pessoas autistas)','Realizar entrevistas curtas ou questionário para validar necessidades e priorizar temas. Exige termo de consentimento e cuidado ético.','Mínimo de 5 respostas registradas e priorização revisada com base nelas.','Pesquisa','Alta',5,6,BACK,'—'],
 ['E01 Descoberta e documentação','Documentar banco de dados (ER e dicionário)','Gerar diagrama ER e dicionário de dados a partir do banco real.','10 tabelas, 12 chaves estrangeiras e todas as colunas documentadas automaticamente.','Documentação','Média',2,5,OK,'docs/04-banco-de-dados.md'],
 ['E01 Descoberta e documentação','Documentar a API REST','Listar todos os endpoints com método, caminho e nível de acesso, gerados das rotas.','42 endpoints listados, com controle de acesso por rota.','Documentação','Média',2,5,OK,'docs/05-api.md'],
-['E01 Descoberta e documentação','Manual de instalação, execução e deploy','Escrever passo a passo para rodar em modo demonstração, local com MySQL e na nuvem (Vercel).','Pessoa externa consegue subir o sistema seguindo apenas o manual.','Documentação','Alta',3,5,OK,'docs/09-manual.md · DEPLOY-VERCEL.md'],
+['E01 Descoberta e documentação','Manual de instalação, execução e deploy','Escrever passo a passo para rodar em modo demonstração, local com MySQL e na nuvem (Vercel).','Pessoa externa consegue subir o sistema seguindo apenas o manual.','Documentação','Alta',3,5,OK,'docs/09-manual.md · docs/13-deploy-vercel.md'],
 ['E01 Descoberta e documentação','Registrar a evolução das versões','Consolidar o histórico de versões (V8 a V10) e organizar os READMEs antigos.','Linha do tempo com o que mudou em cada versão e arquivos antigos preservados em docs/historico.','Documentação','Média',2,5,OK,'docs/08-evolucao.md'],
 
 ['E02 Banco de dados','Modelar entidades e relacionamentos','Definir tabelas, chaves e cardinalidades (usuário, recurso, tema, favorito, histórico, conversa, mensagem, lembrete, checklist, preferências).','Modelo ER sem redundância; todas as relações com chave estrangeira.','Feature','Alta',5,2,OK,'backend/database/schema.sql'],
@@ -79,7 +79,7 @@ const C = [
 ['E10 Qualidade e testes','Roteiro de testes manuais','Checklist de testes manuais por tela, incluindo acessibilidade e responsividade.','Checklist executado e registrado.','Qualidade','Média',2,5,DOING,'docs/07-testes.md (seção 7.4)'],
 
 ['E11 Deploy e DevOps','Separar app Express do servidor','Isolar app.js (rotas) de server.js (listen/estático) para reaproveitar no Vercel.','Mesmo app roda local e como função serverless.','Tarefa','Alta',3,5,OK,'backend/app.js · api/index.js'],
-['E11 Deploy e DevOps','Configurar Vercel (site + API)','vercel.json com saída estática, rewrite /api e função de 30 s.','Endereço público abre o site e /api/health responde.','Tarefa','Alta',3,5,OK,'vercel.json · DEPLOY-VERCEL.md'],
+['E11 Deploy e DevOps','Configurar Vercel (site + API)','vercel.json com saída estática, rewrite /api e função de 30 s.','Endereço público abre o site e /api/health responde.','Tarefa','Alta',3,5,OK,'vercel.json · docs/13-deploy-vercel.md'],
 ['E11 Deploy e DevOps','Variáveis de ambiente e segredos fora do código','.env.example, .gitignore para .env e chaves apenas no Vercel.','Nenhuma chave no repositório.','Tarefa','Alta',1,5,OK,'backend/.env.example · .gitignore'],
 ['E11 Deploy e DevOps','Pipeline de integração contínua (GitHub Actions)','Rodar os testes automaticamente a cada push, com MySQL em contêiner.','Workflow verde em cada commit.','Tarefa','Média',3,5,DOING,'.github/workflows/testes.yml'],
 ['E11 Deploy e DevOps','Controle de versão e histórico organizado','Repositório Git com commits temáticos e mensagens descritivas.','git log legível, por área do sistema.','Tarefa','Alta',2,5,OK,'.git'],
@@ -99,9 +99,9 @@ for (const e of [...new Set(rows.map((r) => r.epico))]) {
   md += `\n## ${e}\n`;
   for (const r of rows.filter((x) => x.epico === e)) md += `\n### ${r.id} — ${r.titulo}\n- **Status:** ${r.status} · **Tipo:** ${r.tipo} · **Prioridade:** ${r.prio} · **Estimativa:** ${r.pts} pt · **${r.fase}**\n- **Descrição:** ${r.desc}\n- **Critérios de aceite:** ${r.crit}\n- **Evidência:** ${r.ev}\n`;
 }
-fs.writeFileSync(path.join(__dirname, '../06-kanban.md'), md);
+fs.writeFileSync(path.join(__dirname, '..', 'docs', '06-kanban.md'), md);
 const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
 const csv = ['ID,Épico,Título,Descrição,Critérios de aceite,Tipo,Prioridade,Pontos,Fase,Status,Evidência,Responsável,Data de início,Data de conclusão']
   .concat(rows.map((r) => [r.id, r.epico, r.titulo, r.desc, r.crit, r.tipo, r.prio, r.pts, r.fase, r.status, r.ev, '', '', ''].map(q).join(','))).join('\n');
-fs.writeFileSync(path.join(__dirname, 'kanban.csv'), '\ufeff' + csv);
+fs.writeFileSync(path.join(__dirname, '..', 'docs', 'kanban', 'kanban.csv'), '\ufeff' + csv);
 console.log(rows.length, 'cartões;', st(OK), 'concluídos,', st(DOING), 'andamento,', st(BACK), 'backlog');

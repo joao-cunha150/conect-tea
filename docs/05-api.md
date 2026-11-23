@@ -2,7 +2,7 @@
 
 Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho `Authorization: Bearer <token>`.
 
-> Gerado automaticamente das rotas por `docs/gerar-docs-tecnicos.js`. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).
+> Gerado automaticamente das rotas por `scripts/gerar-docs-tecnicos.js`. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).
 
 ## Autenticação
 
@@ -22,6 +22,8 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | PUT | `/api/users/password` | Login |
 | GET | `/api/users/settings` | Login |
 | PUT | `/api/users/settings` | Login |
+| GET | `/api/users/plan` | Login |
+| PUT | `/api/users/plan` | Login |
 
 ## Biblioteca de recursos
 
@@ -87,13 +89,53 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | GET | `/api/admin/users` | Papel: admin |
 | PUT | `/api/admin/users/:id/role` | Papel: admin |
 | DELETE | `/api/admin/users/:id` | Papel: admin |
+| GET | `/api/admin/feedback` | Papel: admin |
+| PUT | `/api/admin/feedback/:id/status` | Papel: admin |
 
 ## IA (Gemini)
 
 | Método | Endpoint | Acesso |
 |---|---|---|
 | GET | `/api/ai/health` | Público |
-| POST | `/api/ai/chat` | Público |
+
+## /api/notifications
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/notifications` | Login |
+| POST | `/api/notifications/read` | Login |
+
+## /api/dashboard
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/dashboard` | Login |
+
+## /api/crisis
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/crisis/contact` | Login |
+| PUT | `/api/crisis/contact` | Login |
+| DELETE | `/api/crisis/contact` | Login |
+| POST | `/api/crisis/alert` | Login |
+
+## /api/me
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/me/profile` | Login |
+| PUT | `/api/me/profile` | Login |
+| GET | `/api/me/access` | Login |
+| PUT | `/api/me/access` | Login |
+| POST | `/api/me/activity` | Login |
+| GET | `/api/me/evolution` | Login |
+| POST | `/api/me/milestones` | Login |
+| DELETE | `/api/me/milestones/:id` | Login |
+| POST | `/api/me/milestones/hide` | Login |
+| DELETE | `/api/me/milestones/hide/:key` | Login |
+| POST | `/api/me/feedback` | Login |
+| GET | `/api/me/feedback` | Login |
 
 ## Infraestrutura
 
@@ -101,7 +143,7 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 |---|---|---|
 | GET | `/api/health` | Público |
 
-**Total: 42 endpoints.**
+**Total: 64 endpoints.**
 
 ## Padrões
 

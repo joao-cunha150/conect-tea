@@ -3,19 +3,25 @@
   if (!user) return;
   renderTopNav(user, 'plano');
 
+  await ConectExperience.syncFromServer();   // com a API real, traz as escolhas guardadas na conta
   let selected = new Set(ConectExperience.getGoals());
+  const prof = typeof ConectMe !== 'undefined' ? await ConectMe.profile() : { interests: [] };
+  const fit = new Set(typeof ConectMe !== 'undefined' ? ConectMe.goalsFor(prof) : []);   // temas que combinam com os interesses dos Primeiros passos
   const goalGrid = document.getElementById('goal-grid');
 
   function renderGoals() {
     goalGrid.innerHTML = ConectExperience.goalCatalog.map(g => `
       <button class="goal-card ${selected.has(g.id) ? 'selected' : ''}" data-goal="${g.id}">
         <span class="goal-check">${selected.has(g.id) ? '✓' : '+'}</span><span class="goal-icon">${g.icon}</span>
-        <strong>${g.label}</strong><p>${g.desc}</p>
+        <strong>${g.label}</strong><p>${g.desc}</p>${fit.has(g.id) ? '<em class="goal-fit">Combina com seus interesses</em>' : ''}
       </button>`).join('');
+    const missing = [...fit].filter((id) => !selected.has(id));
+    const box = document.getElementById('plan-suggest');
+    if (box) { box.hidden = !missing.length; box.innerHTML = missing.length ? `<span>Pelos seus interesses, você pode querer: <b>${missing.map((id) => (ConectExperience.goalCatalog.find((g) => g.id === id) || {}).label).join(', ')}</b>.</span><button type="button" class="btn" id="plan-use-int">Marcar esses temas</button>` : ''; const b = document.getElementById('plan-use-int'); if (b) b.onclick = () => { missing.forEach((id) => selected.add(id)); renderGoals(); updateProgress(); }; }
     goalGrid.querySelectorAll('[data-goal]').forEach(btn => btn.onclick = () => {
       const id = btn.dataset.goal;
       selected.has(id) ? selected.delete(id) : selected.add(id);
-      renderGoals();
+      renderGoals(); updateProgress();   // a porcentagem acompanha cada escolha na hora
     });
   }
 
@@ -33,10 +39,16 @@
   }
 
   function updateProgress() {
-    const p = ConectExperience.progress();
-    document.getElementById('plan-progress-ring').style.setProperty('--progress', p.percent);
-    document.getElementById('plan-progress-ring').innerHTML = `<strong>${p.percent}%</strong><span>concluído</span>`;
-    document.getElementById('plan-counter').textContent = p.total ? `${p.done} de ${p.total} etapas` : 'Escolha objetivos para ver suas etapas';
+    const p = ConectExperience.setup(selected);   // temas escolhidos ÷ temas disponíveis (3 de 6 = 50%)
+    const ring = document.getElementById('plan-progress-ring');
+    ring.style.setProperty('--progress', p.percent);
+    ring.setAttribute('role', 'img');
+    ring.setAttribute('aria-label', `Plano configurado: ${p.percent}%, ${p.selected} de ${p.total} temas`);
+    ring.innerHTML = `<strong>${p.percent}%</strong><span>plano configurado</span>`;
+    const t = ConectExperience.progress();
+    const saved = new Set(ConectExperience.getGoals());
+    const unsaved = selected.size !== saved.size || [...selected].some((id) => !saved.has(id));
+    document.getElementById('plan-counter').textContent = `${p.selected} de ${p.total} temas escolhidos${unsaved ? ' · falta salvar' : (t.total ? ` · ${t.done} de ${t.total} etapas feitas` : '')}`;
   }
 
   async function renderResources() {
@@ -56,8 +68,9 @@
 
   document.getElementById('save-goals').onclick = async () => {
     ConectExperience.setGoals([...selected]);
+    if (typeof ConectMe !== 'undefined' && selected.size) ConectMe.logGoals();
     renderTasks(); updateProgress(); await renderResources();
-    if (typeof showDemoToast === 'function') showDemoToast('Objetivos salvos. Seu plano foi atualizado.');
+    if (typeof showDemoToast === 'function') showDemoToast('Escolhas salvas. Seu plano foi atualizado.');
   };
 
   renderGoals(); renderTasks(); updateProgress(); renderResources();

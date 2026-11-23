@@ -23,10 +23,25 @@ const ConectExperience = (() => {
   }
   function write(name, value) { localStorage.setItem(key(name), JSON.stringify(value)); }
   function getGoals() { return read('goals', []); }
-  function setGoals(goals) { write('goals', [...new Set(goals)]); }
+  function setGoals(goals) { const clean = [...new Set(goals)].filter((id) => goalCatalog.some((g) => g.id === id)); write('goals', clean); pushGoals(clean); }
+  // Configuração do plano: quantos dos temas disponíveis a pessoa escolheu (3 de 6 = 50%). Não depende de concluir atividades.
+  function setup(selectedIds) {
+    const total = goalCatalog.length;
+    const ids = new Set(selectedIds || getGoals());
+    const selected = goalCatalog.filter((g) => ids.has(g.id)).length;
+    return { selected, total, percent: Math.round((selected / total) * 100) };
+  }
+  // Com a API real, as escolhas também ficam na conta (banco), para valerem em outro navegador ou aparelho.
+  const realApi = () => typeof DEMO_MODE !== 'undefined' && !DEMO_MODE && typeof api !== 'undefined' && !!localStorage.getItem('conectTea:token');
+  function pushGoals(goals) { if (realApi()) api.put('/users/plan', { goals }).catch(() => {}); }
+  async function syncFromServer() {
+    if (!realApi()) return false;
+    try { const d = await api.get('/users/plan'); if (Array.isArray(d.goals)) { write('goals', d.goals.filter((id) => goalCatalog.some((g) => g.id === id))); return true; } } catch (_) { /* segue com o que está no navegador */ }
+    return false;
+  }
   function getTasks() { return read('tasks', {}); }
-  function toggleTask(taskId) { const tasks = getTasks(); tasks[taskId] = !tasks[taskId]; write('tasks', tasks); return tasks[taskId]; }
-  function setTask(taskId, done) { const tasks = getTasks(); tasks[taskId] = !!done; write('tasks', tasks); }
+  function toggleTask(taskId) { const tasks = getTasks(); tasks[taskId] = !tasks[taskId]; write('tasks', tasks); if (typeof ConectMe !== 'undefined') ConectMe.logTask(taskId, tasks[taskId]); return tasks[taskId]; }
+  function setTask(taskId, done) { const tasks = getTasks(); const was = !!tasks[taskId]; tasks[taskId] = !!done; write('tasks', tasks); if (typeof ConectMe !== 'undefined' && was !== !!done) ConectMe.logTask(taskId, !!done); }
 
   function taskList() {
     const goals = getGoals();
@@ -69,5 +84,5 @@ const ConectExperience = (() => {
 
   function hasGoals() { return getGoals().length > 0; }
 
-  return { goalCatalog, hasGoals, getGoals, setGoals, getTasks, toggleTask, setTask, taskList, progress, dominantCategory, markResourceJourney };
+  return { goalCatalog, hasGoals, getGoals, setGoals, setup, syncFromServer, getTasks, toggleTask, setTask, taskList, progress, dominantCategory, markResourceJourney };
 })();

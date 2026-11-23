@@ -35,8 +35,8 @@ As contas de teste (`admin123` / `123456`) continuam existindo só no `banco-com
 **Banco da nuvem que já existia (criado antes das notificações persistentes):** rode a migração, que só **acrescenta** a tabela `notification_reads` e as colunas `internal_notifications` e `high_contrast`, sem apagar nada. Sem ela o site continua funcionando, mas "notificações lidas" e as duas preferências ficam só no navegador. Bancos novos (carregados com `banco-completo-nuvem.sql`) já vêm prontos.
 
 ```
-node database/migrar-notificacoes.js          # simulação: mostra o que falta
-node database/migrar-notificacoes.js --sim    # aplica (pode rodar mais de uma vez)
+node database/migracoes/001-notificacoes.js          # simulação: mostra o que falta
+node database/migracoes/001-notificacoes.js --sim    # aplica (pode rodar mais de uma vez)
 ```
 
 ## Parte 2 — GitHub

@@ -15,17 +15,17 @@
     const usersData = await api.get('/admin/users');
     document.getElementById('users-tbody').innerHTML = usersData.users.map((u) => `
       <tr>
-        <td>${escapeHtml(u.name)}</td>
-        <td>${escapeHtml(u.email)}</td>
-        <td>
-          <select data-role="${u.id}" ${u.id === user.id ? 'disabled' : ''}>
+        <td data-label="Nome">${escapeHtml(u.name)}</td>
+        <td data-label="Email">${escapeHtml(u.email)}</td>
+        <td data-label="Papel">
+          <select data-role="${u.id}" aria-label="Papel de ${escapeHtml(u.name)}" ${u.id === user.id ? 'disabled' : ''}>
             <option value="user" ${u.role === 'user' ? 'selected' : ''}>Usuário</option>
             <option value="professional" ${u.role === 'professional' ? 'selected' : ''}>Profissional</option>
             <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
           </select>
         </td>
-        <td>${formatDate(u.created_at)}</td>
-        <td>${u.id !== user.id ? `<span data-del-user="${u.id}" style="cursor:pointer;color:var(--pillar-coral)">${ICONS.trash}</span>` : ''}</td>
+        <td data-label="Criado em">${formatDate(u.created_at)}</td>
+        <td>${u.id !== user.id ? `<button type="button" class="admin-del" data-del-user="${u.id}" aria-label="Remover ${escapeHtml(u.name)}">${ICONS.trash}</button>` : ''}</td>
       </tr>`).join('');
 
     document.querySelectorAll('[data-role]').forEach((sel) => {
@@ -63,5 +63,22 @@
     });
   }
 
+  // ---- opiniões recebidas (só com a API real; a rota exige papel de administrador no servidor) ----
+  const KIND = { tool: 'Ferramenta', library: 'Biblioteca', general: 'Experiência geral', problem: 'Problema', suggestion: 'Sugestão' };
+  async function loadFeedback() {
+    const box = document.getElementById('fbadm');
+    if (typeof DEMO_MODE !== 'undefined' && DEMO_MODE) return;
+    box.hidden = false;
+    const qs = new URLSearchParams(); const st = document.getElementById('fbadm-status').value, kd = document.getElementById('fbadm-kind').value;
+    if (st) qs.set('status', st); if (kd) qs.set('kind', kd);
+    let data; try { data = await api.get('/admin/feedback' + (qs.toString() ? '?' + qs : '')); } catch (e) { document.getElementById('fbadm-body').innerHTML = '<tr><td colspan="6">' + escapeHtml((e && e.message) || 'Não foi possível carregar as opiniões.') + '</td></tr>'; return; }
+    const sum = data.summary || { byKind: [], byStatus: [] };
+    document.getElementById('fbadm-sum').innerHTML = [...sum.byKind.map((k) => '<span>' + escapeHtml(KIND[k.kind] || k.kind) + ': ' + k.n + (k.avg_rating ? ' · média ' + k.avg_rating : '') + '</span>'), ...sum.byStatus.map((x) => '<span>' + ({ new: 'Novas', read: 'Lidas', done: 'Resolvidas' }[x.status] || x.status) + ': ' + x.n + '</span>')].join('');
+    document.getElementById('fbadm-body').innerHTML = data.feedback.length ? data.feedback.map((f) => '<tr class="fbadm-item"><td data-label="Tipo">' + escapeHtml(KIND[f.kind] || f.kind) + '</td><td data-label="Recurso">' + escapeHtml([f.target, f.page].filter(Boolean).join(' · ') || '—') + '</td><td data-label="Nota">' + (f.rating || '—') + '</td><td data-label="Comentário"><p>' + (f.comment ? escapeHtml(f.comment) : '—') + '</p><small>' + escapeHtml(f.user || '') + '</small></td><td data-label="Quando">' + formatDate(f.at) + '</td><td data-label="Status"><select data-fbst="' + f.id + '" aria-label="Status da opinião ' + f.id + '">' + [['new', 'Nova'], ['read', 'Lida'], ['done', 'Resolvida']].map(([v, l]) => '<option value="' + v + '"' + (f.status === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></td></tr>').join('') : '<tr><td colspan="6">Nenhuma opinião por aqui ainda.</td></tr>';
+    document.querySelectorAll('[data-fbst]').forEach((sel) => { sel.onchange = async () => { try { await api.put('/admin/feedback/' + sel.dataset.fbst + '/status', { status: sel.value }); showDemoToast('Status atualizado.'); loadFeedback(); } catch (e) { showDemoToast((e && e.message) || 'Não foi possível atualizar.', 'error'); } }; });
+  }
+  ['fbadm-kind', 'fbadm-status'].forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = loadFeedback; });
+
   load();
+  loadFeedback();
 })();

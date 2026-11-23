@@ -16,6 +16,8 @@ const adminRoutes = require('./src/routes/adminRoutes');
 const aiRoutes = require('./src/routes/aiRoutes');
 const notificationRoutes = require('./src/routes/notificationRoutes');
 const dashboardRoutes = require('./src/routes/dashboardRoutes');
+const crisisRoutes = require('./src/routes/crisisRoutes');
+const meRoutes = require('./src/routes/meRoutes');
 
 const app = express();
 
@@ -24,7 +26,15 @@ const app = express();
 const trustProxy = process.env.TRUST_PROXY !== undefined ? (Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY === 'true') : (process.env.VERCEL ? 1 : false);
 app.set('trust proxy', trustProxy);
 
-app.use(cors());
+// Cabeçalhos de segurança básicos (a API devolve só JSON).
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Cache-Control': 'no-store' });
+  next();
+});
+// A API usa token no cabeçalho (não cookies). ALLOWED_ORIGINS (opcional) limita os sites que podem chamá-la pelo navegador.
+const allowedOrigins = String(process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
 app.use(express.json({ limit: '2mb' }));
 
 app.get('/api/health', (req, res) => {
@@ -43,6 +53,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/crisis', crisisRoutes);
+app.use('/api/me', meRoutes);
 
 
 app.use('/api', notFound);

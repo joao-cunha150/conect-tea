@@ -4,6 +4,14 @@
 // - sugestões de materiais da Biblioteca ligadas ao assunto
 // - campo de texto que cresce conforme o usuário digita
 // ============================================================
+// Mensagem amigável quando o navegador só informa "Failed to fetch" (servidor de IA fora do ar).
+function friendlyError(e, fallback) {
+  const m = (e && e.message) || "";
+  if (!m) return fallback;
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return DEMO_MODE ? "A IA está offline. Inicie o servidor de IA (npm run ai) e tente de novo." : "Não foi possível falar com a IA agora. Verifique a conexão e tente de novo.";
+  return m;
+}
+
 (async function () {
   const user = await requireAuth();
   if (!user) return;
@@ -15,7 +23,7 @@
 
   // ---------- gaveta de conversas (≤ 900px: a lista fica numa gaveta aberta pelo botão "Conversas") ----------
   const side = $('chat-side'), backdrop = $('chat-backdrop'), drawerBtn = $('btn-conversations');
-  const mqDrawer = window.matchMedia('(max-width: 900px)');
+  const mqDrawer = window.matchMedia('(max-width: 1023px)');   // mesmo ponto de corte do chat.css
   function setDrawer(open, { restoreFocus = true } = {}) {
     side.classList.toggle('open', open); backdrop.hidden = !open;
     drawerBtn.setAttribute('aria-expanded', String(open));
@@ -37,20 +45,23 @@
   });
   if (mqDrawer.addEventListener) mqDrawer.addEventListener('change', (e) => { if (!e.matches) setDrawer(false, { restoreFocus: false }); });
 
+  // [ícone, tema da Biblioteca (rótulo e cor), pergunta]
   const suggestions = [
-    ['bookOpen', 'O que é TEA e quais características podem aparecer?'],
-    ['messageCircle', 'Como posso me comunicar melhor com quem não fala?'],
-    ['calendar', 'Como criar uma rotina visual em casa?'],
-    ['shield', 'Quais direitos da pessoa autista existem no Brasil?'],
-    ['volume', 'Como reduzir estímulos durante uma sobrecarga?'],
-    ['compass', 'Quais materiais do Conect TEA podem me ajudar?'],
+    ['bookOpen', 'entendendo', 'O que é TEA e quais características podem aparecer?'],
+    ['messageCircle', 'comunicacao', 'Como posso me comunicar melhor com quem não fala?'],
+    ['calendar', 'rotina', 'Como criar uma rotina visual em casa?'],
+    ['shield', 'direitos', 'Quais direitos da pessoa autista existem no Brasil?'],
+    ['volume', 'sensorial', 'Como reduzir estímulos durante uma sobrecarga?'],
+    ['compass', '', 'Quais materiais do Conect TEA podem me ajudar?'],
   ];
+  const themeInfo = (slug) => CATALOG_THEMES.find((t) => t.slug === slug);
 
   let conversations = [];
   let conversationQuery = '';
   let activeId = null;
   let messages = [];
   let sending = false;
+  let lastError = null;   // { msg, content }: falha da IA mostrada dentro da conversa, com "Tentar de novo"
   let library = [];
 
   const input = $('chat-input');
@@ -72,9 +83,9 @@
     try {
       const r = await fetch(AI_HEALTH_URL, { cache: 'no-store' });
       const d = await r.json();
-      if (r.ok && d.configured) { status.innerHTML = '<i class="online"></i> IA online'; status.title = `${d.provider || 'IA'} · ${d.model || ''}`; }
-      else status.innerHTML = '<i class="offline"></i> IA não configurada';
-    } catch (_) { status.innerHTML = (DEMO_MODE ? '<i class="offline"></i> IA offline — inicie o servidor (npm run ai)' : '<i class="offline"></i> IA indisponível no momento'); }
+      if (r.ok && d.configured) { status.innerHTML = '<i class="online"></i><span>IA online</span>'; status.title = `${d.provider || 'IA'} · ${d.model || ''}`; }
+      else status.innerHTML = '<i class="offline"></i><span>IA não configurada</span>';
+    } catch (_) { const msg = DEMO_MODE ? 'IA offline — inicie o servidor (npm run ai)' : 'IA indisponível no momento'; status.innerHTML = `<i class="offline"></i><span>${msg}</span>`; status.title = msg; }
   }
   checkAI();
 
@@ -104,9 +115,15 @@
     return html;
   }
 
+  // ---------- nomes de ferramentas citados pela IA viram links ----------
+  const TOOL_LINKS = [['Simulador de situações sociais', 'simulador.html'], ['Cartões de comunicação', 'configuracoes-ferramentas.html?modo=comunicacao'], ['Mapa do meu momento', 'configuracoes-ferramentas.html?modo=mapa'], ['O que estou precisando', 'configuracoes-ferramentas.html?modo=precisando'], ['Preparador de mudanças', 'configuracoes-ferramentas.html?modo=mudanca'], ['Meu ambiente ideal', 'configuracoes-ferramentas.html?modo=ambiente'], ['Meu kit de apoio', 'configuracoes-ferramentas.html?modo=kit'], ['Respiração guiada', 'configuracoes-ferramentas.html?modo=respiracao'], ['Agenda e lembretes', 'configuracoes-ferramentas.html?modo=agenda'], ['Agora e depois', 'configuracoes-ferramentas.html?modo=agora'], ['Modo crise', 'configuracoes-ferramentas.html?modo=crise'], ['Modo foco', 'configuracoes-ferramentas.html?modo=foco'], ['Cronômetro', 'configuracoes-ferramentas.html?modo=cronometro'], ['Checklist', 'configuracoes-ferramentas.html?modo=checklist'], ['Como estou', 'configuracoes-ferramentas.html?modo=estou']];
+  function linkTools(html) {
+    return TOOL_LINKS.reduce((h, [name, href]) => h.replace(new RegExp('<strong>(' + name + ')(:?)</strong>', 'gi'), '<strong><a class="cc-toollink" href="' + href + '">$1</a>$2</strong>'), html);
+  }
+
   // ---------- materiais relacionados ----------
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const STOP = new Set(['para', 'como', 'sobre', 'autismo', 'autista', 'autistas', 'pessoa', 'pessoas', 'quais', 'qual', 'voce', 'tambem', 'muito', 'mais', 'isso', 'essa', 'esse', 'pode', 'podem', 'entre', 'apenas', 'quando', 'onde', 'minha', 'meu', 'fazer', 'forma', 'formas', 'ajudar', 'ajuda', 'tema', 'temas', 'materiais', 'material', 'conect', 'existem', 'posso', 'melhor', 'quem', 'caracteristicas', 'podem', 'ainda', 'coisa', 'depois', 'antes', 'cada', 'seja', 'tudo', 'esta', 'este']);
+  const STOP = new Set(['para', 'como', 'sobre', 'autismo', 'autista', 'autistas', 'pessoa', 'pessoas', 'quais', 'qual', 'voce', 'tambem', 'muito', 'mais', 'isso', 'essa', 'esse', 'pode', 'podem', 'entre', 'apenas', 'quando', 'onde', 'minha', 'meu', 'fazer', 'forma', 'formas', 'ajudar', 'ajuda', 'tema', 'temas', 'materiais', 'material', 'conect', 'existem', 'posso', 'melhor', 'quem', 'caracteristicas', 'podem', 'ainda', 'coisa', 'depois', 'antes', 'cada', 'seja', 'tudo', 'esta', 'este', 'usar', 'aqui', 'sinto', 'sentir', 'travar', 'estou', 'preciso', 'precisa', 'queria', 'quero', 'ajudam', 'minha', 'ficar', 'fica', 'coisas', 'jeito', 'dicas', 'dica', 'devo', 'deve', 'vai', 'vou', 'estar', 'sobre', 'voltar', 'casa', 'depois']);
   const tokens = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w));
 
   function relatedFor(question, answer) {
@@ -118,7 +135,7 @@
       new Set(tokens(r.summary)).forEach((w) => { if (q.has(w)) score += 1.5; });
       tokens(r.category_name).forEach((w) => { if (q.has(w)) score += 2; });
       return { r, score };
-    }).filter((x) => x.score >= 3).sort((x, y) => y.score - x.score);
+    }).filter((x) => x.score >= 5).sort((x, y) => y.score - x.score);
     const picked = []; const types = new Set();
     for (const x of scored) { if (!types.has(x.r.type)) { picked.push(x.r); types.add(x.r.type); } if (picked.length === 3) break; }
     return picked;
@@ -138,32 +155,60 @@
     conversations = data.conversations; renderList(); return conversations;
   }
 
+  // menus "⋯" das conversas: fecham ao clicar fora ou com Esc (o foco volta ao botão "⋯")
+  function closeMenus(restoreFocus = false) {
+    document.querySelectorAll('.cc-menu:not([hidden])').forEach((m) => {
+      m.hidden = true; const b = m.parentElement.querySelector('.cc-item-more'); b.setAttribute('aria-expanded', 'false'); if (restoreFocus) b.focus();
+    });
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.cc-menu')) closeMenus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.cc-menu:not([hidden])')) { e.stopPropagation(); closeMenus(true); } }, true);
+
+  // grupos da lista: Hoje, Ontem, Esta semana, Anteriores (usa a data da conversa; sem data, não agrupa)
+  function groupOf(c) {
+    const t = Date.parse(c.updated_at || c.updatedAt || c.created_at || '');
+    if (!t) return '';
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const days = Math.floor((d0.getTime() - new Date(t).setHours(0, 0, 0, 0)) / 86400000);
+    return days <= 0 ? 'Hoje' : days === 1 ? 'Ontem' : days < 7 ? 'Esta semana' : 'Anteriores';
+  }
+
   function renderList() {
     const el = $('conversation-list');
     if (!conversations.length) { el.innerHTML = '<p class="cc-empty-list">Nenhuma conversa ainda.</p>'; return; }
     const visible = conversations.filter((c) => c.title.toLowerCase().includes(conversationQuery.toLowerCase()));
     if (!visible.length) { el.innerHTML = '<p class="cc-empty-list">Nenhuma conversa encontrada.</p>'; return; }
-    el.innerHTML = visible.map((c) => `
+    // cada conversa: botão que abre + botão "⋯" que mostra Renomear / Excluir
+    let lastGroup = null;
+    el.innerHTML = visible.map((c) => { const g = groupOf(c); const head = g && g !== lastGroup ? `<p class="cc-group">${g}</p>` : ''; lastGroup = g || lastGroup; return head + `
       <div class="cc-item ${c.id === activeId ? 'active' : ''}" data-id="${c.id}">
-        ${ICONS.messageCircle}
-        <span class="title">${escapeHtml(c.title)}</span>
-        <span class="cc-item-btn" data-rename="${c.id}" title="Renomear" role="button" aria-label="Renomear">${ICONS.pencil}</span>
-        <span class="cc-item-btn" data-del="${c.id}" title="Excluir" role="button" aria-label="Excluir">${ICONS.trash}</span>
-      </div>`).join('');
+        <button type="button" class="cc-open"${c.id === activeId ? ' aria-current="true"' : ''} title="${escapeHtml(c.title)}">${ICONS.messageCircle}<span class="title">${escapeHtml(c.title)}</span></button>
+        <button type="button" class="cc-item-more" aria-haspopup="true" aria-expanded="false" aria-label="Opções da conversa: ${escapeHtml(c.title)}">${ICONS.more || '⋯'}</button>
+        <div class="cc-menu" hidden>
+          <button type="button" data-rename="${c.id}">${ICONS.pencil}<span>Renomear</span></button>
+          <button type="button" class="danger" data-del="${c.id}">${ICONS.trash}<span>Excluir</span></button>
+        </div>
+      </div>`; }).join('');
 
     el.querySelectorAll('.cc-item').forEach((item) => item.addEventListener('click', (e) => {
-      if (e.target.closest('[data-del]') || e.target.closest('[data-rename]')) return;
-      closeDrawerIfOpen();
+      if (e.target.closest('.cc-item-more') || e.target.closest('.cc-menu')) return;
+      closeMenus(); closeDrawerIfOpen();
       selectConversation(Number(item.dataset.id));
     }));
-    el.querySelectorAll('[data-rename]').forEach((btn) => btn.addEventListener('click', async (e) => {
+    el.querySelectorAll('.cc-item-more').forEach((btn) => btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      const menu = btn.parentElement.querySelector('.cc-menu'); const open = menu.hidden;
+      closeMenus(); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) menu.querySelector('button').focus();
+    }));
+    el.querySelectorAll('[data-rename]').forEach((btn) => btn.addEventListener('click', async (e) => {
+      e.stopPropagation(); closeMenus();
       const id = Number(btn.dataset.rename); const conv = conversations.find((c) => c.id === id); if (!conv) return;
       const title = await promptConectTea({ title: 'Renomear conversa', message: 'Escolha um nome curto para identificar esta conversa.', value: conv.title, confirmText: 'Salvar nome' });
       if (title && title.trim()) { await api.put(`/chat/conversations/${id}`, { title: title.trim().slice(0, 60) }); await loadConversations(); }
     }));
     el.querySelectorAll('[data-del]').forEach((btn) => btn.addEventListener('click', async (e) => {
-      e.stopPropagation();
+      e.stopPropagation(); closeMenus();
       const id = Number(btn.dataset.del);
       if (!(await confirmConectTea({ title: 'Excluir conversa?', message: 'Todas as mensagens desta conversa serão removidas e não poderão ser recuperadas.', confirmText: 'Excluir conversa', cancelText: 'Manter conversa', danger: true }))) return;
       await api.delete(`/chat/conversations/${id}`); await loadConversations();
@@ -172,32 +217,47 @@
   }
 
   async function selectConversation(id) {
-    activeId = id; renderList();
+    activeId = id; lastError = null; renderList();
     const data = await api.get(`/chat/conversations/${id}`); messages = data.messages; renderMessages();
   }
 
   async function createConversation() {
     closeDrawerIfOpen();
     const data = await api.post('/chat/conversations', {});
-    activeId = data.conversation.id; messages = []; await loadConversations(); renderMessages(); input.focus();
+    activeId = data.conversation.id; messages = []; lastError = null; await loadConversations(); renderMessages(); input.focus();
   }
+
+  // largura da barra de rolagem das mensagens: o campo de texto usa o mesmo valor para ficar alinhado à coluna
+  function syncScrollbar() {
+    const s = $('chat-messages'); if (!s) return;
+    s.closest('.cc-panel').style.setProperty('--cc-sb', Math.max(0, s.offsetWidth - s.clientWidth) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(syncScrollbar).observe($('chat-messages'));
 
   // ---------- mensagens ----------
   const aiAvatar = `<div class="cc-avatar" aria-hidden="true">${ICONS.star}</div>`;
+  const errorHtml = () => (lastError ? `<div class="cc-row assistant cc-error" role="alert"><div class="cc-avatar cc-avatar-err" aria-hidden="true">${ICONS.alertCircle}</div><div class="cc-col"><div class="cc-bubble cc-bubble-err"><p><strong>A Conect IA não conseguiu responder.</strong></p><p>${escapeHtml(lastError.msg)}</p><div class="cc-tools"><button type="button" data-retry>Tentar de novo</button><button type="button" data-dismiss-error>Dispensar</button></div></div></div></div>` : '');
+  function bindError(el) {
+    const r = el.querySelector('[data-retry]'), d = el.querySelector('[data-dismiss-error]');
+    if (r) r.onclick = () => { const c = lastError.content; lastError = null; input.value = ''; updateCounter(); sendMessage(c); };
+    if (d) d.onclick = () => { lastError = null; renderMessages(); input.focus(); };
+  }
 
   function renderMessages() {
     const el = $('chat-messages');
     if (!messages.length && !sending) {
       el.innerHTML = `
         <div class="cc-welcome">
-          <div class="cc-orb">${ICONS.star}</div>
-          <span class="vx-eyebrow">Assistente do Conect TEA</span>
-          <h3>Como posso ajudar?</h3>
-          <p>Converse sobre comunicação, rotina, sensorial, inclusão, direitos e sobre os materiais da Biblioteca.</p>
-          <span class="cc-safety">Conteúdo educativo. Não substitui avaliação, diagnóstico ou atendimento profissional.</span>
-          <div class="cc-suggest">${suggestions.map(([ic, s]) => `<button type="button" class="cc-sg"><span class="cc-sg-ic">${ICONS[ic]}</span><span>${escapeHtml(s)}</span></button>`).join('')}</div>
+          <div class="cc-hero">
+            <div class="cc-orb" aria-hidden="true">${window.Scene3D ? Scene3D.orb(120) : ICONS.star}</div>
+            <h2>Como posso <em>ajudar</em>?</h2>
+            <p>Converse sobre comunicação, rotina, sensorial, inclusão, direitos e sobre os materiais da Biblioteca.</p>
+          </div>
+          <div class="cc-suggest" role="group" aria-label="Sugestões de perguntas">${suggestions.map(([ic, slug, q]) => { const th = themeInfo(slug); return `<button type="button" class="cc-sg" data-q="${escapeHtml(q)}"${th ? ` style="--c:${th.color}"` : ''}><span class="cc-sg-ic" aria-hidden="true">${ICONS[ic]}</span><span class="cc-sg-q">${escapeHtml(q)}</span></button>`; }).join('')}</div>
         </div>`;
-      el.querySelectorAll('.cc-sg').forEach((btn) => btn.onclick = () => sendMessage(btn.querySelector('span:last-child').textContent));
+      el.querySelectorAll('.cc-sg').forEach((btn) => btn.onclick = () => sendMessage(btn.dataset.q));
+      if (lastError) { el.insertAdjacentHTML('beforeend', errorHtml()); bindError(el); }
+      syncScrollbar();
       return;
     }
 
@@ -207,11 +267,12 @@
       }
       const prevUser = [...messages.slice(0, i)].reverse().find((x) => x.role === 'user');
       return `<div class="cc-row assistant">${aiAvatar}<div class="cc-col">
-        <div class="cc-bubble">${renderMarkdown(m.content)}</div>
+        <div class="cc-bubble">${linkTools(renderMarkdown(m.content))}</div>
         ${relatedHtml(relatedFor(prevUser ? prevUser.content : '', m.content))}
         <div class="cc-tools"><button type="button" data-copy="${i}">Copiar</button><button type="button" data-regenerate="${i}">Regenerar</button></div>
       </div></div>`;
-    }).join('') + (sending ? `<div class="cc-row assistant">${aiAvatar}<div class="cc-col"><div class="cc-bubble"><span class="cc-typing" aria-label="Escrevendo"><span></span><span></span><span></span></span></div></div></div>` : '');
+    }).join('') + (sending ? `<div class="cc-row assistant">${aiAvatar}<div class="cc-col"><div class="cc-bubble"><span class="cc-typing" aria-label="Escrevendo"><span></span><span></span><span></span></span></div></div></div>` : '') + errorHtml();
+    bindError(el);
 
     el.querySelectorAll('[data-copy]').forEach((btn) => btn.onclick = async () => {
       const msg = messages[Number(btn.dataset.copy)];
@@ -220,6 +281,7 @@
     });
     el.querySelectorAll('[data-regenerate]').forEach((btn) => btn.onclick = () => regenerate(Number(btn.dataset.regenerate)));
     el.scrollTop = el.scrollHeight;
+    syncScrollbar();
   }
 
   async function regenerate(index) {
@@ -233,7 +295,7 @@
       const reply = await realAIReply(previousUser.content, history);
       if (!reply) throw new Error('A IA não respondeu.');
       messages[index] = { ...target, content: reply, created_at: new Date().toISOString() };
-    } catch (e) { showDemoToast?.(e.message || 'Não foi possível regenerar.', 'error'); }
+    } catch (e) { showDemoToast?.(friendlyError(e, 'Não foi possível regenerar.'), 'error'); }
     finally { sending = false; renderMessages(); }
   }
 
@@ -241,6 +303,7 @@
     const content = (text ?? input.value).trim();
     if (!content || sending) return;
     if (!activeId) { const data = await api.post('/chat/conversations', {}); activeId = data.conversation.id; }
+    lastError = null;
     const tmpId = 'tmp-' + Date.now();
     messages.push({ id: tmpId, role: 'user', content });
     input.value = ''; updateCounter(); sending = true; $('chat-send').disabled = true; renderMessages();
@@ -251,7 +314,7 @@
       // devolve o texto ao campo para o usuário tentar de novo
       messages = messages.filter((m) => m.id !== tmpId);
       input.value = content; updateCounter();
-      showDemoToast?.(err.message || 'Não foi possível enviar a mensagem.', 'error');
+      lastError = { msg: friendlyError(err, 'Não foi possível enviar a mensagem.'), content };
     } finally { sending = false; $('chat-send').disabled = false; renderMessages(); input.focus(); checkAI(); }
   }
 

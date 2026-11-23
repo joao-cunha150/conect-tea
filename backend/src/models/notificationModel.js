@@ -1,6 +1,6 @@
 const { pool } = require('../config/db');
 
-// Antes da migração (database/migrar-notificacoes.js) a tabela pode não existir: nesse caso a API
+// Antes da migração (database/migracoes/001-notificacoes.js) a tabela pode não existir: nesse caso a API
 // responde "não persistido" em vez de quebrar, e o frontend segue usando o armazenamento local.
 const isMissingTable = (err) => err && (err.code === 'ER_NO_SUCH_TABLE' || err.errno === 1146);
 

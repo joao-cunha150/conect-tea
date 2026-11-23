@@ -1,9 +1,12 @@
 const router = require('express').Router();
 const userController = require('../controllers/userController');
+const care = require('../controllers/careController');
 const { requireAuth } = require('../middlewares/auth');
 router.use(requireAuth);
 router.put('/profile', userController.updateProfile);
 router.put('/password', userController.changePassword);
 router.get('/settings', userController.getSettings);
 router.put('/settings', userController.updateSettings);
+router.get('/plan', care.getPlan);
+router.put('/plan', care.putPlan);
 module.exports = router;

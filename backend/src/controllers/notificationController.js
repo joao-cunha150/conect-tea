@@ -11,7 +11,7 @@ async function list(req, res, next) {
     res.json({
       read: state.ids,
       persisted: state.available,
-      prefs: { internalNotifications: flag(settings && settings.internal_notifications), highContrast: flag(settings && settings.high_contrast) },
+      prefs: { internalNotifications: flag(settings && settings.internal_notifications), highContrast: flag(settings && settings.high_contrast), dailyTips: flag(settings && settings.daily_tips) },
     });
   } catch (err) { next(err); }
 }

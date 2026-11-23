@@ -74,7 +74,7 @@ function resourceCardHtml(r, { favorited, showFavoriteBtn, showEditBtn } = {}) {
       </div>
       <a class="rc-body" href="artigo.html?id=${r.id}">
         <span class="rc-icon">${meta.icon()}${isRecent(r) ? '<em class="rc-new">novo</em>' : ''}</span>
-        <h4>${escapeHtml(r.title)}</h4>
+        <h4 role="heading" aria-level="3">${escapeHtml(r.title)}</h4>
         <p>${escapeHtml(r.summary || '')}</p>
       </a>
       <div class="rc-foot">
