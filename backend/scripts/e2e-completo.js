@@ -30,7 +30,7 @@ const secao = (t) => console.log('\n' + t);
   secao('1. Saúde da API e do banco');
   const h = await call('GET', '/health').catch(() => ({ status: 0, data: {} })); check('GET /health responde 200', h.status === 200, 'status ' + h.status);
   if (h.status !== 200) { console.error('\nA API não está no ar em ' + API + '. Suba o servidor primeiro (veja o topo deste arquivo).'); process.exit(2); }
-  const cats = await call('GET', '/categories'); check('categorias vêm do banco (9)', cats.status === 200 && (cats.data.categories || cats.data).length === 9, 'status ' + cats.status);
+  const cats = await call('GET', '/categories'); check('categorias vêm do banco (15 temas)', cats.status === 200 && (cats.data.categories || cats.data).length === 15, 'status ' + cats.status + ', temas: ' + ((cats.data.categories || cats.data || []).length));
   const lib = await call('GET', '/resources?limit=500'); check('Biblioteca vem do banco', lib.status === 200 && lib.data.resources.length > 0, 'qtd ' + (lib.data.resources || []).length);
   console.log('     materiais na Biblioteca:', (lib.data.resources || []).length);
 
@@ -78,7 +78,7 @@ const secao = (t) => console.log('\n' + t);
   r = await call('PUT', '/users/password', { token: tokenA, body: { currentPassword: 'errada', newPassword: 'novaSenha123' } }); check('trocar senha com senha atual errada → 401', r.status === 401);
 
   secao('7. Persistência após sair e entrar de novo');
-  r = await call('POST', '/auth/login', { body: { email: A.email, password: A.password } }); const tokenA2 = r.data.token; check('novo login de A', !!tokenA2);
+  r = await call('POST', '/auth/login', { body: { email: A.email, password: A.password } }); let tokenA2 = r.data.token; check('novo login de A', !!tokenA2);
   r = await call('GET', '/auth/me', { token: tokenA2 }); check('perfil continua salvo', r.data.user && r.data.user.name === 'Teste A Editado');
   r = await call('GET', '/favorites', { token: tokenA2 }); check('favorito continua salvo', (r.data.resources || r.data.favorites || []).some((x) => x.id === first.id));
   r = await call('GET', '/users/settings', { token: tokenA2 }); check('tema continua salvo', r.data.settings && r.data.settings.theme === 'dark');
@@ -92,6 +92,9 @@ const secao = (t) => console.log('\n' + t);
     const rr = await call('POST', '/auth/reset-password', { body: { token: r.data.devToken, password: nova } }); check('redefinir senha com o token', rr.status === 200, 'status ' + rr.status);
     const again = await call('POST', '/auth/reset-password', { body: { token: r.data.devToken, password: 'outraSenha1' } }); check('token usado não vale de novo', again.status === 400);
     const lg = await call('POST', '/auth/login', { body: { email: A.email, password: nova } }); check('login com a senha nova', lg.status === 200);
+    // Desde a migração 007, redefinir a senha encerra as sessões abertas antes: o token antigo deixa de valer.
+    const velho = await call('GET', '/auth/me', { token: tokenA2 }); check('sessão anterior encerrada após redefinir a senha (401)', velho.status === 401, 'status ' + velho.status);
+    tokenA2 = lg.data.token;
   } else console.log('     (sem devToken: o link de redefinição só volta na resposta com ALLOW_DEV_RESET_TOKEN=true, fora de produção e do Vercel, e sem e-mail configurado — redefinição não testada)');
   r = await call('POST', '/auth/reset-password', { body: { token: 'tokeninvalido', password: 'qualquer123' } }); check('token inválido → 400', r.status === 400);
 

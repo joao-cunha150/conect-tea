@@ -9,6 +9,8 @@ Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verda
 - 87 verificações de página (29 páginas em computador, tablet e celular) e 75 verificações de fluxo pela tela;
 - os dois instaladores (`banco-completo.sql` e `banco-completo-nuvem.sql`): estrutura idêntica, 21 tabelas, 393 materiais com metadados;
 - migrações 010 e 011 aplicadas, reaplicadas e desfeitas em bancos de teste, com o conteúdo conferido por checksum; o site funciona também em bancos **sem** elas;
+- sequência completa **007 → 011** num banco no estado da `main` anterior à 2.0 (com dados de exemplo): dados idênticos após aplicar, reaplicar, desfazer (011 → 007) e reaplicar; a API nova funciona com o banco **sem nenhuma** delas (19 cenários) e liga os recursos novos sozinha quando elas são aplicadas com o site no ar;
+- roteiro ponta a ponta `backend/scripts/e2e-completo.js`: 55 verificações (com o Gemini simulado);
 - travas de produção (`NODE_ENV=production` **ou** Vercel): JWT forte, contas `@conecttea.local` bloqueadas, atalhos e endereços de teste ignorados (`backend/tests/producao.test.js`);
 - `npm audit --omit=dev`: **0 vulnerabilidades** de produção.
 

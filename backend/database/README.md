@@ -43,6 +43,7 @@ Para quem já tem um banco criado com uma versão anterior. Rode **na ordem num�
 | 009 | `009-materiais-citados-ia.sql` | Coluna `messages.sources`: ids dos materiais da Biblioteca que cada resposta da Conect IA citou, para mostrá-los como links também depois de recarregar. Mensagens antigas ficam sem links. | `009-…-desfazer.sql` (remove só a lista de links) |
 | 010 | `010-metadados-biblioteca.sql` | Colunas opcionais `resources.meta_*` (público, faixa etária, etapa de ensino, instituição, idioma, acesso gratuito) e preenchimento dos 393 materiais do catálogo **só onde ainda estiver vazio** (rodar de novo não sobrescreve edições do admin). Gerada por `scripts/gerar-metadados-sql.js`. | `010-…-desfazer.sql` (remove as colunas; os metadados editados no admin se perdem, os materiais não) |
 | 011 | `011-avaliacao-respostas-ia.sql` | Tabela `ai_ratings`: avaliação 👍/👎 das respostas da Conect IA (nota, motivo de lista fechada e quantos materiais a resposta citou). **Não guarda texto** da conversa. Apagar a conversa mantém só a contagem anônima; excluir a conta apaga as avaliações. | `011-…-desfazer.sql` (apaga as avaliações; conversas intactas) |
+| — | `verificar-007-011.sql` | **Só leitura.** Mostra quais das migrações 007 a 011 já estão aplicadas (SIM/NAO) e as contagens de usuários, materiais e mensagens, para comparar antes e depois. | não altera nada |
 | — | `verificar-collation.js` | Relatório de charset/collation das tabelas (`npm run db:collation`). Com `--sim` converte para `utf8mb4_unicode_ci` só as tabelas que já são utf8mb4 e imprime antes os comandos para voltar. | comandos impressos pelo próprio script |
 
 Como aplicar:
@@ -58,6 +59,26 @@ mysql -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/005-plano-aviso-c
 > **Atenção:** o `-desfazer` das migrações 005 e 006 **apaga as tabelas** criadas por elas e os dados que guardam; o das migrações 002–004 remove só os materiais que elas inseriram (identificados pelo link). Faça **backup** antes de qualquer migração, teste primeiro em um banco de teste e **não execute em produção sem conferir**.
 
 Se a API for iniciada antes de uma migração, os recursos novos respondem com um aviso claro de que falta migrar, sem derrubar o restante do sistema.
+
+## Roteiro: aplicar 007 a 011 no banco de produção (versão 2.0)
+
+Testado em 01/12/2026 numa cópia **isolada** do banco no estado da `main` anterior à 2.0 (instalador do commit `b2cde91`, com usuários, conversas, favoritos e lembretes de exemplo): aplicação em ordem, reaplicação, desfazer em ordem inversa e reaplicação — **contagens e checksums de usuários, materiais, mensagens, favoritos e lembretes idênticos** em todas as etapas. O banco real ainda **não** recebeu nenhuma delas.
+
+1. **Backup** completo e teste de restauração (veja `docs/15-backup.md`). Anote a data.
+2. **Verificar o estado atual** (só leitura): `mysql ... NOME_DO_BANCO < backend/database/migracoes/verificar-007-011.sql`. Guarde a saída (inclui as contagens de usuários, materiais e mensagens).
+3. **Aplicar, nesta ordem**, só as que aparecerem como `NAO` (todas são idempotentes; repetir uma já aplicada não faz mal):
+   ```bash
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/007-seguranca-sessoes-limites.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/008-ajustes-estrutura.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/009-materiais-citados-ia.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/010-metadados-biblioteca.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/011-avaliacao-respostas-ia.sql
+   ```
+   Em banco de nuvem com SSL, acrescente as opções de certificado que o provedor indicar (no Aiven: `--ssl-mode=VERIFY_CA --ssl-ca=ca.pem`).
+4. **Verificar de novo:** as cinco linhas devem mostrar `SIM` e as contagens devem ser **iguais** às do passo 2.
+5. **Se algo der errado:** restaure o backup (caminho mais seguro) ou rode os `-desfazer` na ordem **inversa** (011 → 007). O `-desfazer` da 010 apaga os metadados editados no admin; o da 011 apaga as avaliações 👍/👎.
+
+A API funciona antes, durante e depois desse processo (cada recurso novo só liga quando a sua migração existe), então não é preciso tirar o site do ar.
 
 ## Como as migrações são geradas
 

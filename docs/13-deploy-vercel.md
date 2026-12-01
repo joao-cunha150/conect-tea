@@ -49,6 +49,8 @@ Faça **backup** primeiro (DBeaver: botão direito no banco → *Ferramentas →
 | **`010-metadados-biblioteca.sql`** | **todos os bancos anteriores a 12/2026 (fase 2.0)**: metadados dos filtros da Biblioteca no banco, editáveis no formulário de material |
 | **`011-avaliacao-respostas-ia.sql`** | **todos os bancos anteriores a 12/2026 (fase 2.0)**: avaliação 👍/👎 das respostas da Conect IA (sem texto das conversas) |
 
+> **Roteiro passo a passo das migrações 007 a 011** (backup, verificação só de leitura com `verificar-007-011.sql`, aplicação em ordem, conferência e como voltar): `backend/database/README.md`, seção "Roteiro". Testado num banco isolado no estado da `main` anterior: dados idênticos depois de aplicar, reaplicar e desfazer; e com a API **no ar** os recursos novos ligaram sozinhos em cerca de 1 minuto, sem reiniciar.
+
 Por fim, confira a collation (só relatório; não altera nada): `npm run db:collation`. Se ele apontar tabelas fora do padrão, você pode converter com `npm run db:collation -- --sim` **depois do backup** (veja `backend/database/README.md`).
 
 Se o banco foi carregado com a versão antiga que criava `admin@conecttea.local / admin123`, rode `criar-admin.js --sim --remover-demo` depois de criar o admin real.

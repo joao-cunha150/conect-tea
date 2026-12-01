@@ -1,10 +1,19 @@
-// Gera docs/04-banco-de-dados.md (a partir do MySQL real) e docs/05-api.md (a partir das rotas).
-// Uso: com o banco criado e as variáveis DB_* definidas ->  node scripts/gerar-docs-tecnicos.js
-const fs = require('fs'), path = require('path');
-const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promise'));
+// Gera RASCUNHOS de docs/04-banco-de-dados.md (a partir de um banco MySQL de TESTE) e docs/05-api.md (a partir das rotas).
+// Os arquivos de docs/ foram completados à mão (descrições, migrações 007–011): este script NÃO os sobrescreve.
+// Ele grava 04-banco-de-dados.gerado.md e 05-api.gerado.md na pasta temporária (ou em --saida=PASTA) para comparar.
+// Segurança: só lê o banco (information_schema e contagens) e exige DB_NAME e DB_PORT definidos de propósito,
+// para nunca conectar por engano no banco padrão da máquina (porta 3306).
+// Uso:  DB_HOST=127.0.0.1 DB_PORT=3407 DB_NAME=conect_tea node scripts/gerar-docs-tecnicos.js [--saida=PASTA]
+const fs = require('fs'), path = require('path'), os = require('os');
+const mysql = require('mysql2/promise');   // dependência da raiz do projeto
+const SAIDA = (process.argv.find((a) => a.startsWith('--saida=')) || '').slice(8) || os.tmpdir();
+if (!process.env.DB_NAME || !process.env.DB_PORT) {
+  console.error('Defina DB_NAME e DB_PORT do banco de TESTE (ex.: DB_PORT=3407 DB_NAME=conect_tea). Nada foi feito.');
+  process.exit(2);
+}
 
 (async () => {
-  const db = await mysql.createConnection({ host: process.env.DB_HOST || 'localhost', user: process.env.DB_USER || 'root', password: process.env.DB_PASSWORD || '', database: process.env.DB_NAME || 'conect_tea' });
+  const db = await mysql.createConnection({ host: process.env.DB_HOST || '127.0.0.1', port: Number(process.env.DB_PORT), user: process.env.DB_USER || 'root', password: process.env.DB_PASSWORD || '', database: process.env.DB_NAME });
   const [cols] = await db.query(`SELECT TABLE_NAME t, COLUMN_NAME c, COLUMN_TYPE ty, IS_NULLABLE n, COLUMN_KEY k, COLUMN_DEFAULT d, EXTRA e FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION`);
   const [fks] = await db.query(`SELECT k.TABLE_NAME t, k.COLUMN_NAME c, k.REFERENCED_TABLE_NAME rt, k.REFERENCED_COLUMN_NAME rc, r.DELETE_RULE del FROM information_schema.KEY_COLUMN_USAGE k JOIN information_schema.REFERENTIAL_CONSTRAINTS r ON r.CONSTRAINT_NAME = k.CONSTRAINT_NAME AND r.CONSTRAINT_SCHEMA = k.TABLE_SCHEMA WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL`);
   const [cnt] = await db.query(`SELECT (SELECT COUNT(*) FROM resources) r,(SELECT COUNT(*) FROM categories) c,(SELECT COUNT(*) FROM users) u`);
@@ -26,7 +35,7 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
     for (const c of cols.filter((x) => x.t === t)) md += `| ${c.c} | ${c.ty} | ${c.n} | ${c.k || ''} | ${c.d === null ? '' : String(c.d).replace(/\|/g, '/')} ${c.e ? '(' + c.e + ')' : ''} |\n`;
   }
   md += `\n## 4.4 Decisões de projeto\n\n- **Senhas** nunca são guardadas em texto: apenas o hash **bcrypt** (\`users.password_hash\`).\n- **Exclusão em cascata**: ao apagar um usuário somem seus favoritos, histórico, conversas, mensagens, lembretes e checklist (privacidade/LGPD).\n- **Consultas parametrizadas** (placeholders nomeados do mysql2) em todos os acessos — previnem SQL Injection.\n- **\`resources.external_url\`** (600 caracteres) guarda o link da fonte original: o sistema indica materiais de terceiros sem copiá-los (direitos autorais).\n- **\`users.role\`** (ENUM) sustenta o controle de acesso por papel (RBAC).\n`;
-  fs.writeFileSync(path.join(__dirname, '..', 'docs', '04-banco-de-dados.md'), md);
+  fs.writeFileSync(path.join(SAIDA, '04-banco-de-dados.gerado.md'), md);
 
   // ---------- API ----------
   const routesDir = path.join(__dirname, '../backend/src/routes');
@@ -53,7 +62,7 @@ const mysql = require(path.join(__dirname, '../backend/node_modules/mysql2/promi
     api += `## ${groups[m.prefix.split('/').pop()] || m.prefix}\n\n| Método | Endpoint | Acesso |\n|---|---|---|\n${rows.join('\n')}\n\n`;
   }
   api += `## Infraestrutura\n\n| Método | Endpoint | Acesso |\n|---|---|---|\n| GET | \`/api/health\` | Público |\n\n**Total: ${total + 1} endpoints.**\n\n## Padrões\n\n- Sucesso: 200/201 (204 sem corpo). Erros: \`{ "error": "mensagem em português" }\` com 400, 401, 403, 404, 409, 413, 429, 500, 503.\n- Rota inexistente: 404 em JSON. Limite de 30 mensagens/min por IP na IA. Corpo JSON limitado a 2 MB.\n- As rotas principais (autenticação, recursos, favoritos, histórico, chat, ferramentas, preferências e administração) são exercitadas pelos 41 testes automatizados (\`backend/tests/api.test.js\`). Recuperação de senha e algumas ações de administração ainda não têm teste (veja docs/07-testes.md).\n`;
-  fs.writeFileSync(path.join(__dirname, '..', 'docs', '05-api.md'), api);
-  console.log('docs gerados:', tables.length, 'tabelas,', fks.length, 'FKs,', total + 1, 'endpoints');
+  fs.writeFileSync(path.join(SAIDA, '05-api.gerado.md'), api);
+  console.log('rascunhos gravados em', SAIDA, '(compare com docs/04 e docs/05):', tables.length, 'tabelas,', fks.length, 'FKs,', total + 1, 'endpoints');
   await db.end();
 })();
