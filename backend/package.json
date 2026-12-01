@@ -7,7 +7,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
+    "dev": "node --watch server.js",
     "ai": "node ai-server.js",
     "test": "node --test --test-concurrency=1 tests/api.test.js tests/dashboard.test.js tests/care.test.js tests/me.test.js tests/seguranca.test.js tests/ia.test.js tests/conta.test.js tests/v2.test.js tests/producao.test.js",
     "gemini:simulado": "node tests/support/gemini-simulado.js",

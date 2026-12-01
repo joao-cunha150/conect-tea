@@ -105,6 +105,7 @@ Edite `backend/.env` e preencha ao menos `DB_*` e `JWT_SECRET`. Cada variável e
 ### 4. Iniciar
 ```bash
 npm start                      # site + API em http://localhost:3333  (confira em /api/health)
+npm run dev                    # o mesmo, reiniciando sozinho ao salvar um arquivo (node --watch, nativo do Node 22)
 ```
 O próprio servidor entrega o site: abra `http://localhost:3333` e use a API real com o banco.
 

@@ -12,7 +12,7 @@ Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verda
 - sequência completa **007 → 011** num banco no estado da `main` anterior à 2.0 (com dados de exemplo): dados idênticos após aplicar, reaplicar, desfazer (011 → 007) e reaplicar; a API nova funciona com o banco **sem nenhuma** delas (19 cenários) e liga os recursos novos sozinha quando elas são aplicadas com o site no ar;
 - roteiro ponta a ponta `backend/scripts/e2e-completo.js`: 55 verificações (com o Gemini simulado);
 - travas de produção (`NODE_ENV=production` **ou** Vercel): JWT forte, contas `@conecttea.local` bloqueadas, atalhos e endereços de teste ignorados (`backend/tests/producao.test.js`);
-- `npm audit --omit=dev`: **0 vulnerabilidades** de produção.
+- `npm audit`: **0 vulnerabilidades** (produção e desenvolvimento). O `nodemon` foi substituído pelo modo watch nativo do Node 22 (`npm run dev` → `node --watch`), o que eliminou as últimas vulnerabilidades, que eram só de desenvolvimento.
 
 **Ainda depende de simulação (não é integração real):**
 - **Conect IA na versão 2.0:** os testes usam o Gemini **simulado** (`backend/tests/support/gemini-simulado.js`). A última conversa com o Gemini real foi a de 22/11 (seção 1). Avaliação 👍/👎 e links dos materiais citados ainda não foram vistos com respostas reais.
