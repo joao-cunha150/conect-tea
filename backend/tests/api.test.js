@@ -46,12 +46,12 @@ describe('Infraestrutura', () => {
 
 describe('Autenticação (RF01–RF03)', () => {
   it('cadastra usuário novo e devolve token + perfil público', async () => {
-    const r = await call('POST', '/auth/register', { body: { name: 'Aluno Teste', email: novoEmail, password: 'senha123' } });
+    const r = await call('POST', '/auth/register', { body: { name: 'Aluno Teste', email: novoEmail, password: 'alunoTeste9' } });
     assert.equal(r.status, 201); assert.ok(r.data.token); assert.equal(r.data.user.role, 'user');
     assert.equal(r.data.user.password_hash, undefined, 'não pode vazar o hash da senha');
   });
   it('rejeita e-mail duplicado (409)', async () => {
-    const r = await call('POST', '/auth/register', { body: { name: 'X', email: novoEmail, password: 'senha123' } }); assert.equal(r.status, 409);
+    const r = await call('POST', '/auth/register', { body: { name: 'X', email: novoEmail, password: 'alunoTeste9' } }); assert.equal(r.status, 409);
   });
   it('rejeita senha curta (400)', async () => {
     const r = await call('POST', '/auth/register', { body: { name: 'X', email: 'a@b.com', password: '123' } }); assert.equal(r.status, 400);

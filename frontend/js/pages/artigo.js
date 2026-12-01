@@ -126,6 +126,7 @@
     renderFavBtn();
     document.getElementById('btn-fav').onclick = async () => { const d = await api.post(`/resources/${id}/favorite`); favorited = d.favorited; renderFavBtn(); };
   } catch (err) {
-    content.innerHTML = `<div class="ax"><button class="vx-btn ax-back" onclick="history.back()">${ICONS.arrowLeft} Voltar</button><p>Material não encontrado.</p></div>`;
+    content.innerHTML = `<div class="ax"><button type="button" class="vx-btn ax-back" id="btn-back-missing">${ICONS.arrowLeft} Voltar</button><p>Material não encontrado.</p></div>`;
+    document.getElementById('btn-back-missing').addEventListener('click', () => history.back());
   }
 })();

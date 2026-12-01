@@ -7,9 +7,10 @@ const ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../../frontend/js/catalog.js'), 'utf8') + ';this.R=CATALOG_RESOURCES;this.T=CATALOG_THEMES', ctx);
 const { R, T } = ctx;
 
-const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8').replace(/external_url\s+VARCHAR\(255\)/, 'external_url  VARCHAR(600)');
+const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');   // schema.sql já usa external_url VARCHAR(600)
 // Biblioteca ampliada: as migrações de dados (idempotentes) entram no instalador, para o banco novo já nascer com todos os materiais.
-const MIGRACOES_BIBLIOTECA = ['002-biblioteca-ampliada.sql', '003-biblioteca-ampliada-2.sql', '004-biblioteca-ampliada-3.sql'];
+// (a 010 entra por último: preenche os metadados de todos os materiais inseridos antes; as colunas já vêm do schema.sql)
+const MIGRACOES_BIBLIOTECA = ['002-biblioteca-ampliada.sql', '003-biblioteca-ampliada-2.sql', '004-biblioteca-ampliada-3.sql', '010-metadados-biblioteca.sql'];
 const ampliada = MIGRACOES_BIBLIOTECA.map((f) => `\n-- ---------- Biblioteca ampliada (migracoes/${f}) ----------\n` + fs.readFileSync(path.join(__dirname, 'migracoes', f), 'utf8')).join('');
 const totalAmpliada = (ampliada.match(/INSERT INTO resources/g) || []).length;
 const nTabelas = (schema.match(/CREATE TABLE IF NOT EXISTS/g) || []).length;
@@ -19,7 +20,9 @@ const users = [['Administrador Demo', 'admin@conecttea.local', 'admin123', 'admi
 const usr = `INSERT INTO users (id, name, email, password_hash, role) VALUES\n${users.map((u, i) => `(${i + 1}, ${q(u[0])}, ${q(u[1])}, ${q(bcrypt.hashSync(u[2], 10))}, ${q(u[3])})`).join(',\n')};\nINSERT INTO user_settings (user_id) VALUES (1), (2), (3);\n`;
 
 const header = `-- =====================================================================
--- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+)
+-- ARQUIVO GERADO por database/gerar-banco-completo.js — NÃO EDITE À MÃO (altere schema.sql ou o catálogo e rode npm run db:gerar).
+-- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
+-- SOMENTE PARA USO LOCAL E TESTES: contém contas de teste com senhas públicas. Em servidor publicado use banco-completo-nuvem.sql.
 -- Rode este arquivo INTEIRO uma vez. Ele:
 --   1) cria o banco conect_tea e as ${nTabelas} tabelas;
 --   2) cadastra os temas e os materiais do site: ${R.length} do catálogo original + ${totalAmpliada} da Biblioteca ampliada;
@@ -27,8 +30,8 @@ const header = `-- =============================================================
 --        admin@conecttea.local / admin123
 --        demo@conecttea.local / 123456
 --        profissional@conecttea.local / 123456
--- Em serviços online (Aiven, TiDB, Railway...) o banco já existe: apague as
--- linhas CREATE DATABASE e USE logo abaixo (veja docs/13-deploy-vercel.md).
+-- Em serviços online (Aiven, TiDB, Railway...) NÃO use este arquivo: use banco-completo-nuvem.sql
+-- (sem CREATE DATABASE/USE e sem contas de teste; veja docs/13-deploy-vercel.md).
 -- =====================================================================
 `;
 const corpo = `\n-- ---------- Catálogo ----------\nSET NAMES utf8mb4;\n${cats}\n${res}\n${ampliada}\n-- ---------- Contas de teste ----------\n${usr}`;
@@ -40,7 +43,7 @@ const headerNuvem = header.replace('Rode este arquivo INTEIRO uma vez.', 'VERSÃ
 // O administrador real é criado depois com:  node database/criar-admin.js
 const headerNuvemSemContas = headerNuvem.split('\n')
   .filter((linha) => !/^--\s+(admin|demo|profissional)@conecttea\.local/.test(linha))
-  .filter((linha) => !/^-- (Em serviços online|linhas CREATE DATABASE)/.test(linha))   // na nuvem não há CREATE DATABASE/USE para apagar
+  .filter((linha) => !/^-- (Em serviços online|\(sem CREATE DATABASE|SOMENTE PARA USO LOCAL)/.test(linha))   // avisos que só valem para o arquivo local
   .map((linha) => linha.startsWith('--   3)') ? '--   3) NÃO cria contas de teste. Crie o administrador com: node database/criar-admin.js' : (linha.startsWith('--   1)') ? '--   1) cria as ' + nTabelas + ' tabelas (o banco já deve existir; veja docs/13-deploy-vercel.md);' : linha))
   .join('\n');
 const corpoNuvem = `\n-- ---------- Catálogo ----------\nSET NAMES utf8mb4;\n${cats}\n${res}\n${ampliada}`;

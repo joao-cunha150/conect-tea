@@ -92,7 +92,7 @@ const secao = (t) => console.log('\n' + t);
     const rr = await call('POST', '/auth/reset-password', { body: { token: r.data.devToken, password: nova } }); check('redefinir senha com o token', rr.status === 200, 'status ' + rr.status);
     const again = await call('POST', '/auth/reset-password', { body: { token: r.data.devToken, password: 'outraSenha1' } }); check('token usado não vale de novo', again.status === 400);
     const lg = await call('POST', '/auth/login', { body: { email: A.email, password: nova } }); check('login com a senha nova', lg.status === 200);
-  } else console.log('     (sem devToken: e-mail configurado ou ambiente de produção — redefinição não testada)');
+  } else console.log('     (sem devToken: o link de redefinição só volta na resposta com ALLOW_DEV_RESET_TOKEN=true, fora de produção e do Vercel, e sem e-mail configurado — redefinição não testada)');
   r = await call('POST', '/auth/reset-password', { body: { token: 'tokeninvalido', password: 'qualquer123' } }); check('token inválido → 400', r.status === 400);
 
   secao('9. Conect IA (provedor real) e conversas');

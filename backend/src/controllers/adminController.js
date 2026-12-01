@@ -18,7 +18,17 @@ async function listUsers(req, res, next) {
   try {
     const paging = v.parsePaging(req.query, { defaultLimit: 20, maxLimit: 100 });
     if (paging.error) return res.status(400).json({ error: paging.error });
-    res.json({ users: await userModel.listAll({ limit: paging.limit, offset: paging.offset }) });
+    // Filtros: ?search= (nome ou e-mail) e ?role= (user, professional, admin). A resposta traz o total para a paginação.
+    const search = v.queryText(req.query.search, { max: 100 });
+    if (search.error) return res.status(400).json({ error: search.error });
+    const role = req.query.role === undefined || req.query.role === '' ? null : req.query.role;
+    if (role !== null && !['user', 'professional', 'admin'].includes(role)) return res.status(400).json({ error: 'Papel inválido.' });
+    const filtros = { search: search.value, role };
+    const [users, total] = await Promise.all([
+      userModel.listAll({ limit: paging.limit, offset: paging.offset, ...filtros }),
+      userModel.countFiltered(filtros),
+    ]);
+    res.json({ users, total, page: paging.page, limit: paging.limit, pages: Math.max(1, Math.ceil(total / paging.limit)) });
   } catch (err) { next(err); }
 }
 

@@ -19,7 +19,9 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | Método | Endpoint | Acesso |
 |---|---|---|
 | PUT | `/api/users/profile` | Login |
-| PUT | `/api/users/password` | Login |
+| GET | `/api/users/me/export` | Login. Todos os dados da própria conta em JSON (arquivo para baixar; sem hash de senha nem tokens). Limite: 10/hora |
+| DELETE | `/api/users/me` | Login. Exclui a própria conta. Corpo: `{ password, confirm: "EXCLUIR MINHA CONTA" }`. 409 se for o único administrador |
+| PUT | `/api/users/password` | Login (encerra as outras sessões e devolve `token` novo para a atual) |
 | GET | `/api/users/settings` | Login |
 | PUT | `/api/users/settings` | Login |
 | GET | `/api/users/plan` | Login |
@@ -30,9 +32,9 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | Método | Endpoint | Acesso |
 |---|---|---|
 | GET | `/api/resources` | Público |
-| GET | `/api/resources/:id` | Público (usa login se houver) |
+| GET | `/api/resources/:id` | Público (usa login se houver). Rascunho (não publicado): só admin ou o profissional autor; para os demais, 404 |
 | POST | `/api/resources` | Papel: admin, professional |
-| PUT | `/api/resources/:id` | Papel: admin, professional |
+| PUT | `/api/resources/:id` | Papel: admin (qualquer material) ou professional (só os que ele criou; senão 403) |
 | DELETE | `/api/resources/:id` | Papel: admin |
 | POST | `/api/resources/:id/favorite` | Login |
 
@@ -42,7 +44,10 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 |---|---|---|
 | GET | `/api/categories` | Público |
 | POST | `/api/categories` | Papel: admin |
-| DELETE | `/api/categories/:id` | Papel: admin |
+| PUT | `/api/categories/:id` | Papel: admin (nome e cor; o slug não muda) |
+| DELETE | `/api/categories/:id` | Papel: admin (recusa com 409 tema que tenha materiais) |
+| GET | `/api/resources/meta-options` | Papel: admin ou profissional (listas dos metadados e se o banco tem a migração 010) |
+| GET | `/api/resources/manage?scope=drafts|all|mine&search=&page=` | Papel: admin ou profissional (profissional vê **sempre** só os próprios materiais, publicados e rascunhos) |
 
 ## Favoritos
 
@@ -67,6 +72,8 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | PUT | `/api/chat/conversations/:id` | Login |
 | DELETE | `/api/chat/conversations/:id` | Login |
 | POST | `/api/chat/conversations/:id/messages` | Login |
+| POST | `/api/chat/conversations/:id/messages/:messageId/regenerate` | Login (refaz a resposta da IA com o histórico do banco e salva; apaga a avaliação da versão anterior) |
+| PUT | `/api/chat/conversations/:id/messages/:messageId/rating` | Login, só a dona da conversa. Corpo `{ rating: "up" | "down" | null, reason? }`; `reason` (só com "down"): `incorreta`, `confusa`, `generica`, `longa`, `outro`. Não recebe texto. 503 sem a migração 011 |
 
 ## Ferramentas (lembretes e checklist)
 
@@ -86,11 +93,13 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | Método | Endpoint | Acesso |
 |---|---|---|
 | GET | `/api/admin/stats` | Papel: admin |
-| GET | `/api/admin/users` | Papel: admin |
+| GET | `/api/admin/users` | Papel: admin. Parâmetros `page`, `limit` (até 100), `search` (nome ou e-mail), `role`; devolve `users`, `total`, `page`, `limit`, `pages` |
 | PUT | `/api/admin/users/:id/role` | Papel: admin |
 | DELETE | `/api/admin/users/:id` | Papel: admin |
 | GET | `/api/admin/feedback` | Papel: admin |
 | PUT | `/api/admin/feedback/:id/status` | Papel: admin |
+| GET | `/api/admin/categories` | Papel: admin (temas com a quantidade de materiais publicados e rascunhos) |
+| GET | `/api/admin/ai-ratings?dias=30` | Papel: admin (resumo 👍/👎 da Conect IA: só contagens, motivos e semanas; nada de texto nem de quem avaliou) |
 
 ## IA (Gemini)
 
@@ -141,7 +150,7 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 
 | Método | Endpoint | Acesso |
 |---|---|---|
-| GET | `/api/health` | Público |
+| GET | `/api/health` | Público. 200 `{status:'ok', database:'ok'}` ou 503 `{status:'degraded', database:'indisponivel'}` se o banco não responder em 3 s (sem detalhes internos) |
 
 **Total: 64 endpoints.**
 

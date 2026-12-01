@@ -7,15 +7,15 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/paginas.css?v=13" />
 <link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
@@ -78,9 +78,40 @@
               </div>
               <div>
                 <label class="label" for="f-new-password">Nova senha</label>
-                <input type="password" class="input" id="f-new-password" required minlength="6" />
+                <input type="password" class="input" id="f-new-password" required minlength="8" />
               </div>
               <button class="btn btn-ghost" type="submit" style="align-self:flex-start">Alterar senha</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div style="padding:22px;display:flex;flex-direction:column;gap:12px">
+            <h4 role="heading" aria-level="3" id="dados-h">Seus dados</h4>
+            <p>Baixe uma cópia de tudo o que o Conect TEA guarda sobre você: conta, preferências, plano, favoritos, histórico, conversas com a IA, lembretes, checklist e o que as ferramentas guardam neste navegador. O arquivo é JSON (texto organizado, que pode ser aberto em qualquer editor).</p>
+            <p><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></p>
+            <div id="dados-alert"></div>
+            <button class="btn btn-ghost" type="button" id="btn-exportar" style="align-self:flex-start">Baixar meus dados</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div style="padding:22px">
+            <h4 role="heading" aria-level="3" style="margin-bottom:8px" id="excluir-h">Excluir minha conta</h4>
+            <p style="margin-bottom:8px">Apaga a sua conta e <strong>todos</strong> os dados dela guardados no servidor: perfil, preferências, plano, favoritos, histórico, conversas com a IA, lembretes, checklist, pessoa de confiança e opiniões enviadas. <strong>Não pode ser desfeito.</strong> Todas as sessões abertas são encerradas na hora.</p>
+            <p style="margin-bottom:14px">Se você publicou materiais na Biblioteca, eles continuam disponíveis para as outras pessoas, sem o seu nome. Se quiser guardar uma cópia, use antes “Baixar meus dados”.</p>
+            <div id="excluir-alert"></div>
+            <form id="delete-form" style="display:flex;flex-direction:column;gap:14px" aria-labelledby="excluir-h">
+              <div>
+                <label class="label" for="f-delete-password">Senha atual</label>
+                <input type="password" class="input" id="f-delete-password" required autocomplete="current-password" />
+              </div>
+              <div>
+                <label class="label" for="f-delete-confirm">Para confirmar, digite: <strong>EXCLUIR MINHA CONTA</strong></label>
+                <input type="text" class="input" id="f-delete-confirm" required autocomplete="off" spellcheck="false" />
+              </div>
+              <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="f-delete-local" checked style="margin-top:4px" /> <span>Também apagar os dados das ferramentas guardados neste navegador (as preferências de tema, texto e conforto continuam).</span></label>
+              <button class="btn btn-danger" type="submit" style="align-self:flex-start">Excluir minha conta</button>
             </form>
           </div>
         </div>
@@ -96,22 +127,19 @@
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/scene3d.js?v=2"></script>
   <script src="js/brand.js?v=6"></script>
-  <script src="js/catalog.js?v=1"></script>
-  <script src="js/catalog-ampliado.js?v=1"></script>
-  <script src="js/catalog-ampliado-2.js?v=1"></script>
-  <script src="js/catalog-ampliado-3.js?v=3"></script>
-  <script src="js/api.js?v=9"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
   <script src="js/auth.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/daily-notifications.js?v=3"></script>
   <script src="js/me.js?v=2"></script>
-  <script src="js/topnav.js?v=16"></script>
+  <script src="js/topnav.js?v=20261203"></script>
   <script src="js/experience.js?v=4"></script>
   <script src="js/settings-nav.js?v=2"></script>
-  <script src="js/pages/configuracoes-perfil.js?v=3"></script>
+  <script src="js/pages/configuracoes-perfil.js?v=20261202"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@ async function call(method, path, { token, body } = {}) {
 }
 const novoUsuario = async (nome) => {
   const email = `painel.${nome}.${Date.now()}.${Math.floor(Math.random() * 1e6)}@teste.com`;
-  const r = await call('POST', '/auth/register', { body: { name: `Painel ${nome}`, email, password: 'senha1234' } });
+  const r = await call('POST', '/auth/register', { body: { name: `Painel ${nome}`, email, password: 'painelTeste9' } });
   assert.equal(r.status, 201, 'não foi possível cadastrar o usuário de teste: ' + JSON.stringify(r.data));
   return r.data.token;
 };

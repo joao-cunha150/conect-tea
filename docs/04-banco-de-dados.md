@@ -1,8 +1,8 @@
 # 4. Banco de dados
 
-SGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: `backend/database/banco-completo.sql` (nuvem: `banco-completo-nuvem.sql`). **19 tabelas**, 15 temas, 393 materiais e 82 contas de teste.
+SGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: `backend/database/banco-completo.sql` (nuvem: `banco-completo-nuvem.sql`). **21 tabelas** (inclui as estruturas das migrações 007 a 011: `users.session_version`, `rate_limits`, `messages.sources`, as colunas `resources.meta_*` e `ai_ratings`), 15 temas, 393 materiais (todos com metadados) e 3 contas de teste (só no instalador local). Todas as tabelas usam `utf8mb4_unicode_ci`.
 
-> Este arquivo é **gerado automaticamente** do banco real por `scripts/gerar-docs-tecnicos.js`.
+> Base gerada por `scripts/gerar-docs-tecnicos.js` e **atualizada à mão** na versão 2.0 (migrações 007 a 011). Atenção: o gerador também reescreve o `docs/05-api.md` e conecta na porta padrão do MySQL; só rode contra um banco de **teste** e revise o resultado.
 
 ## 4.1 Diagrama entidade-relacionamento
 
@@ -29,6 +29,8 @@ erDiagram
   users ||--o{ user_plan_goals : "user_id"
   users ||--o{ user_profile : "user_id"
   users ||--|| user_settings : "user_id"
+  users ||--o{ ai_ratings : "user_id"
+  messages |o--o{ ai_ratings : "message_id"
 ```
 
 ## 4.2 Relacionamentos (chaves estrangeiras)
@@ -56,8 +58,24 @@ erDiagram
 | user_plan_goals | user_id | users.id | CASCADE |
 | user_profile | user_id | users.id | CASCADE |
 | user_settings | user_id | users.id | CASCADE |
+| ai_ratings | user_id | users.id | CASCADE |
+| ai_ratings | message_id | messages.id | SET NULL (a nota fica anônima, só para contagem) |
 
 ## 4.3 Dicionário de dados
+
+### ai_ratings
+Avaliação 👍/👎 das respostas da Conect IA (migração 011). **Não guarda texto** de pergunta nem de resposta. Uma avaliação por pessoa e por resposta.
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| id | bigint unsigned | NO | PRI |  (auto_increment) |
+| user_id | int unsigned | NO | MUL (único com message_id) |   |
+| message_id | bigint unsigned | YES | MUL | NULL (vira NULL se a conversa for apagada) |
+| rating | tinyint | NO |  | 1 = útil, -1 = não ajudou |
+| reason | varchar(20) | YES |  | incorreta, confusa, generica, longa ou outro (só no 👎) |
+| cited | tinyint unsigned | NO |  | 0 (quantos materiais a resposta citou) |
+| created_at | datetime | NO | MUL | CURRENT_TIMESTAMP |
+| updated_at | datetime | NO |  | CURRENT_TIMESTAMP (on update) |
 
 ### categories
 Temas da biblioteca.
@@ -150,6 +168,7 @@ Mensagens de cada conversa (usuário e assistente).
 | conversation_id | int unsigned | NO | MUL |   |
 | role | enum('user','assistant','system') | NO |  |   |
 | content | longtext | NO |  |   |
+| sources | varchar(200) | YES |  | NULL — ids dos materiais da Biblioteca citados pela IA (migração 009) |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 
 ### notification_reads
@@ -189,10 +208,25 @@ Materiais (artigo, vídeo, livro, PDF, cartilha, podcast).
 | external_url | varchar(600) | YES |  |   |
 | read_minutes | smallint unsigned | YES |  | 5  |
 | author_id | int unsigned | YES | MUL |   |
-| published | tinyint(1) | NO |  | 1  |
+| published | tinyint(1) | NO |  | 1 (0 = rascunho: só o autor e a administração veem) |
+| meta_audiences | varchar(255) | YES |  | públicos separados por vírgula (migração 010) |
+| meta_age | varchar(20) | YES |  | todas, infancia, adolescencia ou adulto |
+| meta_stage | varchar(20) | YES |  | todas, infantil, fundamental, medio ou superior |
+| meta_institution | varchar(255) | YES |  | instituição ou autoria |
+| meta_language | varchar(5) | YES |  | pt, en ou es |
+| meta_free | tinyint(1) | YES |  | 1 = acesso gratuito confirmado |
 | views | int unsigned | NO |  | 0  |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 | updated_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED on update CURRENT_TIMESTAMP) |
+
+### rate_limits
+Contadores do limite de tentativas compartilhado entre instâncias do Vercel (migração 007). A chave é um **hash SHA-256**: não guarda e-mail nem IP em texto.
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| k | char(64) | NO | PRI |   |
+| hits | int unsigned | NO |  | 0 |
+| reset_at | bigint unsigned | NO | MUL |   |
 
 ### trusted_contacts
 Pessoa de confiança do Modo crise, com o registro da autorização (1 por usuário).
@@ -295,6 +329,7 @@ Contas de usuário, com papel (user, professional, admin).
 | bio | varchar(280) | YES |  |   |
 | reset_token | varchar(255) | YES |  |   |
 | reset_token_expires | datetime | YES |  |   |
+| session_version | int unsigned | NO |  | 0 — trocar a senha incrementa e encerra as sessões antigas (migração 007) |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 | updated_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED on update CURRENT_TIMESTAMP) |
 
@@ -305,3 +340,5 @@ Contas de usuário, com papel (user, professional, admin).
 - **Consultas parametrizadas** (placeholders nomeados do mysql2) em todos os acessos — previnem SQL Injection.
 - **`resources.external_url`** (600 caracteres) guarda o link da fonte original: o sistema indica materiais de terceiros sem copiá-los (direitos autorais).
 - **`users.role`** (ENUM) sustenta o controle de acesso por papel (RBAC).
+- **Migrações só aditivas** (007 a 011): cada uma acrescenta colunas ou tabelas, é idempotente e tem um `-desfazer`. O código funciona com bancos que ainda não as receberam (com o recurso correspondente desligado).
+- **Avaliações da IA sem conteúdo**: `ai_ratings` guarda só a nota; apagar a conversa mantém uma contagem anônima e excluir a conta apaga as avaliações.

@@ -1,0 +1,2 @@
+Folhas de estilo antigas, substituídas por frontend/css/conect-v12.css (veja a linha 3 daquele arquivo).
+Nenhuma página as carregava. Guardadas aqui só como histórico; a pasta docs/ não é publicada no Vercel.

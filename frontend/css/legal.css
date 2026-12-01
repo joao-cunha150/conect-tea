@@ -1,0 +1,18 @@
+/* Páginas de Política de Privacidade e Termos de Uso: documento de leitura confortável, com os tokens do design system. */
+.lg-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  max-width: calc(var(--page-w) + 2 * var(--pad-page-x)); margin: 0 auto; padding: 18px var(--pad-page-x) 0; }
+.lg-top a.lg-brand { display: inline-flex; color: var(--ink); text-decoration: none; }
+.lg-doc { max-width: 760px; }
+.lg-doc .lg-resumo { border: 1px solid var(--border); border-radius: 18px; padding: 18px 22px; margin: 0 0 28px; background: var(--brand-soft); }
+.lg-doc .lg-resumo h2 { margin-top: 0; }
+.lg-doc h2 { font-size: 1.25rem; margin: 32px 0 10px; color: var(--ink); scroll-margin-top: 24px; }
+.lg-doc h3 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--ink); }
+.lg-doc p, .lg-doc li { color: var(--ink-soft); line-height: var(--lh-body); }
+.lg-doc ul { padding-left: 1.2em; display: grid; gap: 6px; }
+.lg-doc table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: .95rem; }
+.lg-doc th, .lg-doc td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--ink-soft); }
+.lg-doc th { color: var(--ink); }
+.lg-tabela { overflow-x: auto; }
+.lg-toc { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 8px; padding: 0; list-style: none; }
+.lg-data { font-size: .9rem; color: var(--ink-faint); }
+.lg-pend { border-left: 4px solid var(--amber); padding: 8px 12px; background: var(--accent-soft); border-radius: 8px; }

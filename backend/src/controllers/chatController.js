@@ -3,6 +3,20 @@ const messageModel = require('../models/messageModel');
 const resourceModel = require('../models/resourceModel');
 const { geminiChat, toHttpError } = require('../services/aiService');
 const v = require('../utils/validators');
+const { idsCitados, anexarMateriais } = require('../services/citacoes');
+const aiRatingModel = require('../models/aiRatingModel');
+
+// Junta a avaliação (👍/👎) desta pessoa a cada resposta da IA. ratingsAvailable = false antes da migração 011
+// (o chat então não mostra os botões). Falha ao ler as avaliações nunca impede de mostrar a conversa.
+async function comAvaliacoes(userId, mensagens) {
+  let mapa = null;
+  try { mapa = await aiRatingModel.forMessages(userId, mensagens.filter((m) => m.role === 'assistant').map((m) => m.id)); }
+  catch (e) { console.error('[avaliacoes] não foi possível ler:', e.code || e.message); }
+  return {
+    ratingsAvailable: mapa !== null,
+    messages: mensagens.map((m) => (m.role === 'assistant' ? { ...m, rating: (mapa && mapa[Number(m.id)]) || null } : m)),
+  };
+}
 
 async function listConversations(req, res, next) {
   try { res.json({ conversations: await conversationModel.listByUser(req.user.id) }); } catch (err) { next(err); }
@@ -25,7 +39,7 @@ async function getMessages(req, res, next) {
   try {
     const conversation = await conversationModel.findById(req.params.id, req.user.id);
     if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
-    res.json({ conversation, messages: await messageModel.listByConversation(req.params.id) });
+    res.json({ conversation, ...(await comAvaliacoes(req.user.id, await anexarMateriais(await messageModel.listByConversation(req.params.id)))) });
   } catch (err) { next(err); }
 }
 
@@ -54,25 +68,75 @@ async function sendMessage(req, res, next) {
 
     const userMsgId = await messageModel.add(conversation.id, 'user', content.trim());
     const history = await messageModel.listByConversation(conversation.id);
-    let aiReply;
+    let aiReply, resources = [];
     try {
       // materiais REAIS da Biblioteca que combinam com a pergunta (a IA só pode citar estes)
-      const resources = await resourceModel.suggestForText(content, 4).catch(() => []);
+      resources = await resourceModel.suggestForText(content, 4).catch(() => []);
       aiReply = await geminiChat(history.map((m) => ({ role: m.role, content: m.content })), { resources });
     } catch (aiErr) {
       // Falha honesta: nada de resposta pronta. Remove a pergunta recém-salva para o usuário poder reenviar sem duplicar.
       await messageModel.remove(userMsgId, conversation.id).catch(() => {});
       throw toHttpError(aiErr);
     }
-    await messageModel.add(conversation.id, 'assistant', aiReply);
+    const citados = idsCitados(aiReply, resources);   // só os materiais que a resposta citou pelo título viram links
+    const respostaId = await messageModel.add(conversation.id, 'assistant', aiReply, citados);
     await conversationModel.touch(conversation.id);
 
     if (history.length === 1) {
       const autoTitle = content.trim().slice(0, 40) + (content.trim().length > 40 ? '…' : '');
       await conversationModel.rename(conversation.id, req.user.id, autoTitle);
     }
-    res.json({ messages: await messageModel.listByConversation(conversation.id) });
+    // { [respostaId]: citados } garante os links da resposta nova mesmo antes da migração 009 (sem a coluna sources)
+    res.json(await comAvaliacoes(req.user.id, await anexarMateriais(await messageModel.listByConversation(conversation.id), { [respostaId]: citados })));
   } catch (err) { next(err); }
 }
 
-module.exports = { listConversations, createConversation, getMessages, renameConversation, deleteConversation, sendMessage };
+// POST /chat/conversations/:id/messages/:messageId/regenerate
+async function regenerateMessage(req, res, next) {
+  try {
+    const conversation = await conversationModel.findById(req.params.id, req.user.id);
+    if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
+    const all = await messageModel.listByConversation(conversation.id);
+    const index = all.findIndex((m) => Number(m.id) === Number(req.params.messageId));
+    if (index < 0 || all[index].role !== 'assistant') return res.status(404).json({ error: 'Resposta não encontrada.' });
+    const before = all.slice(0, index).filter((m) => m.role === 'user' || m.role === 'assistant');
+    const lastUser = [...before].reverse().find((m) => m.role === 'user');
+    if (!lastUser) return res.status(400).json({ error: 'Não há pergunta para responder de novo.' });
+    let reply, resources = [];
+    try {
+      resources = await resourceModel.suggestForText(lastUser.content, 4).catch(() => []);
+      reply = await geminiChat(before.map((m) => ({ role: m.role, content: m.content })), { resources });
+    } catch (aiErr) { throw toHttpError(aiErr); }   // falhou: a resposta anterior continua salva, intacta
+    const citados = idsCitados(reply, resources);
+    await messageModel.updateContent(all[index].id, conversation.id, reply, citados);
+    await aiRatingModel.clearForMessage(all[index].id);   // a nota antiga era sobre o texto que acabou de ser trocado
+    await conversationModel.touch(conversation.id);
+    res.json(await comAvaliacoes(req.user.id, await anexarMateriais(await messageModel.listByConversation(conversation.id), { [all[index].id]: citados })));
+  } catch (err) { next(err); }
+}
+
+// PUT /chat/conversations/:id/messages/:messageId/rating  { rating: 'up' | 'down' | null, reason? }
+// Só a dona da conversa avalia, e só respostas da IA. Não recebe nem grava texto: o motivo é de uma lista fechada.
+async function rateMessage(req, res, next) {
+  try {
+    const body = v.isPlainObject(req.body) ? req.body : {};
+    const valor = { up: 1, down: -1 }[body.rating];
+    if (valor === undefined && body.rating !== null) return res.status(400).json({ error: 'Avaliação inválida: use "up", "down" ou null.' });
+    let reason = null;
+    if (body.reason !== undefined && body.reason !== null && body.reason !== '') {
+      if (valor !== -1) return res.status(400).json({ error: 'O motivo só vale para "não ajudou".' });
+      if (!aiRatingModel.REASONS.includes(body.reason)) return res.status(400).json({ error: 'Motivo inválido.' });
+      reason = body.reason;
+    }
+    const conversation = await conversationModel.findById(req.params.id, req.user.id);
+    if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
+    const msg = (await messageModel.listByConversation(conversation.id)).find((m) => Number(m.id) === Number(req.params.messageId));
+    if (!msg || msg.role !== 'assistant') return res.status(404).json({ error: 'Resposta não encontrada.' });
+    const cited = String(msg.sources || '').split(',').filter((x) => /^\d+$/.test(x)).length;
+    const gravou = await aiRatingModel.set(req.user.id, msg.id, { rating: valor || 0, reason, cited });
+    if (!gravou) return res.status(503).json({ error: 'A avaliação das respostas ainda não está disponível neste servidor.' });
+    res.json({ messageId: Number(msg.id), rating: valor ? { rating: valor, reason } : null });
+  } catch (err) { next(err); }
+}
+
+module.exports = { listConversations, createConversation, getMessages, renameConversation, deleteConversation, sendMessage, regenerateMessage, rateMessage };

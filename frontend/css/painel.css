@@ -193,3 +193,11 @@
 :root[data-comfort='calm'] .pn-spectrum a:hover i, :root[data-comfort='minimal'] .pn-spectrum a:hover i, html.reduce-motion .pn-spectrum a:hover i { transform: none; }
 :root[data-comfort='calm'] .pn-btn-primary, :root[data-comfort='minimal'] .pn-btn-primary { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .pn-bar i, .pn-check, .pn-spectrum a i, .pn-btn, .pn-open, .pn-next { transition: none !important; } .pn-spectrum a:hover i { transform: none !important; } }
+
+/* Celular: a faixa tem 15 temas e, com 28 px mínimos cada, ficava mais larga que a tela (a página inteira passava
+   a rolar para o lado e a barra de navegação inferior saía do lugar). Em telas estreitas ela quebra em linhas,
+   mantendo a proporção de cada tema na linha e alvos de toque de 44 px. */
+@media (max-width: 640px) {
+  .pn-spectrum { flex-wrap: wrap; row-gap: 10px; }
+  .pn-spectrum a { min-width: 44px; }
+}

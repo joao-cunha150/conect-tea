@@ -12,16 +12,15 @@ Abra `frontend/index.html` com o **Live Server**. Entre com `demo@conecttea.loca
 mysql -u root -p < backend/database/banco-completo.sql
 
 # 2. Configurar
-cd backend
-copy .env.example .env        # Windows  (Linux/Mac: cp)
+copy backend.env.example backend.env        # Windows  (Linux/Mac: cp)
 #   preencha DB_USER, DB_PASSWORD, JWT_SECRET e (opcional) GEMINI_API_KEY
 
 # 3. Rodar
-npm install
+npm install                   # na RAIZ do projeto (as dependências ficam só lá)
 npm start                     # abre http://localhost:3333  (site + API)
 
 # 4. Testar
-npm test                      # 41 testes (com a API rodando)
+npm test                      # 110 testes (com a API rodando; veja o README para a IA simulada)
 ```
 Contas de teste: `admin@conecttea.local` / `admin123` · `demo@conecttea.local` / `123456` · `profissional@conecttea.local` / `123456`.
 

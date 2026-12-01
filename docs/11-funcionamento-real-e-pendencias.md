@@ -2,6 +2,25 @@
 
 Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verdade** do que **ainda não foi testado** ou **depende de credenciais/serviços externos**.
 
+## 0. Situação na versão 2.0 (revisão de 01/12/2026)
+
+**Testado de verdade, em banco MySQL isolado (nunca no banco real) e no Chrome:**
+- 152 testes automatizados em 9 arquivos (`npm test`), no **Node 22** (versão oficial do projeto);
+- 87 verificações de página (29 páginas em computador, tablet e celular) e 75 verificações de fluxo pela tela;
+- os dois instaladores (`banco-completo.sql` e `banco-completo-nuvem.sql`): estrutura idêntica, 21 tabelas, 393 materiais com metadados;
+- migrações 010 e 011 aplicadas, reaplicadas e desfeitas em bancos de teste, com o conteúdo conferido por checksum; o site funciona também em bancos **sem** elas;
+- travas de produção (`NODE_ENV=production` **ou** Vercel): JWT forte, contas `@conecttea.local` bloqueadas, atalhos e endereços de teste ignorados (`backend/tests/producao.test.js`);
+- `npm audit --omit=dev`: **0 vulnerabilidades** de produção.
+
+**Ainda depende de simulação (não é integração real):**
+- **Conect IA na versão 2.0:** os testes usam o Gemini **simulado** (`backend/tests/support/gemini-simulado.js`). A última conversa com o Gemini real foi a de 22/11 (seção 1). Avaliação 👍/👎 e links dos materiais citados ainda não foram vistos com respostas reais.
+- **E-mails (Resend):** recuperação de senha e aviso do Modo crise nunca foram enviados de verdade; os testes confirmam só o comportamento sem provedor configurado.
+- **Vercel e banco em nuvem:** o modo produção foi simulado localmente; ainda não houve deploy.
+
+**Pendências antes de publicar** (detalhes em `docs/13-deploy-vercel.md`): backup e migrações **007 a 011** no banco real; variáveis do Vercel; teste real da IA e dos e-mails; e-mail de contato e revisão jurídica das páginas de Privacidade e Termos.
+
+> As seções abaixo são o registro da revisão de 22/11/2026 e foram mantidas como histórico.
+
 ## 1. Conect IA
 
 **Testado de verdade (provedor real, Google Gemini, modelo `gemini-3.1-flash-lite`):** `backend/scripts/testar-ia.js` fez 4 perguntas reais e recebeu 4 respostas (2 a 5 segundos cada). Resultados:
@@ -43,7 +62,8 @@ Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verda
 ## 3. Biblioteca
 
 - 107 materiais originais intactos (`catalog.js` com o mesmo hash).
-- **53 materiais novos** em `frontend/js/catalog-ampliado.js` (total 160), todos com link aberto e conferido em 22/11/2026, fonte e autoria registradas e resumo original. Distribuição: 29 artigos, 7 vídeos, 6 PDFs, 5 livros, 3 cartilhas, 3 podcasts.
+- (Hoje a Biblioteca tem **393 materiais** em 15 temas: migrações 002 a 004 e catálogos `catalog-ampliado*.js`; os metadados dos filtros estão no banco desde a migração 010.)
+- **53 materiais novos** em `frontend/js/catalog-ampliado.js` (total 160 na época), todos com link aberto e conferido em 22/11/2026, fonte e autoria registradas e resumo original. Distribuição: 29 artigos, 7 vídeos, 6 PDFs, 5 livros, 3 cartilhas, 3 podcasts.
 - Para o banco real: `backend/database/migracoes/002-biblioteca-ampliada.sql` (só `INSERT`, idempotente) e `002-biblioteca-ampliada-desfazer.sql`. **Não foi executada.** Faça backup antes.
 - Ao verificar os 107 originais, vários links não puderam ser abertos **a partir deste computador** (eduCAPES: falha de conexão; Introvertendo e Inspirados pelo Autismo: bloqueiam robôs com HTTP 406; OPAS: HTTP 502 no momento). Isso não prova que estejam quebrados: abra-os no navegador. `node scripts/verificar-links.js` repete o teste.
 
@@ -52,10 +72,12 @@ Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verda
 | Item | O que falta | Onde |
 |---|---|---|
 | IA no Vercel | `GEMINI_API_KEY` (e opcionalmente `GEMINI_MODEL`) nas variáveis de ambiente | Vercel › Settings › Environment Variables |
-| E-mail de recuperação de senha | conta no Resend (ou similar), `RESEND_API_KEY`, `MAIL_FROM` (remetente verificado) e `APP_URL` | variáveis de ambiente |
-| Banco de produção | rodar `002-biblioteca-ampliada.sql` | MySQL de produção, com backup |
-| Limite de requisições distribuído | o limitador é em memória por instância (no Vercel o limite efetivo pode ser maior); para proteção total use Redis/Upstash | decisão futura |
-| CSP (Content-Security-Policy) | páginas usam scripts embutidos; uma política rígida exige refatorar | decisão futura |
+| E-mails (recuperação de senha e aviso do Modo crise) | conta no Resend com domínio verificado, `RESEND_API_KEY`, `MAIL_FROM` (e opcionalmente `CRISIS_MAIL_FROM`) e `APP_URL` | variáveis de ambiente |
+| Banco de produção | aplicar as migrações **007, 008, 009, 010 e 011**, em ordem, sempre com backup antes | MySQL de produção — veja `docs/13-deploy-vercel.md` |
+| Páginas legais | e-mail oficial de contato e revisão jurídica de `privacidade.html` e `termos.html` | equipe do projeto |
+| Conexão com o Aiven | certificado da CA do Aiven em `DB_SSL_CA` (obrigatório) | Vercel › Settings › Environment Variables |
+
+> Resolvidos em 01/12/2026 (antes estavam nesta lista): **limite de requisições distribuído** — no Vercel a contagem fica no banco (tabela `rate_limits`, migração 007) e vale para todas as instâncias; **CSP** — os scripts embutidos foram movidos para arquivos e o site usa `script-src 'self'` (`vercel.json`).
 
 ## 5. Como rodar o teste completo localmente (sem tocar na produção)
 

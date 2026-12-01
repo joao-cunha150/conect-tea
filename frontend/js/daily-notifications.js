@@ -148,5 +148,15 @@ const ConectDaily = (() => {
     try { const keep = {}; Object.keys(cache).sort().slice(-30).forEach((k2) => { keep[k2] = cache[k2]; }); localStorage.setItem(cacheKey, JSON.stringify(keep)); } catch (_) { /* ok */ }
     return out;
   }
-  return { items, markUsed, forDay, KINDS, enabled, _pool: POOL, _tools: TOOLS };
+  // O catálogo da Biblioteca é carregado sob demanda (js/catalog-loader.js). Ele só faz falta se algum dia da lista
+  // ainda não foi calculado (os dias já mostrados ficam guardados e não mudam).
+  function precisaCatalogo(user) {
+    if (!enabled() || !user || typeof CATALOG_RESOURCES !== 'undefined') return false;
+    const today = localDay();
+    const first = Math.min(today, Number(localStorage.getItem(firstKey(user.id))) || today);
+    const cache = readJSON(`conectTea:dailyCache:${user.id}`, {});
+    for (let n = today; n >= Math.max(first, today - (HISTORY_DAYS - 1)); n--) if (!cache[dayStamp(n)]) return true;
+    return false;
+  }
+  return { items, markUsed, forDay, precisaCatalogo, KINDS, enabled, _pool: POOL, _tools: TOOLS };
 })();

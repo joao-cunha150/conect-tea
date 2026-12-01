@@ -7,15 +7,15 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/acesso.css?v=6" />
 <link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0A0D14" />
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body class="ac">
@@ -59,8 +59,9 @@
             </div>
           </div>
           <div class="ac-meter" id="ac-meter" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Digite uma senha</b></div>
-          <p class="ac-hint" id="pw-hint">Use pelo menos 6 caracteres. <span id="ac-match" role="status" aria-live="polite"></span></p>
+          <p class="ac-hint" id="pw-hint">Use pelo menos 8 caracteres, com letras e números. <span id="ac-match" role="status" aria-live="polite"></span></p>
           <button class="ac-btn" type="submit" id="submit-btn">Criar conta</button>
+          <p class="ac-hint" id="legal-hint">Ao criar a conta, você concorda com os <a href="termos.html">Termos de uso</a> e com a <a href="privacidade.html">Política de privacidade</a>.</p>
         </form>
         <p class="ac-switch">Já tem uma conta? <a href="entrar.html">Entrar</a></p>
       </section>
@@ -82,42 +83,15 @@
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/scene3d.js?v=1"></script>
   <script src="js/brand.js?v=6"></script>
-  <script src="js/acesso.js?v=2"></script>
-  <script src="js/catalog.js?v=1"></script>
-  <script src="js/catalog-ampliado.js?v=1"></script>
-  <script src="js/catalog-ampliado-2.js?v=1"></script>
-  <script src="js/catalog-ampliado-3.js?v=3"></script>
-  <script src="js/api.js?v=9"></script>
+  <script src="js/acesso.js?v=20261201"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
   <script src="js/auth.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script>
-    redirectIfLoggedIn();
-    Acesso.init();
-
-    document.getElementById('register-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert('alert-box');
-      const password = document.getElementById('password').value;
-      const confirm = document.getElementById('confirm').value;
-      if (password !== confirm) return showAlert('alert-box', 'error', 'As senhas não coincidem.');
-      if (password.length < 6) return showAlert('alert-box', 'error', 'A senha deve ter pelo menos 6 caracteres.');
-
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Criando conta…';
-      try {
-        await register(document.getElementById('name').value, document.getElementById('email').value, password);
-        location.href = 'painel.html';
-      } catch (err) {
-        showAlert('alert-box', 'error', err.message || 'Não foi possível criar sua conta.');
-        btn.disabled = false;
-        btn.textContent = 'Criar conta';
-      }
-    });
-  </script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/inline/cadastro.js?v=1"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

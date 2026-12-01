@@ -6,15 +6,16 @@
 <title>Identidade visual — Conect TEA</title>
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/marca.css?v=5" />
 <meta name="theme-color" content="#040B1E" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body class="mk-body">
-  <main class="mk" id="main">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <main class="mk" id="main" tabindex="-1">
     <header class="mk-hero">
       <span class="mk-eyebrow">Identidade visual · versão 5</span>
       <h1>A peça que <em>liga</em> pessoas</h1>
@@ -85,25 +86,8 @@
   </main>
   <script src="js/theme.js?v=3"></script>
   <script src="js/access.js?v=1"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/brand.js?v=6"></script>
-  <script>
-    const B = ConectBrand, $ = (id) => document.getElementById(id);
-    const big = (html, cls, px) => html.replace(`<i class="${cls}">`, `<i class="${cls}" style="font-size:${px}px">`);
-    $('v-h-l').innerHTML = big(B.lockup({ mode: 'light', detail: true }), 'cb-lock', 30);
-    $('v-h-d').innerHTML = big(B.lockup({ mode: 'dark', detail: true }), 'cb-lock', 30);
-    $('v-s-l').innerHTML = big(B.stacked({ mode: 'light', detail: true }), 'cb-stack', 26);
-    $('v-s-d').innerHTML = big(B.stacked({ mode: 'dark', detail: true }), 'cb-stack', 26);
-    const app = (px, small) => B.appIcon({ small }).replace('width="512" height="512"', `width="${px}" height="${px}"`);
-    $('v-app').innerHTML = app(150, false);
-    $('v-m-l').innerHTML = B.mark(120, 'x', { mode: 'light' });
-    $('v-m-d').innerHTML = B.mark(120, 'x', { mode: 'dark' });
-    $('v-m-m').innerHTML = B.mark(120, 'x', { mode: 'mono' });
-    const sizes = [96, 64, 40, 32, 24, 16];
-    const row = (mode) => sizes.map((s) => `<span class="mk-sz"><span>${B.mark(s, 'x', { mode, links: s >= 32 })}</span><small>${s}px</small></span>`).join('')
-      + `<span class="mk-sz"><span>${app(32, true)}</span><small>favicon 32</small></span><span class="mk-sz"><span>${app(16, true)}</span><small>favicon 16</small></span>`;
-    $('sizes-l').innerHTML = row('light'); $('sizes-d').innerHTML = row('dark');
-    $('fav-d').innerHTML = app(16, true); $('fav-l').innerHTML = app(16, true);
-  </script>
+  <script src="js/inline/marca.js?v=1"></script>
 </body>
 </html>

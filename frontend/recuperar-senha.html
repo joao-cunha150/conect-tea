@@ -7,15 +7,15 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/acesso.css?v=6" />
 <link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0A0D14" />
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body class="ac">
@@ -52,43 +52,14 @@
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/scene3d.js?v=1"></script>
   <script src="js/brand.js?v=6"></script>
-  <script src="js/acesso.js?v=2"></script>
-  <script src="js/catalog.js?v=1"></script>
-  <script src="js/catalog-ampliado.js?v=1"></script>
-  <script src="js/catalog-ampliado-2.js?v=1"></script>
-  <script src="js/catalog-ampliado-3.js?v=3"></script>
-  <script src="js/api.js?v=9"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script>
-    Acesso.init();
-
-    document.getElementById('forgot-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert('alert-box');
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Enviando…';
-      try {
-        const data = await api.post('/auth/forgot-password', { email: document.getElementById('email').value });
-        // Honestidade: se o servidor não tem e-mail configurado, avisa em vez de prometer uma mensagem que não vai chegar.
-        if (data.mailConfigured === false && !data.devToken) showAlert('alert-box', 'error', 'O envio de e-mail ainda não está ativo neste servidor, então nenhuma mensagem será enviada. Fale com o administrador do Conect TEA para ativar o envio ou redefinir sua senha.');
-        else showAlert('alert-box', 'success', data.message);
-        if (data.devToken) {
-          const hint = document.getElementById('dev-token-hint');
-          hint.style.display = 'block';
-          hint.innerHTML = `Modo desenvolvimento — <a href="redefinir-senha.html?token=${data.devToken}">redefinir agora</a>`;
-        }
-      } catch (err) {
-        showAlert('alert-box', 'error', err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Enviar instruções';
-      }
-    });
-  </script>
+  <script src="js/acesso.js?v=20261201"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/inline/recuperar-senha.js?v=1"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

@@ -11,6 +11,8 @@
   renderTopNav(user, 'biblioteca');
 
   const canManage = user.role === 'admin' || user.role === 'professional';
+  // Editar: o admin edita tudo; o profissional só os materiais que ele mesmo cadastrou (a API confere o mesmo).
+  const canEdit = (r) => !!r && (user.role === 'admin' || (user.role === 'professional' && r.author_id != null && Number(r.author_id) === Number(user.id)));
   const $ = (id) => document.getElementById(id);
   const PAGE = 24;
   const esc = escapeHtml;
@@ -47,7 +49,20 @@
   const nUrl = (u) => { u = String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, ''); if (/^(youtube\.com\/watch|youtu\.be\/)/.test(u)) { const m = u.match(/[?&]v=([\w-]{6,})/) || u.match(/youtu\.be\/([\w-]{6,})/); return 'yt:' + (m ? m[1] : u); } return u.replace(/[?#].*$/, '').replace(/\/+$/, ''); };
   const nTit = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const metaCache = new Map();
-  const metaOf = (r) => { if (!metaCache.has(r.id)) metaCache.set(r.id, META[r.external_url ? nUrl(r.external_url) : 'T:' + nTit(r.title)] || null); return metaCache.get(r.id); };
+  // Metadados vêm do BANCO quando ele já tem as colunas meta_* (migração 010) — inclusive de materiais novos cadastrados
+  // no admin. Sem a migração (ou no modo demonstração), vêm de frontend/js/catalog-meta.js, como antes.
+  const metaDoBanco = (r) => {
+    if (!r.meta_audiences && !r.meta_age && !r.meta_stage && !r.meta_institution && !r.meta_language && !r.meta_free) return null;
+    return { aud: String(r.meta_audiences || '').split(',').filter(Boolean), age: r.meta_age || 'todas', stage: r.meta_stage || 'todas',
+      inst: r.meta_institution || '', lang: r.meta_language || 'pt', free: !!Number(r.meta_free) };
+  };
+  const metaOf = (r) => {
+    if (!metaCache.has(r.id)) {
+      const doBanco = Object.prototype.hasOwnProperty.call(r, 'meta_audiences');
+      metaCache.set(r.id, doBanco ? metaDoBanco(r) : (META[r.external_url ? nUrl(r.external_url) : 'T:' + nTit(r.title)] || null));
+    }
+    return metaCache.get(r.id);
+  };
   // Origem (por quem publica o link) e idioma: calculados dos dados do próprio material, sem classificação inventada.
   const ORIGINS = { publico: 'Órgãos públicos e de saúde', universidade: 'Universidades e pesquisa', organizacao: 'Organizações e institutos', midia: 'Vídeos, podcasts e mídia', conect: 'Conteúdo do Conect TEA' };
   const LANGS = { 'português': 'Português', 'inglês': 'Inglês', espanhol: 'Espanhol' };
@@ -268,7 +283,7 @@
         </div>
       </div>
       <div class="bb-acts">
-        ${canManage ? `<button type="button" class="bb-ibtn bb-edit" data-edit="${r.id}" aria-label="Editar: ${titleRaw}">${ICONS.pencil}</button>` : ''}
+        ${canEdit(r) ? `<button type="button" class="bb-ibtn bb-edit" data-edit="${r.id}" aria-label="Editar: ${titleRaw}">${ICONS.pencil}</button>` : ''}
         <button type="button" class="bb-ibtn bb-fav" data-fav-toggle="${r.id}" aria-pressed="${fav}" aria-label="${fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}: ${titleRaw}">${heart}</button>
       </div>
       <div class="bb-body">
@@ -459,6 +474,7 @@
   async function reload() {
     const [data, favs] = await Promise.all([api.get('/resources?limit=500'), api.get('/favorites')]);
     everything = data.resources; favIds = new Set(favs.favorites.map((f) => f.id));
+    metaCache.clear();   // metadados podem ter sido editados no formulário
     buildIndex();
     $('bb-total').textContent = everything.length;
     $('bb-total-label').textContent = `materiais em ${new Set(everything.map((r) => r.category_slug)).size} temas`;
@@ -560,8 +576,8 @@
       return;
     }
     const edit = e.target.closest('[data-edit]');
-    if (edit && canManage) {
-      const resource = everything.find((r) => r.id === Number(edit.dataset.edit));
+    const resource = edit ? everything.find((r) => r.id === Number(edit.dataset.edit)) : null;
+    if (edit && canEdit(resource)) {
       openResourceFormModal(resource, { onSaved: reload, isAdmin: user.role === 'admin' });
     }
   });

@@ -19,7 +19,24 @@ function renderTopNav(user, activePage) {
   const sbGet = () => { try { if (localStorage.getItem(SB_KEY) === 'rail') return 'rail'; } catch (_) { /* sem armazenamento */ } return window.innerWidth < SB_AUTO_W ? 'rail' : 'open'; };
   const sbSet = (v) => { try { localStorage.setItem(SB_KEY, v); } catch (_) { /* sem armazenamento: vale só nesta página */ } document.documentElement.setAttribute('data-sb', v); };
   document.documentElement.setAttribute('data-sb', sbGet());
-  const totalBiblioteca = typeof CATALOG_RESOURCES !== 'undefined' ? CATALOG_RESOURCES.length : 0;
+  // Número de materiais ao lado de "Biblioteca": o catálogo é carregado sob demanda (js/catalog-loader.js), então vale o último
+  // total guardado neste navegador; sem ele, o número aparece assim que o catálogo carregar em segundo plano.
+  const totalBiblioteca = window.ConectCatalogo ? ConectCatalogo.total() : (typeof CATALOG_RESOURCES !== 'undefined' ? CATALOG_RESOURCES.length : 0);
+
+  // "Pular para o conteúdo": primeiro item do Tab em todas as páginas com o menu (pula o menu lateral e o topo).
+  // Usa o id que o <main> já tiver (ou cria um) e não duplica se a página já tiver um link desses.
+  (() => {
+    const main = document.querySelector('main');
+    if (!main || document.querySelector('.skip-link, .ac-skip, .lp-skip')) return;
+    if (!main.id) main.id = 'conteudo-principal';
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');   // permite receber o foco ao pular
+    const pular = document.createElement('a');
+    pular.className = 'skip-link';
+    pular.href = '#' + main.id;
+    pular.textContent = 'Pular para o conteúdo';
+    pular.addEventListener('click', (ev) => { ev.preventDefault(); main.focus(); main.scrollIntoView(); });
+    document.body.prepend(pular);
+  })();
 
   el.innerHTML = `
     <aside class="sb" aria-label="Menu lateral">
@@ -32,7 +49,7 @@ function renderTopNav(user, activePage) {
           <span>Principal</span>
           <a href="painel.html" class="sb-link ${cls('painel')}" data-tip="Início">${ICONS.home || ICONS.compass}<span>Início</span></a>
           <a href="explorar.html" class="sb-link ${cls('explorar')}" data-tip="Explorar">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
-          <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}" data-tip="Biblioteca">${ICONS.bookOpen}<span>Biblioteca</span>${totalBiblioteca ? `<em class="sb-n" data-count="biblioteca" aria-label="${totalBiblioteca} materiais">${totalBiblioteca}</em>` : ''}</a>
+          <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}" data-tip="Biblioteca">${ICONS.bookOpen}<span>Biblioteca</span><em class="sb-n" data-count="biblioteca"${totalBiblioteca ? ` aria-label="${totalBiblioteca} materiais"` : ' hidden'}>${totalBiblioteca || ''}</em></a>
           <a href="chat.html" class="sb-link ${cls('chat')}" data-tip="Chat com IA">${ICONS.messageCircle}<span>Chat com IA</span><em class="sb-n" data-count="chat" hidden></em></a>
         </div>
         <div class="sb-group">
@@ -48,6 +65,7 @@ function renderTopNav(user, activePage) {
           <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}" data-tip="Configurações">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
           <a href="ajuda.html" class="sb-link ${cls('ajuda')}" data-tip="Central de ajuda">${ICONS.helpCircle || ICONS.lightbulb}<span>Central de ajuda</span></a>
           <a href="opiniao.html" class="sb-link ${cls('opiniao')}" data-tip="Opinião">${ICONS.messageSquare}<span>Opinião</span></a>
+          ${['admin', 'professional'].includes(user.role) ? `<a href="publicacoes.html" class="sb-link ${cls('publicacoes')}" data-tip="Minhas publicações">${ICONS.pencil}<span>Minhas publicações</span></a>` : ''}
           ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}" data-tip="Administração">${ICONS.shield}<span>Administração</span></a>` : ''}
         </div>
       </nav>
@@ -62,7 +80,7 @@ function renderTopNav(user, activePage) {
     </aside>
     <header class="tb">
       <div class="tb-inner">
-        <a href="painel.html" class="tb-brand">${ConectBrand.lockup()}</a>
+        <a href="painel.html" class="tb-brand" aria-label="Conect TEA, ir para o Início">${ConectBrand.lockup()}</a>
         <button class="tb-search" id="btn-global-search" type="button" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}<span>Pesquisar no Conect TEA…</span></button>
         <div class="tb-actions">
           <span class="tb-comfort" id="tb-comfort"></span>
@@ -106,6 +124,7 @@ function renderTopNav(user, activePage) {
           <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
           <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
           <a href="configuracoes-perfil.html" class="${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
+          ${['admin', 'professional'].includes(user.role) ? `<a href="publicacoes.html" class="${cls('publicacoes')}">${ICONS.pencil}<span>Minhas publicações</span></a>` : ''}
           ${user.role === 'admin' ? `<a href="admin.html" class="${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
           <button type="button" class="mb-sos" id="btn-crisis-sheet">${ICONS.lifebuoy}<span>Modo crise</span></button>
         </div>
@@ -259,7 +278,12 @@ function renderTopNav(user, activePage) {
     dot.style.display = enabled && notificationItems().some(n=>!n.read) ? 'block' : 'none';
   }
 
-  function openNotifications() {
+  function openNotifications(jaCarregou) {
+    // Sugestão do dia de material da Biblioteca: se faltar o catálogo, carrega antes de abrir (uma vez; se falhar, abre sem ele).
+    if (jaCarregou !== true && window.ConectCatalogo && !ConectCatalogo.pronto() && typeof ConectDaily !== 'undefined' && ConectDaily.precisaCatalogo && ConectDaily.precisaCatalogo(user)) {
+      ConectCatalogo.carregar().catch(() => {}).then(() => openNotifications(true));
+      return;
+    }
     closeExperienceOverlays();
     const items = notificationItems();
     const overlay = document.createElement('div');
@@ -303,6 +327,10 @@ function renderTopNav(user, activePage) {
   window.addEventListener('conect:notif-pref', syncNotificationDot); // a tela de Preferências avisa quando o usuário liga/desliga
   syncNotificationDot();
   syncFromServer();
+  // Catálogo em segundo plano, só se fizer falta (total do menu desconhecido ou sugestão do dia ainda não calculada).
+  if (window.ConectCatalogo && !ConectCatalogo.pronto() && (!ConectCatalogo.total() || (typeof ConectDaily !== 'undefined' && ConectDaily.precisaCatalogo && ConectDaily.precisaCatalogo(user)))) {
+    ConectCatalogo.quandoOcioso(() => ConectCatalogo.carregar().then(syncNotificationDot).catch(() => {}));
+  }
   // ajuda: leva à categoria da página em que a pessoa está
   const helpBtn = document.getElementById('btn-help');
   if (helpBtn) helpBtn.href = 'ajuda.html?de=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);

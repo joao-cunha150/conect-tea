@@ -163,3 +163,9 @@ mark.ay-hit { background: color-mix(in srgb, var(--accent) 28%, transparent); co
 
 /* ---------- menu lateral: com mais itens, rola em telas baixas em vez de cortar ---------- */
 .sb > nav, aside.sb nav[aria-label='Navegação principal'] { overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+
+/* Minhas publicações e administração: selo de situação do material e amostra de cor dos temas. */
+.pub-sit { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); white-space: nowrap; }
+.pub-sit.is-pub { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pub-sit.is-draft { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.tema-cor { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 8px; border: 1px solid var(--border); }

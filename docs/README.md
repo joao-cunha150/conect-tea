@@ -19,6 +19,7 @@
 | [05 · API](05-api.md) | Rotas e permissões. *Gerado das rotas* por `scripts/gerar-docs-tecnicos.js`. |
 | [10 · Segurança e acessibilidade](10-seguranca-acessibilidade.md) | Decisões e práticas. |
 | [14 · Conect IA (Gemini)](14-conect-ia-gemini.md) | Configuração, funcionamento e limites da IA. |
+| [15 · Backup do banco](15-backup.md) | Rotina segura de backup: quando fazer, como guardar (criptografado), testar e restaurar. |
 
 ## Qualidade e histórico
 | Documento | Conteúdo |

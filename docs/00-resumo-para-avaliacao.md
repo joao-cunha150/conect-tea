@@ -11,9 +11,9 @@ Cada ponto levantado e **onde está a evidência**.
 
 ## Como conferir em 5 minutos
 1. `mysql -u root -p < backend/database/banco-completo.sql`
-2. `cd backend && copy .env.example .env && npm install && npm start`
+2. `npm install` (na raiz) e depois `copy backend.env.example backend.env` (preencha `DB_*` e `JWT_SECRET`) e `npm start`
 3. Abrir `http://localhost:3333` → entrar com `admin@conecttea.local` / `admin123`.
-4. Em outro terminal: `cd backend && npm test` → **41 aprovados**.
+4. Em outro terminal: `npm test` → **110 testes** (versão de 01/12/2026; para o chat, suba antes o Gemini simulado: `npm run gemini:simulado` — veja o README).
 5. Abrir `docs/screenshots/` para ver as telas e `docs/06-kanban.md` para o planejamento.
 
 ## Pendências assumidas

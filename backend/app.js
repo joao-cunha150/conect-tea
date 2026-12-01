@@ -1,8 +1,9 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });   // sempre backend/.env, de qualquer pasta
 const express = require('express');
 const cors = require('cors');
 
 const { notFound, errorHandler } = require('./src/middlewares/error');
+const { API_CSP, COMMON_HEADERS, corsOptions } = require('./src/config/security');
 
 const authRoutes = require('./src/routes/authRoutes');
 const userRoutes = require('./src/routes/userRoutes');
@@ -29,16 +30,31 @@ app.set('trust proxy', trustProxy);
 // Cabeçalhos de segurança básicos (a API devolve só JSON).
 app.disable('x-powered-by');
 app.use((req, res, next) => {
-  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Cache-Control': 'no-store' });
+  if (req.path.startsWith('/api/')) res.set({ ...COMMON_HEADERS, 'Content-Security-Policy': API_CSP, 'Cache-Control': 'no-store' });
   next();
 });
-// A API usa token no cabeçalho (não cookies). ALLOWED_ORIGINS (opcional) limita os sites que podem chamá-la pelo navegador.
-const allowedOrigins = String(process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
-app.use(cors(allowedOrigins.length ? { origin: allowedOrigins } : undefined));
+// A API usa token no cabeçalho (não cookies). Origens permitidas: veja src/config/security.js (ALLOWED_ORIGINS,
+// mesma origem em produção, localhost em desenvolvimento).
+app.use('/api', cors(corsOptions()));
 app.use(express.json({ limit: '2mb' }));
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'Conect TEA API', time: new Date().toISOString() });
+// Saúde da API E do banco. 200 = tudo certo; 503 = a API está no ar, mas o banco não respondeu em 3 s
+// (útil para monitores gratuitos como o UptimeRobot). Nunca devolve detalhes internos (host, mensagem do erro, versão):
+// a causa fica só no log do servidor.
+app.get('/api/health', async (req, res) => {
+  const base = { service: 'Conect TEA API', time: new Date().toISOString() };
+  let timer;
+  try {
+    const { pool } = require('./src/config/db');
+    await Promise.race([
+      pool.query('SELECT 1'),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('tempo esgotado (3 s)')), 3000); }),
+    ]);
+    res.json({ status: 'ok', database: 'ok', ...base });
+  } catch (err) {
+    console.error('Health: banco indisponível —', err.message);
+    res.status(503).json({ status: 'degraded', database: 'indisponivel', ...base });
+  } finally { clearTimeout(timer); }
 });
 
 app.use('/api/auth', authRoutes);

@@ -4,6 +4,9 @@ const resourceController = require('../controllers/resourceController');
 router.param('id', idParam);
 const { requireAuth, requireRole, optionalAuth } = require('../middlewares/auth');
 router.get('/', resourceController.list);
+// Gestão (antes de /:id): opções dos metadados e lista de rascunhos/publicações. Permissões conferidas no servidor.
+router.get('/meta-options', requireAuth, requireRole('admin', 'professional'), resourceController.metaOptions);
+router.get('/manage', requireAuth, requireRole('admin', 'professional'), resourceController.manage);
 router.get('/:id', optionalAuth, resourceController.getById);
 router.post('/', requireAuth, requireRole('admin', 'professional'), resourceController.create);
 router.put('/:id', requireAuth, requireRole('admin', 'professional'), resourceController.update);

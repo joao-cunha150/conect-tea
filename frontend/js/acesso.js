@@ -31,14 +31,14 @@
 
     // retorno visual: força da senha e confirmação (só orienta; quem valida é a página, como antes)
     const pw = $('password'), cf = $('confirm'), meter = $('ac-meter'), rules = $('ac-rules');
-    const score = (v) => { let s = 0; if (v.length >= 6) s++; if (v.length >= 10) s++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++; return s; };
+    const score = (v) => { let s = 0; if (v.length >= 8) s++; if (v.length >= 12) s++; if (/[a-z]/.test(v) && /[A-Z]/.test(v)) s++; if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) s++; return s; };
     const labels = ['Digite uma senha', 'Fraca', 'Razoável', 'Boa', 'Forte'];
     function refresh() {
       const v = pw ? pw.value : '', c = cf ? cf.value : '';
       if (meter) { const s = v ? Math.max(1, score(v)) : 0; meter.dataset.s = s; const t = meter.querySelector('b'); if (t) t.textContent = labels[s]; }
       if (rules) {
         const set = (k, ok) => { const li = rules.querySelector(`[data-r="${k}"]`); if (li) li.classList.toggle('ok', ok); };
-        set('len', v.length >= 6); set('match', !!c && v === c);
+        set('len', v.length >= 8); set('mix', /[A-Za-zÀ-ÿ]/.test(v) && /[0-9]/.test(v)); set('match', !!c && v === c);
       }
       const m = $('ac-match');
       if (m) { m.textContent = !c ? '' : v === c ? 'As senhas coincidem.' : 'As senhas ainda não coincidem.'; m.dataset.ok = c && v === c ? '1' : '0'; }

@@ -203,3 +203,18 @@
 
 .cc-main .cc-toollink { color: var(--brand-text); text-decoration: underline; text-underline-offset: 3px; }
 .cc-main .cc-toollink:hover { text-decoration-thickness: 2px; }
+
+/* ---------- Avaliação das respostas (👍/👎) — mesmo visual discreto dos botões Copiar/Regenerar ---------- */
+.cc-main .cc-rate { display: inline-flex; gap: 2px; margin-left: 4px; padding-left: 6px; border-left: 1px solid var(--border); }
+.cc-main .cc-tools .cc-rate-btn { display: inline-grid; place-items: center; min-width: 36px; padding: 0 8px; }
+.cc-main .cc-tools .cc-rate-btn svg { width: 16px; height: 16px; }
+.cc-main .cc-tools .cc-rate-btn.is-on { color: var(--brand-text, var(--brand)); background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.cc-main .cc-tools .cc-rate-btn.is-on svg { fill: color-mix(in srgb, var(--brand) 22%, transparent); }
+.cc-main .cc-reasons { display: grid; gap: 8px; margin-top: 4px; }
+.cc-main .cc-reasons-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-main .cc-reasons-list button { min-height: 36px; padding: 0 14px; border: 1px solid var(--glass-border, var(--border)); border-radius: 99px; background: transparent; color: var(--ink-soft, var(--ink)); font: 500 13px var(--sans); cursor: pointer; }
+.cc-main .cc-reasons-list button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.cc-main .cc-reasons-list button.is-on { border-color: var(--brand); color: var(--brand-text, var(--brand)); }
+.cc-main .cc-rate-btn:focus-visible, .cc-main .cc-reasons-list button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+:root[data-comfort='calm'] .cc-main .cc-tools .cc-rate-btn, :root[data-comfort='minimal'] .cc-main .cc-tools .cc-rate-btn { transition: none; }
+:root[data-comfort='minimal'] .cc-main .cc-tools .cc-rate-btn.is-on svg { fill: none; }

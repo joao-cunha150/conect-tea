@@ -30,3 +30,9 @@ html.simple-reading main a:not([class]), html.simple-reading .pn-link, html.simp
 html.simple-reading :is(.eyebrow, .sb-note) { text-transform: none !important; letter-spacing: 0 !important; font-family: inherit !important; }
 html.simple-reading *, html.simple-reading *::before, html.simple-reading *::after { animation: none !important; }
 html.simple-reading .bb-cover { min-height: 0 !important; height: auto !important; padding-block: 8px; }
+
+/* "Pular para o conteúdo" das páginas internas (inserido por js/topnav.js e nas páginas públicas).
+   Mesmo visual do .ac-skip / .lp-skip das páginas de entrada e da inicial: invisível até receber o foco pelo teclado. */
+.skip-link { position: absolute; left: 16px; top: -64px; z-index: 300; padding: 12px 18px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+@media (prefers-reduced-motion: no-preference) { .skip-link { transition: top .15s ease; } }

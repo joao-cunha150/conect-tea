@@ -1,15 +1,29 @@
 {
   "name": "conect-tea",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "private": true,
-  "description": "Conect TEA — frontend estático + API (Vercel) com MySQL",
-  "engines": { "node": ">=18" },
+  "description": "Conect TEA — frontend estático + API Node/Express (Vercel) com MySQL e Conect IA (Google Gemini)",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "ai": "node backend/ai-server.js",
+    "test": "node --test --test-concurrency=1 backend/tests/api.test.js backend/tests/dashboard.test.js backend/tests/care.test.js backend/tests/me.test.js backend/tests/seguranca.test.js backend/tests/ia.test.js backend/tests/conta.test.js backend/tests/v2.test.js backend/tests/producao.test.js",
+    "gemini:simulado": "node backend/tests/support/gemini-simulado.js",
+    "verificar:paginas": "node backend/scripts/verificar-paginas.js",
+    "testar:fluxos": "node backend/scripts/testar-fluxos-navegador.js",
+    "db:gerar": "node backend/database/gerar-banco-completo.js",
+    "db:collation": "node backend/database/migracoes/verificar-collation.js"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.0"
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.23.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

@@ -23,10 +23,11 @@ CREATE TABLE IF NOT EXISTS users (
   bio           VARCHAR(280)  DEFAULT NULL,
   reset_token       VARCHAR(255) DEFAULT NULL,
   reset_token_expires DATETIME DEFAULT NULL,
+  session_version INT UNSIGNED NOT NULL DEFAULT 0,   -- trocar a senha incrementa: encerra as sessões antigas (migração 007)
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_users_email (email)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS user_settings (
   user_id            INT UNSIGNED PRIMARY KEY,
@@ -43,7 +44,7 @@ CREATE TABLE IF NOT EXISTS user_settings (
   high_contrast          TINYINT(1) NOT NULL DEFAULT 0,
   updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_settings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS categories (
   id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -51,7 +52,7 @@ CREATE TABLE IF NOT EXISTS categories (
   slug    VARCHAR(100) NOT NULL UNIQUE,
   color   VARCHAR(20)  DEFAULT '#5A93E0',
   icon    VARCHAR(50)  DEFAULT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS resources (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -61,17 +62,25 @@ CREATE TABLE IF NOT EXISTS resources (
   type          ENUM('artigo','video','livro','pdf','cartilha','podcast','link') NOT NULL DEFAULT 'artigo',
   category_id   INT UNSIGNED DEFAULT NULL,
   cover_url     VARCHAR(255) DEFAULT NULL,
-  external_url  VARCHAR(255) DEFAULT NULL,
+  external_url  VARCHAR(600) DEFAULT NULL,
   read_minutes  SMALLINT UNSIGNED DEFAULT 5,
   author_id     INT UNSIGNED DEFAULT NULL,
   published     TINYINT(1) NOT NULL DEFAULT 1,
+  -- metadados para os filtros da Biblioteca (migração 010; todos opcionais)
+  meta_audiences   VARCHAR(255) NULL DEFAULT NULL,   -- públicos, separados por vírgula
+  meta_age         VARCHAR(20)  NULL DEFAULT NULL,   -- todas | infancia | adolescencia | adulto
+  meta_stage       VARCHAR(20)  NULL DEFAULT NULL,   -- todas | infantil | fundamental | medio | superior
+  meta_institution VARCHAR(255) NULL DEFAULT NULL,
+  meta_language    VARCHAR(5)   NULL DEFAULT NULL,   -- pt | en | es
+  meta_free        TINYINT(1)   NULL DEFAULT NULL,   -- 1 = acesso gratuito confirmado
   views         INT UNSIGNED NOT NULL DEFAULT 0,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_resource_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
   CONSTRAINT fk_resource_author FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
-  FULLTEXT INDEX ft_resource_search (title, summary, content)
-) ENGINE=InnoDB;
+  -- (sem índice FULLTEXT: a busca usa LIKE, e o TiDB não aceita FULLTEXT)
+  INDEX idx_resources_published (published, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS favorites (
   user_id     INT UNSIGNED NOT NULL,
@@ -80,7 +89,7 @@ CREATE TABLE IF NOT EXISTS favorites (
   PRIMARY KEY (user_id, resource_id),
   CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_fav_resource FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS history (
   id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -90,7 +99,7 @@ CREATE TABLE IF NOT EXISTS history (
   CONSTRAINT fk_hist_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_hist_resource FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE CASCADE,
   INDEX idx_hist_user_date (user_id, viewed_at)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS conversations (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -102,17 +111,35 @@ CREATE TABLE IF NOT EXISTS conversations (
   CONSTRAINT fk_conv_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_conv_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
   INDEX idx_conv_user (user_id)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS messages (
   id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   conversation_id INT UNSIGNED NOT NULL,
   role            ENUM('user','assistant','system') NOT NULL,
   content         LONGTEXT NOT NULL,
+  sources         VARCHAR(200) NULL DEFAULT NULL,   -- ids dos materiais da Biblioteca citados pela IA (migração 009)
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_msg_conv FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
   INDEX idx_msg_conv (conversation_id, created_at)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Avaliação das respostas da Conect IA (migração 011). Não guarda texto de pergunta nem de resposta:
+-- só a nota (1 = útil, -1 = não ajudou), um motivo de lista fechada e quantos materiais a resposta citou.
+CREATE TABLE IF NOT EXISTS ai_ratings (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  message_id  BIGINT UNSIGNED NULL DEFAULT NULL,      -- vira NULL se a conversa for apagada (a nota fica anônima)
+  rating      TINYINT NOT NULL,
+  reason      VARCHAR(20) NULL DEFAULT NULL,          -- incorreta | confusa | generica | longa | outro
+  cited       TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_ai_rating_msg (user_id, message_id),
+  KEY idx_ai_rating_date (created_at),
+  CONSTRAINT fk_ai_rating_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_rating_msg FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS reminders (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -123,7 +150,7 @@ CREATE TABLE IF NOT EXISTS reminders (
   done        TINYINT(1) NOT NULL DEFAULT 0,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_rem_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS checklist_items (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -133,7 +160,7 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   position    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_chk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS notification_reads (
   user_id         INT UNSIGNED NOT NULL,
@@ -141,7 +168,7 @@ CREATE TABLE IF NOT EXISTS notification_reads (
   read_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id, notification_id),
   CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
 -- MIGRAÇÃO (para bancos já existentes, criados antes desta versão)
@@ -252,4 +279,13 @@ CREATE TABLE IF NOT EXISTS feedback (
   KEY idx_feedback_user (user_id, created_at),
   KEY idx_feedback_status (status, created_at),
   CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k        CHAR(64)        NOT NULL,
+  hits     INT UNSIGNED    NOT NULL DEFAULT 0,
+  reset_at BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (k),
+  KEY idx_rate_reset (reset_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

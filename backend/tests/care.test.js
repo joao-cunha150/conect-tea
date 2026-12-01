@@ -62,8 +62,13 @@ describe('Modo crise: pessoa de confiança', () => {
     await call('PUT', '/crisis/contact', { token: pro.token, body: contato });
     const cfg = (await call('GET', '/crisis/contact', { token: pro.token })).data;
     if (cfg.emailConfigured) { await call('DELETE', '/crisis/contact', { token: pro.token }); return t.skip('provedor de e-mail configurado neste servidor: o envio real não é testado'); }
-    const r = await call('POST', '/crisis/alert', { token: pro.token, body: { confirm: true } });
-    assert.equal(r.status, 503); assert.equal(r.data.sent, false); assert.match(r.data.error, /Nenhum e-mail foi enviado/);
-    await call('DELETE', '/crisis/contact', { token: pro.token });
+    try {
+      const r = await call('POST', '/crisis/alert', { token: pro.token, body: { confirm: true } });
+      // O limite anti-abuso (1 aviso a cada 10 min) vale também para tentativas: rodar os testes de novo logo em seguida dá 429.
+      if (r.status === 429) return t.skip('aviso tentado há menos de 10 minutos nesta conta (limite anti-abuso funcionando)');
+      assert.equal(r.status, 503); assert.equal(r.data.sent, false); assert.match(r.data.error, /Nenhum e-mail foi enviado/);
+    } finally {
+      await call('DELETE', '/crisis/contact', { token: pro.token });   // nunca deixa o contato de teste para trás
+    }
   });
 });

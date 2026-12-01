@@ -71,6 +71,12 @@ function demoSeed() {
 }
 
 function demoData() { return demoSeed(); }
+// O catálogo (base dos dados de exemplo) é carregado sob demanda (js/catalog-loader.js): na primeira visita da demonstração
+// ele é buscado antes de criar os dados. Depois disso os dados ficam no navegador e o catálogo não é mais necessário aqui.
+async function demoPronto() {
+  if (!localStorage.getItem(STORE) && typeof CATALOG_RESOURCES === 'undefined' && window.ConectCatalogo) await ConectCatalogo.carregar();
+  return demoData();
+}
 function demoSave(data) { localStorage.setItem(STORE, JSON.stringify(data)); }
 function demoCurrentUser() {
   const raw = localStorage.getItem('conectTea:user');
@@ -79,6 +85,7 @@ function demoCurrentUser() {
 let DEMO_SEQ = 1000;
 function demoId() { return Date.now() * 10 + (DEMO_SEQ++ % 10); }
 function demoClone(value) { return JSON.parse(JSON.stringify(value)); }
+function demoComNotas(data, list) { const notas = data.aiRatings || {}; return demoClone(list).map((m) => (m.role === 'assistant' ? { ...m, rating: notas[m.id] || null } : m)); }
 function demoCategory(resource) {
   const data = demoData();
   const c = data.categories.find((x) => x.id === Number(resource.category_id));
@@ -105,6 +112,11 @@ function demoFavIds(userId) { return new Set((demoData().favorites[userId] || []
 function demoHistory(userId) {
   const ids = demoData().history[userId] || [];
   return ids.map((id) => demoResources().find((r) => r.id === Number(id))).filter(Boolean);
+}
+// Mesma regra de senha do servidor (passwordProblem fica em utils.js; aqui há um mínimo de reserva).
+function demoPasswordProblem(pw, label) {
+  if (typeof passwordProblem === 'function') return passwordProblem(pw, label);
+  return String(pw || '').length < 8 ? label + ' deve ter pelo menos 8 caracteres.' : null;
 }
 function demoResponseError(message, status = 400) { const e = new Error(message); e.status = status; throw e; }
 
@@ -144,7 +156,7 @@ async function demoApiFetch(path, options = {}) {
   const body = options.body ? JSON.parse(options.body) : {};
   const cleanPath = path.split('?')[0];
   const query = new URLSearchParams(path.includes('?') ? path.split('?')[1] : '');
-  const data = demoData();
+  const data = await demoPronto();
 
   // Auth
   if (cleanPath === '/auth/login' && method === 'POST') {
@@ -155,7 +167,7 @@ async function demoApiFetch(path, options = {}) {
   }
   if (cleanPath === '/auth/register' && method === 'POST') {
     if (!body.name || !body.email || !body.password) return demoResponseError('Nome, email e senha são obrigatórios.');
-    if (String(body.password).length < 6) return demoResponseError('A senha deve ter pelo menos 6 caracteres.');
+    { const p = demoPasswordProblem(body.password, 'A senha'); if (p) return demoResponseError(p); }
     if (data.users.some((u) => u.email.toLowerCase() === String(body.email).trim().toLowerCase())) return demoResponseError('Já existe uma conta com este email.', 409);
     const id = demoId();
     const user = { id, name: String(body.name).trim(), email: String(body.email).trim().toLowerCase(), role: 'user', avatarUrl: null, phone: '', birthDate: '', bio: '', created_at: new Date().toISOString(), password: body.password };
@@ -173,7 +185,7 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath === '/auth/reset-password' && method === 'POST') {
     const uid = data.resetTokens[body.token]; if (!uid) return demoResponseError('Token inválido ou expirado.', 400);
     const u = data.users.find((x) => x.id === uid); if (!u) return demoResponseError('Usuário não encontrado.', 404);
-    if (!body.password || String(body.password).length < 6) return demoResponseError('A nova senha deve ter pelo menos 6 caracteres.');
+    { const p = demoPasswordProblem(body.password, 'A nova senha'); if (p) return demoResponseError(p); }
     u.password = body.password; delete data.resetTokens[body.token]; demoSave(data); return { message: 'Senha redefinida com sucesso.' };
   }
 
@@ -182,8 +194,19 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath === '/categories' && method === 'GET') return { categories: demoClone(data.categories) };
 
   // Resources
+  // Gestão (Minhas publicações) na demonstração: mesmas regras da API — profissional só vê os próprios materiais.
+  if (cleanPath === '/resources/meta-options' && method === 'GET') { const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403); return { available: false, demo: true }; }
+  if (cleanPath === '/resources/manage' && method === 'GET') {
+    const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403);
+    const pedido = query.get('scope') || (u.role === 'admin' ? 'drafts' : 'mine'); const scope = u.role === 'admin' ? pedido : 'mine';
+    const busca = (query.get('search') || '').toLowerCase().trim();
+    let lista = data.resources.filter((r) => (scope !== 'mine' || Number(r.author_id) === u.id) && (scope !== 'drafts' || Number(r.published) === 0) && (!busca || String(r.title).toLowerCase().includes(busca)));
+    lista = lista.map((r) => ({ ...demoResource(r), published: Number(r.published) === 0 ? 0 : 1, author_id: r.author_id || null, author_name: (data.users.find((x) => x.id === r.author_id) || {}).name || null, updated_at: r.updated_at || r.created_at }));
+    const limit = Number(query.get('limit') || 20), page = Number(query.get('page') || 1), pages = Math.max(1, Math.ceil(lista.length / limit));
+    return { scope, resources: lista.slice((page - 1) * limit, page * limit), total: lista.length, page, limit, pages };
+  }
   if (cleanPath === '/resources' && method === 'GET') {
-    let resources = demoResources();
+    let resources = demoResources().filter((r) => Number(r.published) !== 0);   // rascunhos não aparecem na Biblioteca
     const search = (query.get('search') || '').toLowerCase().trim();
     const categoria = query.get('categoria') || 'todos';
     const tipo = query.get('tipo') || '';
@@ -205,13 +228,13 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath === '/resources' && method === 'POST') {
     const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403);
     if (!body.title) return demoResponseError('Título é obrigatório.');
-    const id = demoId(); const r = { id, title: body.title, summary: body.summary || '', content: body.content || '', category_id: Number(body.categoryId || 1), type: body.type || 'artigo', read_minutes: Number(body.readMinutes || 5), views: 0, external_url: body.externalUrl || '', created_at: new Date().toISOString() };
+    const id = demoId(); const r = { id, title: body.title, summary: body.summary || '', content: body.content || '', category_id: Number(body.categoryId || 1), type: body.type || 'artigo', read_minutes: Number(body.readMinutes || 5), views: 0, external_url: body.externalUrl || '', created_at: new Date().toISOString(), author_id: u.id, published: Number(body.published) === 0 ? 0 : 1 };
     data.resources.unshift(r); demoSave(data); return { resource: demoResource(r) };
   }
   if (cleanPath.match(/^\/resources\/\d+$/) && method === 'PUT') {
     const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403);
     const id = Number(cleanPath.split('/')[2]); const r = data.resources.find((x) => x.id === id); if (!r) return demoResponseError('Recurso não encontrado.', 404);
-    Object.assign(r, { title: body.title ?? r.title, summary: body.summary ?? r.summary, content: body.content ?? r.content, category_id: Number(body.categoryId ?? r.category_id), type: body.type ?? r.type, read_minutes: Number(body.readMinutes ?? r.read_minutes), external_url: body.externalUrl ?? r.external_url });
+    Object.assign(r, { title: body.title ?? r.title, summary: body.summary ?? r.summary, content: body.content ?? r.content, category_id: Number(body.categoryId ?? r.category_id), type: body.type ?? r.type, read_minutes: Number(body.readMinutes ?? r.read_minutes), external_url: body.externalUrl ?? r.external_url, published: body.published === undefined ? (r.published ?? 1) : (Number(body.published) === 0 ? 0 : 1), updated_at: new Date().toISOString() });
     demoSave(data); return { resource: demoResource(r) };
   }
   if (cleanPath.match(/^\/resources\/\d+$/) && method === 'DELETE') {
@@ -249,16 +272,36 @@ async function demoApiFetch(path, options = {}) {
   // Chat
   if (cleanPath === '/chat/conversations' && method === 'GET') { const u = demoRequireUser(); return { conversations: demoClone(data.conversations[u.id] || []) }; }
   if (cleanPath === '/chat/conversations' && method === 'POST') { const u = demoRequireUser(); const id = demoId(); const c = { id, title: 'Nova conversa', created_at: new Date().toISOString(), updated_at: new Date().toISOString() }; data.conversations[u.id] = [c, ...(data.conversations[u.id] || [])]; data.messages[id] = []; demoSave(data); return { conversation: c }; }
-  if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'GET') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); return { conversation: c, messages: demoClone(data.messages[id] || []) }; }
+  if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'GET') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); return { conversation: c, ratingsAvailable: true, messages: demoComNotas(data, data.messages[id] || []) }; }
   if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'PUT') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c || !body.title) return demoResponseError('Título é obrigatório.'); c.title = body.title; c.updated_at = new Date().toISOString(); demoSave(data); return { message: 'Conversa renomeada.' }; }
   if (cleanPath.match(/^\/chat\/conversations\/\d+$/) && method === 'DELETE') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); data.conversations[u.id] = (data.conversations[u.id] || []).filter((x) => x.id !== id); delete data.messages[id]; demoSave(data); return null; }
-  if (cleanPath.match(/^\/chat\/conversations\/\d+\/messages$/) && method === 'POST') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); if (!String(body.content || '').trim()) return demoResponseError('Mensagem não pode ser vazia.'); const list = data.messages[id] || []; const userMsg = { id: demoId(), role: 'user', content: String(body.content).trim(), created_at: new Date().toISOString() }; const aiText = await realAIReply(body.content, list.slice(-10)); const aiMsg = { id: demoId(), role: 'assistant', content: aiText, created_at: new Date().toISOString() }; list.push(userMsg, aiMsg); data.messages[id] = list; if (list.length === 2) c.title = userMsg.content.slice(0, 40) + (userMsg.content.length > 40 ? '…' : ''); c.updated_at = new Date().toISOString(); demoSave(data); return { messages: demoClone(list) }; }
+  if (cleanPath.match(/^\/chat\/conversations\/\d+\/messages$/) && method === 'POST') { const u = demoRequireUser(); const id = Number(cleanPath.split('/')[3]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); if (!String(body.content || '').trim()) return demoResponseError('Mensagem não pode ser vazia.'); const list = data.messages[id] || []; const userMsg = { id: demoId(), role: 'user', content: String(body.content).trim(), created_at: new Date().toISOString() }; const aiText = await realAIReply(body.content, list.slice(-10)); const aiMsg = { id: demoId(), role: 'assistant', content: aiText, created_at: new Date().toISOString() }; list.push(userMsg, aiMsg); data.messages[id] = list; if (list.length === 2) c.title = userMsg.content.slice(0, 40) + (userMsg.content.length > 40 ? '…' : ''); c.updated_at = new Date().toISOString(); demoSave(data); return { ratingsAvailable: true, messages: demoComNotas(data, list) }; }
+  // Avaliação 👍/👎 (na demonstração fica só neste navegador; só a nota, sem texto)
+  if (cleanPath.match(/^\/chat\/conversations\/\d+\/messages\/\d+\/rating$/) && method === 'PUT') { const u = demoRequireUser(); const parts = cleanPath.split('/'); const id = Number(parts[3]); const mid = Number(parts[5]); const c = (data.conversations[u.id] || []).find((x) => x.id === id); if (!c) return demoResponseError('Conversa não encontrada.', 404); const m = (data.messages[id] || []).find((x) => Number(x.id) === mid); if (!m || m.role !== 'assistant') return demoResponseError('Resposta não encontrada.', 404); const v = { up: 1, down: -1 }[body.rating]; if (v === undefined && body.rating !== null) return demoResponseError('Avaliação inválida.'); if (body.reason && (v !== -1 || !['incorreta', 'confusa', 'generica', 'longa', 'outro'].includes(body.reason))) return demoResponseError('Motivo inválido.'); data.aiRatings = data.aiRatings || {}; if (!v) delete data.aiRatings[mid]; else data.aiRatings[mid] = { rating: v, reason: v === -1 ? body.reason || null : null }; demoSave(data); return { messageId: mid, rating: data.aiRatings[mid] || null }; }
 
   // Settings/profile
   if (cleanPath === '/users/settings' && method === 'GET') { const u = demoRequireUser(); return { settings: demoClone(data.settings[u.id] || {}) }; }
   if (cleanPath === '/users/settings' && method === 'PUT') { const u = demoRequireUser(); data.settings[u.id] = { ...(data.settings[u.id] || {}), ...(body.fontScale !== undefined ? { font_scale: body.fontScale } : {}), ...(body.reduceMotion !== undefined ? { reduce_motion: body.reduceMotion ? 1 : 0 } : {}), ...(body.dailyTips !== undefined ? { daily_tips: body.dailyTips ? 1 : 0 } : {}), ...(body.emailNotifications !== undefined ? { email_notifications: body.emailNotifications ? 1 : 0 } : {}), ...(body.internalNotifications !== undefined ? { internal_notifications: body.internalNotifications ? 1 : 0 } : {}), ...(body.highContrast !== undefined ? { high_contrast: body.highContrast ? 1 : 0 } : {}) }; demoSave(data); return { settings: demoClone(data.settings[u.id]) }; }
   if (cleanPath === '/users/profile' && method === 'PUT') { const u = demoRequireUser(); if (!body.name) return demoResponseError('Nome é obrigatório.'); Object.assign(u, { name: body.name, phone: body.phone || '', birthDate: body.birthDate || '', bio: body.bio || '', avatarUrl: body.avatarUrl || null }); demoSave(data); return { user: demoPublicUser(u) }; }
-  if (cleanPath === '/users/password' && method === 'PUT') { const u = demoRequireUser(); if (body.currentPassword !== u.password) return demoResponseError('Senha atual incorreta.', 401); if (!body.newPassword || String(body.newPassword).length < 6) return demoResponseError('A nova senha deve ter pelo menos 6 caracteres.'); u.password = body.newPassword; demoSave(data); return { message: 'Senha alterada com sucesso.' }; }
+  // Meus dados (demonstração): mesma forma da API real, com o que existe no navegador.
+  if (cleanPath === '/users/me/export' && method === 'GET') {
+    const u = demoRequireUser();
+    const conversas = (data.conversations[u.id] || []).map((c) => ({ ...demoClone(c), mensagens: demoClone(data.messages[c.id] || []) }));
+    return { sobre_este_arquivo: { gerado_em: new Date().toISOString(), descricao: 'Modo demonstração: dados guardados só neste navegador.' },
+      conta: demoPublicUser(u), preferencias: demoClone(data.settings[u.id] || {}), favoritos: demoClone(data.favorites[u.id] || []),
+      historico_de_leitura: demoClone(data.history[u.id] || []), conversas_com_a_ia: conversas,
+      lembretes: demoClone(data.reminders[u.id] || []), checklist: demoClone(data.checklist[u.id] || []) };
+  }
+  if (cleanPath === '/users/me' && method === 'DELETE') {
+    const u = demoRequireUser();
+    if (body.confirm !== 'EXCLUIR MINHA CONTA') return demoResponseError('Para confirmar, digite exatamente: EXCLUIR MINHA CONTA');
+    if (body.password !== u.password) return demoResponseError('Senha incorreta.', 401);
+    if (u.role === 'admin' && data.users.filter((x) => x.role === 'admin').length <= 1) return demoResponseError('Você é o único administrador. Antes de excluir sua conta, dê o papel de administrador a outra pessoa.', 409);
+    data.users = data.users.filter((x) => x.id !== u.id);
+    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders']) delete data[k][u.id];
+    demoSave(data); return { deleted: true, message: 'Sua conta de demonstração foi excluída.' };
+  }
+  if (cleanPath === '/users/password' && method === 'PUT') { const u = demoRequireUser(); if (body.currentPassword !== u.password) return demoResponseError('Senha atual incorreta.', 401); { const p = demoPasswordProblem(body.newPassword, 'A nova senha'); if (p) return demoResponseError(p); } u.password = body.newPassword; demoSave(data); return { message: 'Senha alterada com sucesso.' }; }
 
   // Tools
   if (cleanPath === '/tools/checklist' && method === 'GET') { const u = demoRequireUser(); return { items: demoClone(data.checklist[u.id] || []) }; }
@@ -272,7 +315,15 @@ async function demoApiFetch(path, options = {}) {
 
   // Admin
   if (cleanPath === '/admin/stats' && method === 'GET') { const u = demoRequireUser(); if (u.role !== 'admin') return demoResponseError('Permissão insuficiente.', 403); const conversations = Object.values(data.conversations).reduce((a, x) => a + x.length, 0); const messages = Object.values(data.messages).reduce((a, x) => a + x.length, 0); return { users: data.users.length, resources: data.resources.length, conversations, messages }; }
-  if (cleanPath === '/admin/users' && method === 'GET') { const u = demoRequireUser(); if (u.role !== 'admin') return demoResponseError('Permissão insuficiente.', 403); return { users: data.users.map((x) => ({ id: x.id, name: x.name, email: x.email, role: x.role, created_at: x.created_at })) }; }
+  if (cleanPath === '/admin/users' && method === 'GET') {
+    const u = demoRequireUser(); if (u.role !== 'admin') return demoResponseError('Permissão insuficiente.', 403);
+    // mesmos filtros e paginação da API real
+    const q = String(query.get('search') || '').trim().toLowerCase(), role = query.get('role') || '';
+    const limit = Math.min(100, Math.max(1, Number(query.get('limit')) || 20)), page = Math.max(1, Number(query.get('page')) || 1);
+    const all = data.users.filter((x) => (!q || x.name.toLowerCase().includes(q) || x.email.toLowerCase().includes(q)) && (!role || x.role === role))
+      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return { users: all.slice((page - 1) * limit, page * limit).map((x) => ({ id: x.id, name: x.name, email: x.email, role: x.role, created_at: x.created_at })), total: all.length, page, limit, pages: Math.max(1, Math.ceil(all.length / limit)) };
+  }
   if (cleanPath.match(/^\/admin\/users\/\d+\/role$/) && method === 'PUT') { const u = demoRequireUser(); if (u.role !== 'admin') return demoResponseError('Permissão insuficiente.', 403); const id = Number(cleanPath.split('/')[3]); const target = data.users.find((x) => x.id === id); if (!target) return demoResponseError('Usuário não encontrado.', 404); if (!['user', 'professional', 'admin'].includes(body.role)) return demoResponseError('Papel inválido.'); target.role = body.role; demoSave(data); return { message: 'Papel atualizado.' }; }
   if (cleanPath.match(/^\/admin\/users\/\d+$/) && method === 'DELETE') { const u = demoRequireUser(); if (u.role !== 'admin') return demoResponseError('Permissão insuficiente.', 403); const id = Number(cleanPath.split('/')[3]); if (id === u.id) return demoResponseError('A conta atual não pode ser excluída no modo demo.'); data.users = data.users.filter((x) => x.id !== id); demoSave(data); return null; }
 
@@ -295,7 +346,8 @@ async function realApiFetch(path, options = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // Sessão que expirou no meio do uso: limpa o acesso e leva para a entrada com um aviso claro (em vez de erros soltos em cada tela).
-    if (res.status === 401 && token && !/^\/auth\/(login|register|forgot-password|reset-password)/.test(path) && path !== '/users/password' && !/entrar\.html$/.test(location.pathname)) {
+    // /users/password e /users/me respondem 401 para "senha atual incorreta": isso não é sessão expirada.
+    if (res.status === 401 && token && !/^\/auth\/(login|register|forgot-password|reset-password)/.test(path) && path !== '/users/password' && path !== '/users/me' && !/entrar\.html$/.test(location.pathname)) {
       localStorage.removeItem('conectTea:token'); localStorage.removeItem('conectTea:user');
       location.href = 'entrar.html?sessao=expirada';
     }
@@ -313,11 +365,11 @@ const api = {
   get: (path) => apiFetch(path),
   post: (path, body) => apiFetch(path, { method: 'POST', body: JSON.stringify(body || {}) }),
   put: (path, body) => apiFetch(path, { method: 'PUT', body: JSON.stringify(body || {}) }),
-  delete: (path) => apiFetch(path, { method: 'DELETE' }),
+  delete: (path, body) => apiFetch(path, { method: 'DELETE', ...(body ? { body: JSON.stringify(body) } : {}) }),
 };
 
 // Inicializa os dados locais apenas no modo demonstração.
-if (DEMO_MODE) demoSeed();
+if (DEMO_MODE && (localStorage.getItem(STORE) || typeof CATALOG_RESOURCES !== 'undefined')) demoSeed();   // sem catálogo na página: cria na 1ª chamada (demoPronto)
 
 // Utilitário exclusivo da demonstração: permite resetar todos os dados locais.
 window.resetConectTeaDemo = function () {

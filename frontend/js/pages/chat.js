@@ -54,7 +54,7 @@ function friendlyError(e, fallback) {
     ['volume', 'sensorial', 'Como reduzir estímulos durante uma sobrecarga?'],
     ['compass', '', 'Quais materiais do Conect TEA podem me ajudar?'],
   ];
-  const themeInfo = (slug) => CATALOG_THEMES.find((t) => t.slug === slug);
+  const themeInfo = (slug) => (typeof CATALOG_THEMES !== 'undefined' ? CATALOG_THEMES.find((t) => t.slug === slug) : null);
 
   let conversations = [];
   let conversationQuery = '';
@@ -62,6 +62,12 @@ function friendlyError(e, fallback) {
   let messages = [];
   let sending = false;
   let lastError = null;   // { msg, content }: falha da IA mostrada dentro da conversa, com "Tentar de novo"
+  // Avaliação 👍/👎 (migração 011): o servidor diz se está disponível; sem ela os botões não aparecem.
+  let ratingsAvailable = false;
+  let leituraConversa = 0;   // invalida leituras da conversa que estavam a caminho quando a pessoa avaliou (evita mostrar a nota antiga)
+  let askReasonFor = null;   // id da resposta que acabou de receber 👎 (mostra os motivos opcionais)
+  const REASONS = [['incorreta', 'Informação incorreta'], ['confusa', 'Difícil de entender'], ['generica', 'Genérica demais'], ['longa', 'Longa demais'], ['outro', 'Outro motivo']];
+  const setMessages = (data) => { messages = data.messages || []; ratingsAvailable = !!data.ratingsAvailable; };
   let library = [];
 
   const input = $('chat-input');
@@ -141,6 +147,15 @@ function friendlyError(e, fallback) {
     return picked;
   }
 
+  // Materiais que a resposta da IA CITOU pelo título (conferidos pelo servidor: só materiais publicados da Biblioteca).
+  function citedHtml(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    return `<div class="cc-related cc-cited"><span class="cc-related-label">Citados nesta resposta</span><div class="cc-related-list">${
+      list.map((r) => { const meta = TYPE_META[r.type] || TYPE_META.artigo;
+        return `<a class="cc-rel" style="--rel-color:${meta.color}" href="artigo.html?id=${Number(r.id)}">${meta.icon()}<span>${escapeHtml(r.title)}</span><span class="sr-only"> (abrir material)</span></a>`; }).join('')
+    }</div></div>`;
+  }
+
   function relatedHtml(list) {
     if (!list.length) return '';
     return `<div class="cc-related"><span class="cc-related-label">Na Biblioteca</span><div class="cc-related-list">${
@@ -218,7 +233,11 @@ function friendlyError(e, fallback) {
 
   async function selectConversation(id) {
     activeId = id; lastError = null; renderList();
-    const data = await api.get(`/chat/conversations/${id}`); messages = data.messages; renderMessages();
+    askReasonFor = null;
+    const pedido = ++leituraConversa;
+    const data = await api.get(`/chat/conversations/${id}`);
+    if (pedido !== leituraConversa) return;   // chegou depois de outra leitura ou de uma avaliação: está desatualizada
+    setMessages(data); renderMessages();
   }
 
   async function createConversation() {
@@ -243,7 +262,54 @@ function friendlyError(e, fallback) {
     if (d) d.onclick = () => { lastError = null; renderMessages(); input.focus(); };
   }
 
-  function renderMessages() {
+  // ---------- avaliação das respostas (👍/👎) ----------
+  // Só respostas já salvas (id numérico) e só quando o servidor tem a migração 011. Nada do texto é enviado: só a nota.
+  const podeAvaliar = (m) => ratingsAvailable && m.role === 'assistant' && Number.isInteger(Number(m.id)) && Number(m.id) > 0;
+  function rateHtml(m, i) {
+    if (!podeAvaliar(m)) return '';
+    const r = m.rating ? m.rating.rating : 0;
+    return `<span class="cc-rate" role="group" aria-label="Avaliar esta resposta">
+      <button type="button" class="cc-rate-btn${r === 1 ? ' is-on' : ''}" data-rate="up" data-i="${i}" aria-pressed="${r === 1}" aria-label="Resposta útil" title="Resposta útil">${ICONS.thumbsUp}</button>
+      <button type="button" class="cc-rate-btn${r === -1 ? ' is-on' : ''}" data-rate="down" data-i="${i}" aria-pressed="${r === -1}" aria-label="Resposta não ajudou" title="Resposta não ajudou">${ICONS.thumbsDown}</button>
+    </span>`;
+  }
+  function reasonHtml(m, i) {
+    if (!podeAvaliar(m) || askReasonFor !== Number(m.id) || !m.rating || m.rating.rating !== -1) return '';
+    const atual = m.rating.reason;
+    return `<div class="cc-reasons" role="group" aria-labelledby="cc-reasons-h-${i}">
+      <span class="cc-related-label" id="cc-reasons-h-${i}">O que não ajudou? (opcional)</span>
+      <div class="cc-reasons-list">${REASONS.map(([k, l]) => `<button type="button" data-reason="${k}" data-i="${i}" aria-pressed="${atual === k}"${atual === k ? ' class="is-on"' : ''}>${escapeHtml(l)}</button>`).join('')}
+        <button type="button" data-reason-skip>Pular</button></div>
+    </div>`;
+  }
+  // Aviso para leitores de tela, sem tirar o foco do lugar.
+  function announce(text) {
+    let s = document.getElementById('cc-rate-status');
+    if (!s) { s = document.createElement('p'); s.id = 'cc-rate-status'; s.className = 'sr-only'; s.setAttribute('role', 'status'); s.setAttribute('aria-live', 'polite'); document.body.appendChild(s); }
+    s.textContent = ''; setTimeout(() => { s.textContent = text; }, 50);
+  }
+  let rating = false;
+  async function rate(index, valor, reason) {
+    const m = messages[index];
+    if (!m || !podeAvaliar(m) || rating) return;
+    const atual = m.rating ? m.rating.rating : 0;
+    // clicar de novo no mesmo polegar desfaz a avaliação; escolher um motivo mantém o 👎
+    const nova = reason ? 'down' : ((valor === 'up' && atual === 1) || (valor === 'down' && atual === -1) ? null : valor);
+    const scroll = $('chat-messages').scrollTop;
+    rating = true; leituraConversa++;
+    try {
+      const data = await api.put(`/chat/conversations/${activeId}/messages/${m.id}/rating`, { rating: nova, ...(reason ? { reason } : {}) });
+      m.rating = data.rating;
+      askReasonFor = nova === 'down' && !reason ? Number(m.id) : null;
+      renderMessages({ keepScroll: scroll, refocus: askReasonFor ? `#cc-reasons-h-${index} + .cc-reasons-list button` : `[data-rate="${valor}"][data-i="${index}"]` });
+      announce(!nova ? 'Avaliação removida.' : reason ? 'Obrigado. Motivo registrado.' : nova === 'up' ? 'Obrigado pela avaliação: resposta útil.' : 'Obrigado pela avaliação. Se quiser, diga o que não ajudou.');
+    } catch (e) {
+      if (e && e.status === 503) { ratingsAvailable = false; renderMessages({ keepScroll: scroll }); }
+      showDemoToast?.(friendlyError(e, 'Não foi possível registrar a avaliação.'), 'error');
+    } finally { rating = false; }
+  }
+
+  function renderMessages({ keepScroll = null, refocus = null } = {}) {
     const el = $('chat-messages');
     if (!messages.length && !sending) {
       el.innerHTML = `
@@ -268,8 +334,10 @@ function friendlyError(e, fallback) {
       const prevUser = [...messages.slice(0, i)].reverse().find((x) => x.role === 'user');
       return `<div class="cc-row assistant">${aiAvatar}<div class="cc-col">
         <div class="cc-bubble">${linkTools(renderMarkdown(m.content))}</div>
-        ${relatedHtml(relatedFor(prevUser ? prevUser.content : '', m.content))}
-        <div class="cc-tools"><button type="button" data-copy="${i}">Copiar</button><button type="button" data-regenerate="${i}">Regenerar</button></div>
+        ${citedHtml(m.sources)}
+        ${relatedHtml(relatedFor(prevUser ? prevUser.content : '', m.content).filter((r) => !(m.sources || []).some((s) => Number(s.id) === Number(r.id))))}
+        <div class="cc-tools"><button type="button" data-copy="${i}">Copiar</button><button type="button" data-regenerate="${i}">Regenerar</button>${rateHtml(m, i)}</div>
+        ${reasonHtml(m, i)}
       </div></div>`;
     }).join('') + (sending ? `<div class="cc-row assistant">${aiAvatar}<div class="cc-col"><div class="cc-bubble"><span class="cc-typing" aria-label="Escrevendo"><span></span><span></span><span></span></span></div></div></div>` : '') + errorHtml();
     bindError(el);
@@ -280,7 +348,11 @@ function friendlyError(e, fallback) {
       catch (_) { showDemoToast?.('Não foi possível copiar.'); }
     });
     el.querySelectorAll('[data-regenerate]').forEach((btn) => btn.onclick = () => regenerate(Number(btn.dataset.regenerate)));
-    el.scrollTop = el.scrollHeight;
+    el.querySelectorAll('[data-rate]').forEach((btn) => btn.onclick = () => rate(Number(btn.dataset.i), btn.dataset.rate));
+    el.querySelectorAll('[data-reason]').forEach((btn) => btn.onclick = () => rate(Number(btn.dataset.i), 'down', btn.dataset.reason));
+    el.querySelectorAll('[data-reason-skip]').forEach((btn) => btn.onclick = () => { askReasonFor = null; renderMessages(); announce('Obrigado pela avaliação.'); });
+    if (keepScroll === null) el.scrollTop = el.scrollHeight; else el.scrollTop = keepScroll;
+    if (refocus) { const alvo = el.querySelector(refocus); if (alvo) alvo.focus(); }
     syncScrollbar();
   }
 
@@ -288,13 +360,23 @@ function friendlyError(e, fallback) {
     const target = messages[index];
     if (!target || target.role !== 'assistant' || sending) return;
     const previousUser = [...messages.slice(0, index)].reverse().find((m) => m.role === 'user');
-    if (!previousUser || typeof realAIReply !== 'function') return showDemoToast?.('A regeneração da IA não está disponível.', 'error');
+    if (!previousUser) return showDemoToast?.('A regeneração da IA não está disponível.', 'error');
     sending = true; renderMessages();
+    // API real: o servidor refaz a resposta com o histórico salvo no banco e GRAVA a nova versão (continua após recarregar).
+    if (typeof DEMO_MODE !== 'undefined' && !DEMO_MODE && activeId && target.id) {
+      try {
+        const data = await api.post(`/chat/conversations/${activeId}/messages/${target.id}/regenerate`, {});
+        setMessages(data); askReasonFor = null; loadConversations();
+      } catch (e) { showDemoToast?.(friendlyError(e, 'Não foi possível regenerar.'), 'error'); }
+      finally { sending = false; renderMessages(); }
+      return;
+    }
+    if (typeof realAIReply !== 'function') { sending = false; renderMessages(); return showDemoToast?.('A regeneração da IA não está disponível.', 'error'); }
     try {
       const history = messages.slice(0, index).filter((m) => m.role === 'user' || m.role === 'assistant').slice(-10, -1);
       const reply = await realAIReply(previousUser.content, history);
       if (!reply) throw new Error('A IA não respondeu.');
-      messages[index] = { ...target, content: reply, created_at: new Date().toISOString() };
+      messages[index] = { ...target, content: reply, sources: [], rating: null, created_at: new Date().toISOString() };   // citados antigos não valem para a resposta nova
     } catch (e) { showDemoToast?.(friendlyError(e, 'Não foi possível regenerar.'), 'error'); }
     finally { sending = false; renderMessages(); }
   }
@@ -309,7 +391,7 @@ function friendlyError(e, fallback) {
     input.value = ''; updateCounter(); sending = true; $('chat-send').disabled = true; renderMessages();
     try {
       const data = await api.post(`/chat/conversations/${activeId}/messages`, { content });
-      messages = data.messages; loadConversations();
+      setMessages(data); loadConversations();
     } catch (err) {
       // devolve o texto ao campo para o usuário tentar de novo
       messages = messages.filter((m) => m.id !== tmpId);
@@ -332,7 +414,10 @@ function friendlyError(e, fallback) {
   $('btn-chat-help').onclick = () => showDemoToast?.('Dica: descreva a situação com contexto. Enter envia e Shift+Enter quebra linha. Abaixo de cada resposta aparecem materiais da Biblioteca sobre o assunto.');
 
   // ---------- início ----------
+  // temas das sugestões (CATALOG_THEMES): o catálogo é carregado sob demanda, em paralelo com a lista de materiais
+  const catalogo = window.ConectCatalogo ? ConectCatalogo.carregar().catch(() => {}) : Promise.resolve();
   try { library = (await api.get('/resources?limit=500')).resources; } catch (_) { library = []; }
+  await catalogo;
   const convs = await loadConversations();
   const wanted = Number(qs('conversa'));   // ?conversa=ID abre essa conversa (usado pelo Painel)
   if (qs('novo')) await createConversation();

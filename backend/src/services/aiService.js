@@ -32,7 +32,7 @@ FERRAMENTAS DA PLATAFORMA (descreva SOMENTE o que está aqui; não prometa recur
 - Modo foco: disco de tempo (5, 15, 25, 45 min ou tempo livre), sem sons.
 - Cronômetro: marca o tempo e permite marcar etapas.
 - Checklist: lista de passos com barra de progresso.
-- Agenda e lembretes: compromissos com data e hora.
+- Agenda e lembretes: compromissos com data e hora, que aparecem na agenda e no Início. NÃO envia alerta, som nem notificação na hora marcada; se a pessoa precisar de aviso, sugira usar também o alarme do celular.
 - Agora e depois: mostra uma etapa por vez (Agora, Depois, Mais tarde); há modelos de Manhã, Escola e Noite que a pessoa pode editar.
 - Cartões de comunicação: frases prontas (Preciso, Estou sentindo, Quero, Responder) mostradas em tela cheia ou lidas em voz alta pelo aparelho; dá para criar cartões próprios. Não são imprimíveis.
 - Como estou: escala de 1 a 5 com sugestões de ferramentas; os registros ficam só no navegador da pessoa.
@@ -54,17 +54,38 @@ COMO RESPONDER
 BIBLIOTECA
 - Quando a mensagem trouxer a seção "MATERIAIS DA BIBLIOTECA", só mencione materiais dessa lista, pelo título exato, e apenas se de fato forem relevantes. Não prometa conteúdo que não esteja na lista.`;
 
-const GEMINI_MODEL = () => process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+// Modelos padrão (conferidos na lista oficial do Google AI Studio em 01/12/2026: todos estáveis).
+// ÚNICO lugar com estes nomes: a API principal e o servidor de IA da demonstração (ai-server.js) usam os mesmos.
+const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+const DEFAULT_FALLBACKS = 'gemini-3.5-flash-lite,gemini-3.6-flash';
+const GEMINI_MODEL = () => String(process.env.GEMINI_MODEL || '').trim() || DEFAULT_MODEL;
 // Modelos de reserva (separados por vírgula). O Google descontinua modelos e tem picos de demanda
 // (HTTP 503): se o principal falhar, tentamos o próximo automaticamente em vez de desistir.
 // Definir GEMINI_FALLBACK_MODELS vazio desliga as reservas; não definir usa o padrão abaixo.
-const GEMINI_FALLBACKS = () => String(process.env.GEMINI_FALLBACK_MODELS !== undefined ? process.env.GEMINI_FALLBACK_MODELS : 'gemini-3.5-flash-lite,gemini-3.5-flash')
+const GEMINI_FALLBACKS = () => String(process.env.GEMINI_FALLBACK_MODELS !== undefined ? process.env.GEMINI_FALLBACK_MODELS : DEFAULT_FALLBACKS)
   .split(',').map((s) => s.trim()).filter(Boolean);
 const GEMINI_TOTAL_BUDGET_MS = 24000; // cabe nos 30 s de maxDuration da função no Vercel
 const GEMINI_ATTEMPT_MS = 10000;      // tempo máximo de cada tentativa
 const TRANSIENT_STATUS = new Set([404, 408, 429, 500, 502, 503, 504]); // 404 = modelo descontinuado
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const GEMINI_KEY = () => String(process.env.GEMINI_API_KEY || '').trim();
+// GEMINI_API_BASE existe SÓ para testes automatizados contra um Gemini simulado local; é ignorado em produção e no Vercel.
+const geminiBase = () => {
+  const custom = String(process.env.GEMINI_API_BASE || '').trim().replace(/\/+$/, '');
+  const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(custom);
+  return custom && local && process.env.NODE_ENV !== 'production' && !process.env.VERCEL ? custom : 'https://generativelanguage.googleapis.com/v1beta';
+};
+
+// Histórico vindo do NAVEGADOR (rotas sem conversa salva): não dá para confiar em mensagens marcadas como "assistant"
+// (alguém poderia inventar uma resposta da IA para manipulá-la). Com trustAssistant=false só as mensagens do próprio
+// usuário entram. Sempre: no máximo `max` itens, só texto, cada um com até 4000 caracteres.
+function sanitizeHistory(history, { trustAssistant = false, max = 10 } = {}) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((m) => m && typeof m === 'object' && typeof m.content === 'string' && m.content.trim() && (m.role === 'user' || (trustAssistant && m.role === 'assistant')))
+    .slice(-max)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
+}
 
 function aiStatus() {
   return { configured: Boolean(GEMINI_KEY()), model: GEMINI_MODEL(), provider: 'Google Gemini' };
@@ -92,7 +113,7 @@ async function callGemini(model, contents, timeoutMs, system) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const url = `${geminiBase()}/models/${encodeURIComponent(model)}:generateContent`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY() },
@@ -163,4 +184,4 @@ function toHttpError(err) {
   return e;
 }
 
-module.exports = { geminiChat, aiStatus, describeAiError, toHttpError, SYSTEM_PROMPT };
+module.exports = { geminiChat, aiStatus, describeAiError, toHttpError, sanitizeHistory, SYSTEM_PROMPT, DEFAULT_MODEL, DEFAULT_FALLBACKS };

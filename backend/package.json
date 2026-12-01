@@ -1,25 +1,17 @@
 {
   "name": "conect-tea-backend",
-  "version": "1.0.0",
-  "description": "API do Conect TEA",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Atalhos dos comandos da API para quem está na pasta backend. As DEPENDÊNCIAS ficam só no package.json da raiz do projeto: rode npm install na raiz (o Node encontra a pasta node_modules da raiz).",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
     "ai": "node ai-server.js",
-    "test": "node --test --test-concurrency=1 tests/api.test.js tests/dashboard.test.js tests/care.test.js tests/me.test.js",
-    "db:gerar": "node database/gerar-banco-completo.js"
-  },
-  "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.4"
+    "test": "node --test --test-concurrency=1 tests/api.test.js tests/dashboard.test.js tests/care.test.js tests/me.test.js tests/seguranca.test.js tests/ia.test.js tests/conta.test.js tests/v2.test.js tests/producao.test.js",
+    "gemini:simulado": "node tests/support/gemini-simulado.js",
+    "db:gerar": "node database/gerar-banco-completo.js",
+    "db:collation": "node database/migracoes/verificar-collation.js"
   }
 }

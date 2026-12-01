@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Minhas publicações — Conect TEA</title>
+<link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/conect-v12.css?v=10" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
+<link rel="stylesheet" href="css/paginas.css?v=13" />
+<link rel="stylesheet" href="css/sistema.css?v=5" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#040B1E" />
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
+<link rel="stylesheet" href="css/alto-contraste.css?v=1" />
+</head>
+<body>
+  <div id="topnav"></div>
+  <main class="app-main pg-main" id="main">
+    <header class="pg-hero pg-hero--compact">
+      <div class="pg-copy">
+        <span class="eyebrow">Biblioteca</span>
+        <h1>Minhas <em>publicações</em></h1>
+        <p>Materiais que você cadastrou, publicados ou em rascunho. Rascunhos só aparecem para você e para a administração.</p>
+      </div>
+      <div class="pg-side"><button type="button" class="btn btn-primary" id="pub-novo">Novo material</button></div>
+    </header>
+
+    <div id="pub-alert"></div>
+    <form class="fbadm-tools" id="pub-filtros" role="search" aria-label="Filtrar materiais">
+      <input class="input" style="flex:1 1 280px" type="search" id="pub-busca" maxlength="100" placeholder="Buscar pelo título" aria-label="Buscar pelo título" autocomplete="off" />
+      <select class="input" style="flex:0 1 260px" id="pub-escopo" aria-label="Quais materiais mostrar" hidden>
+        <option value="mine">Os que eu cadastrei</option>
+        <option value="drafts">Rascunhos de todas as pessoas</option>
+        <option value="all">Todos os materiais</option>
+      </select>
+    </form>
+    <p class="muted-copy" id="pub-resumo" role="status" aria-live="polite"></p>
+    <div class="card admin-wrap" style="padding:6px;overflow-x:auto">
+      <table class="admin-table">
+        <thead><tr><th>Situação</th><th>Título</th><th>Tema</th><th id="pub-th-autor" hidden>Cadastrado por</th><th>Atualizado</th><th><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody id="pub-lista"></tbody>
+      </table>
+    </div>
+    <nav class="fbadm-tools" id="pub-paginas" aria-label="Páginas da lista">
+      <button type="button" class="vx-btn" id="pub-ant">Anterior</button>
+      <span id="pub-pag" aria-live="polite"></span>
+      <button type="button" class="vx-btn" id="pub-prox">Próxima</button>
+    </nav>
+  </main>
+  <div id="modal-root"></div>
+
+  <script src="js/theme.js?v=3"></script>
+  <script src="js/access.js?v=1"></script>
+  <script src="js/comfort.js?v=1"></script>
+  <script src="js/font-scale.js?v=2"></script>
+  <script src="js/reduce-motion.js?v=3"></script>
+  <script src="js/icons.js?v=5"></script>
+  <script src="js/scene3d.js?v=2"></script>
+  <script src="js/brand.js?v=6"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
+  <script src="js/auth.js?v=3"></script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/daily-notifications.js?v=3"></script>
+  <script src="js/me.js?v=2"></script>
+  <script src="js/topnav.js?v=20261203"></script>
+  <script src="js/experience.js?v=4"></script>
+  <script src="js/resource-form-modal.js?v=20261203"></script>
+  <script src="js/pages/publicacoes.js?v=1"></script>
+<script src="js/app-enhancements.js?v=1"></script>
+</body>
+</html>

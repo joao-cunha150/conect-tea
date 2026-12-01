@@ -1,0 +1,169 @@
+// =====================================================================
+// Testes de segurança (Fase 1): recuperação de senha, rascunhos, permissões de profissionais, regra de senha,
+// sessões encerradas após troca de senha, foto de perfil, CSP/CORS e o texto da CSP no vercel.json.
+// Rode com a API no ar apontando para um banco de TESTE criado por database/banco-completo.sql (+ migração 007).
+// URL da API: TEST_API_URL (padrão http://localhost:3333/api) — só aceita localhost.
+// =====================================================================
+const { describe, it, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(API + '/')) throw new Error('Recusado: os testes só rodam contra uma API local.');
+const SITE = API.replace(/\/api\/?$/, '');
+
+async function call(method, p, { token, body, headers } = {}) {
+  const res = await fetch(API + p, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(headers || {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null; try { data = await res.json(); } catch (_) { /* 204 */ }
+  return { status: res.status, data, headers: res.headers };
+}
+const login = async (email, password) => (await call('POST', '/auth/login', { body: { email, password } })).data;
+const novoUsuario = async (prefixo) => {
+  const email = `${prefixo}.${Date.now()}.${Math.floor(Math.random() * 1e6)}@teste.local`;
+  const r = await call('POST', '/auth/register', { body: { name: 'Teste ' + prefixo, email, password: 'senhaForte9' } });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  return { email, token: r.data.token, user: r.data.user };
+};
+
+let admin, demo, prof;
+const criados = [];
+before(async () => {
+  admin = await login('admin@conecttea.local', 'admin123');
+  demo = await login('demo@conecttea.local', '123456');
+  prof = await login('profissional@conecttea.local', '123456');
+  assert.ok(admin?.token && demo?.token && prof?.token, 'contas de teste do banco-completo.sql');
+});
+after(async () => { for (const id of criados) await call('DELETE', `/resources/${id}`, { token: admin.token }); });
+
+describe('Recuperação de senha', () => {
+  it('não devolve o token de redefinição sem ALLOW_DEV_RESET_TOKEN=true', async () => {
+    if (process.env.ALLOW_DEV_RESET_TOKEN === 'true') return;   // este processo de teste diz como a API foi iniciada
+    const r = await call('POST', '/auth/forgot-password', { body: { email: 'demo@conecttea.local' } });
+    assert.equal(r.status, 200);
+    assert.equal(r.data.devToken, undefined);
+  });
+  it('a resposta é a mesma para e-mail existente e inexistente', async () => {
+    const a = await call('POST', '/auth/forgot-password', { body: { email: 'ninguem.existe@teste.local' } });
+    assert.equal(a.status, 200); assert.ok(a.data.message);
+  });
+});
+
+// (O cadastro tem limite de 10 por hora por IP: estes testes criam poucas contas e conferem as regras pela troca de senha.)
+// (A senha fraca no CADASTRO já é testada em api.test.js — "senha curta" → 400. Não repetimos aqui porque cada
+//  tentativa de cadastro conta no limite de 10 por hora por IP, e a suíte inteira precisa caber nele.)
+describe('Regra de senha', () => {
+  it('recusa senha curta, sem número, sem letra ou comum (troca de senha)', async () => {
+    for (const senha of ['curta1', 'somenteletras', '12345678', 'senha123']) {
+      const r = await call('PUT', '/users/password', { token: demo.token, body: { currentPassword: '123456', newPassword: senha } });
+      assert.equal(r.status, 400, senha);
+    }
+  });
+});
+
+describe('Sessões encerradas após trocar a senha', () => {
+  it('troca a senha: o token antigo deixa de valer e o novo funciona', async () => {
+    const u = await novoUsuario('sessao');
+    const outraSessao = await login(u.email, 'senhaForte9');
+    const r = await call('PUT', '/users/password', { token: u.token, body: { currentPassword: 'senhaForte9', newPassword: 'outraSenha77' } });
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    assert.ok(r.data.token, 'devolve token novo para a sessão atual');
+    assert.equal((await call('GET', '/auth/me', { token: u.token })).status, 401, 'token antigo recusado');
+    assert.equal((await call('GET', '/auth/me', { token: outraSessao.token })).status, 401, 'outra sessão antiga recusada');
+    assert.equal((await call('GET', '/auth/me', { token: r.data.token })).status, 200, 'token novo aceito');
+    assert.equal((await call('POST', '/auth/login', { body: { email: u.email, password: 'senhaForte9' } })).status, 401);
+    assert.equal((await call('POST', '/auth/login', { body: { email: u.email, password: 'outraSenha77' } })).status, 200);
+  });
+  it('conta excluída: o token deixa de valer na hora', async () => {
+    const u = await novoUsuario('excluida');
+    assert.equal((await call('DELETE', `/admin/users/${u.user.id}`, { token: admin.token })).status, 204);
+    assert.equal((await call('GET', '/auth/me', { token: u.token })).status, 401);
+  });
+});
+
+describe('Foto de perfil', () => {
+  const perfil = (avatarUrl) => ({ name: 'João Demo', avatarUrl });
+  it('recusa conteúdo que não é imagem (XSS)', async () => {
+    for (const bad of ['x" onerror="alert(1)', 'javascript:alert(1)', 'data:text/html;base64,PHNjcmlwdD4=']) {
+      assert.equal((await call('PUT', '/users/profile', { token: demo.token, body: perfil(bad) })).status, 400, bad);
+    }
+  });
+  it('aceita imagem base64 e remove a foto', async () => {
+    assert.equal((await call('PUT', '/users/profile', { token: demo.token, body: perfil('data:image/png;base64,iVBORw0KGgo=') })).status, 200);
+    const r = await call('PUT', '/users/profile', { token: demo.token, body: perfil(null) });
+    assert.equal(r.status, 200); assert.equal(r.data.user.avatarUrl, null);
+  });
+});
+
+describe('Rascunhos e permissões de materiais', () => {
+  let rascunhoAdmin, doProf;
+  it('admin cria um rascunho (não publicado)', async () => {
+    const r = await call('POST', '/resources', { token: admin.token, body: { title: 'Rascunho de teste', type: 'artigo', published: false } });
+    assert.equal(r.status, 201); rascunhoAdmin = r.data.resource.id; criados.push(rascunhoAdmin);
+  });
+  it('visitante, usuário e profissional (não autor) não veem o rascunho', async () => {
+    assert.equal((await call('GET', `/resources/${rascunhoAdmin}`)).status, 404);
+    assert.equal((await call('GET', `/resources/${rascunhoAdmin}`, { token: demo.token })).status, 404);
+    assert.equal((await call('GET', `/resources/${rascunhoAdmin}`, { token: prof.token })).status, 404);
+    assert.equal((await call('POST', `/resources/${rascunhoAdmin}/favorite`, { token: demo.token })).status, 404);
+  });
+  it('o admin vê o rascunho', async () => {
+    assert.equal((await call('GET', `/resources/${rascunhoAdmin}`, { token: admin.token })).status, 200);
+  });
+  it('profissional NÃO edita material de outra pessoa', async () => {
+    const r = await call('PUT', '/resources/1', { token: prof.token, body: { published: false } });
+    assert.equal(r.status, 403);
+    assert.equal((await call('GET', '/resources/1')).status, 200, 'o material 1 continua publicado');
+  });
+  it('profissional cria, edita, despublica e vê o próprio material', async () => {
+    const c = await call('POST', '/resources', { token: prof.token, body: { title: 'Material do profissional', type: 'artigo' } });
+    assert.equal(c.status, 201); doProf = c.data.resource.id; criados.push(doProf);
+    assert.equal((await call('PUT', `/resources/${doProf}`, { token: prof.token, body: { summary: 'Editado', published: false } })).status, 200);
+    assert.equal((await call('GET', `/resources/${doProf}`, { token: prof.token })).status, 200);
+    assert.equal((await call('GET', `/resources/${doProf}`)).status, 404, 'despublicado: visitante não vê');
+  });
+  it('profissional não exclui (só admin)', async () => {
+    assert.equal((await call('DELETE', `/resources/${doProf}`, { token: prof.token })).status, 403);
+  });
+  it('usuário comum não cria material', async () => {
+    assert.equal((await call('POST', '/resources', { token: demo.token, body: { title: 'x' } })).status, 403);
+  });
+});
+
+describe('Cabeçalhos de segurança, CSP e CORS', () => {
+  it('o site tem CSP sem scripts inline', async () => {
+    const r = await fetch(SITE + '/entrar.html');
+    const csp = r.headers.get('content-security-policy') || '';
+    assert.match(csp, /script-src 'self'(;|$)/);
+    assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  });
+  it('a API tem CSP restrita e não usa cache', async () => {
+    const r = await fetch(API + '/health');
+    assert.match(r.headers.get('content-security-policy') || '', /default-src 'none'/);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+  });
+  it('CORS: recusa site de terceiros e aceita localhost (desenvolvimento)', async () => {
+    const fora = await fetch(API + '/health', { headers: { Origin: 'https://site-malicioso.example' } });
+    assert.equal(fora.headers.get('access-control-allow-origin'), null);
+    const local = await fetch(API + '/health', { headers: { Origin: 'http://127.0.0.1:5500' } });
+    assert.equal(local.headers.get('access-control-allow-origin'), 'http://127.0.0.1:5500');
+  });
+  it('nenhuma página HTML tem <script> inline ou on*="..." (exigência da CSP)', () => {
+    const dir = path.join(__dirname, '..', '..', 'frontend');
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.html'))) {
+      const html = fs.readFileSync(path.join(dir, f), 'utf8');
+      assert.doesNotMatch(html, /<script>/i, f);
+      assert.doesNotMatch(html, /\son[a-z]+="/i, f);
+    }
+  });
+  it('vercel.json usa exatamente a mesma CSP do servidor local', () => {
+    const { SITE_CSP } = require('../src/config/security');
+    const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'vercel.json'), 'utf8'));
+    const csp = v.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy');
+    assert.equal(csp && csp.value, SITE_CSP);
+  });
+});

@@ -10,9 +10,48 @@ backend/.env
 backend/.env.*
 !backend/.env.example
 backend/.env.ai
+*.env
+
+# ---- Certificados e chaves (inclui o ca.pem do Aiven) ----
 *.pem
 *.key
 *.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+
+# ---- Arquivos de credenciais ----
+credentials*.json
+*credentials*.json
+*service-account*.json
+*-sa-key*.json
+secrets*.json
+*.secret
+.npmrc
+.netrc
+
+# ---- Dumps e backups do banco (têm e-mails e hashes de senha) ----
+# Os scripts oficiais (backend/database/*.sql e migracoes/*.sql) continuam versionados:
+# estes padrões só pegam nomes típicos de exportação/backup.
+dump*.sql
+*-dump.sql
+*_dump.sql
+backup*.sql
+*-backup.sql
+*_backup.sql
+*.sql.gz
+*.sql.zip
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+
+# ---- Dados pessoais exportados pela tela "Exportar meus dados" (Configurações > Perfil) ----
+# O arquivo baixado contém conta, conversas, lembretes e outros dados pessoais: nunca versionar.
+conect-tea-meus-dados-*.json
 
 # ---- Dependências (instale com npm install) ----
 node_modules/

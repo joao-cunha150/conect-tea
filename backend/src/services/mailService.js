@@ -6,7 +6,8 @@
 //   APP_URL=https://seu-site.vercel.app   (endereço público do site, usado no link)
 // Sem essas variáveis o e-mail NÃO é enviado (e o servidor registra um aviso, sem expor o token).
 // ============================================================================
-const mailStatus = () => ({ configured: Boolean(String(process.env.RESEND_API_KEY || '').trim() && String(process.env.MAIL_FROM || '').trim()) });
+const { isProduction } = require('../config/security');   // NODE_ENV=production OU Vercel
+const mailStatus =() => ({ configured: Boolean(String(process.env.RESEND_API_KEY || '').trim() && String(process.env.MAIL_FROM || '').trim()) });
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -40,9 +41,16 @@ async function sendPasswordReset({ to, name, token }) {
 // ---------------------------------------------------------------------------
 // Aviso do Modo crise para a pessoa de confiança. Só o nome e um pedido de contato: nenhum detalhe de saúde, conversa ou localização.
 // Remetente: CRISIS_MAIL_FROM (se existir) ou MAIL_FROM, ex.: "Conect TEA <avisos@seu-dominio.com>" (domínio verificado no Resend).
-// RESEND_API_URL existe só para testes automatizados contra um servidor local; em produção deixe sem definir.
+// RESEND_API_URL existe só para testes automatizados contra um servidor LOCAL (http://localhost ou 127.0.0.1).
+// Em produção (NODE_ENV=production ou Vercel) ela é IGNORADA, assim como qualquer endereço que não seja local:
+// os avisos só podem ir para o Resend oficial — uma variável esquecida ou maliciosa não consegue desviá-los.
 // ---------------------------------------------------------------------------
-const resendUrl = () => String(process.env.RESEND_API_URL || 'https://api.resend.com/emails').trim();
+const RESEND_OFICIAL = 'https://api.resend.com/emails';
+function resendUrl() {
+  const custom = String(process.env.RESEND_API_URL || '').trim();
+  const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(custom);
+  return custom && local && !isProduction() ? custom : RESEND_OFICIAL;
+}
 const crisisFrom = () => String(process.env.CRISIS_MAIL_FROM || process.env.MAIL_FROM || '').trim();
 const crisisMailStatus = () => ({ configured: Boolean(String(process.env.RESEND_API_KEY || '').trim() && crisisFrom()) });
 
@@ -84,4 +92,4 @@ async function sendCrisisAlert({ to, contactName, senderName }) {
   finally { clearTimeout(timer); }
 }
 
-module.exports = { sendPasswordReset, mailStatus, sendCrisisAlert, crisisMailStatus, crisisAlertContent };
+module.exports = { sendPasswordReset, mailStatus, sendCrisisAlert, crisisMailStatus, crisisAlertContent, resendUrl };

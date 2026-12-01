@@ -7,15 +7,15 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/paginas.css?v=13" />
 <link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#040B1E" />
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body>
@@ -31,12 +31,58 @@
 
     <div class="admin-stats" id="admin-stats"></div>
 
-    <div class="card admin-wrap" style="padding:6px;overflow-x:auto">
-      <table class="admin-table">
-        <thead><tr><th>Nome</th><th>Email</th><th>Papel</th><th>Criado em</th><th><span class="sr-only">Ações</span></th></tr></thead>
-        <tbody id="users-tbody"></tbody>
-      </table>
-    </div>
+    <section aria-labelledby="usr-h">
+      <h2 id="usr-h" class="sr-only">Usuários</h2>
+      <form class="fbadm-tools" id="usr-filtros" role="search" aria-label="Buscar usuários">
+        <input class="input" style="flex:1 1 280px" type="search" id="usr-busca" maxlength="100" placeholder="Buscar por nome ou e-mail" aria-label="Buscar por nome ou e-mail" autocomplete="off" />
+        <select class="input" style="flex:0 1 240px" id="usr-papel" aria-label="Filtrar por papel"><option value="">Todos os papéis</option><option value="user">Usuários</option><option value="professional">Profissionais</option><option value="admin">Administradores</option></select>
+      </form>
+      <p class="muted-copy" id="usr-resumo" role="status" aria-live="polite"></p>
+      <div class="card admin-wrap" style="padding:6px;overflow-x:auto">
+        <table class="admin-table">
+          <thead><tr><th>Nome</th><th>Email</th><th>Papel</th><th>Criado em</th><th><span class="sr-only">Ações</span></th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+      <nav class="fbadm-tools" id="usr-paginas" aria-label="Páginas da lista de usuários">
+        <button type="button" class="vx-btn" id="usr-ant">Anterior</button>
+        <span id="usr-pag" aria-live="polite"></span>
+        <button type="button" class="vx-btn" id="usr-prox">Próxima</button>
+      </nav>
+    </section>
+
+    <section class="fbadm" id="mat-sec" aria-labelledby="mat-h">
+      <h2 id="mat-h">Materiais da Biblioteca</h2>
+      <p class="muted-copy" id="mat-resumo">Rascunhos, publicações e edição dos materiais ficam em uma página própria.</p>
+      <p><a class="vx-btn" href="publicacoes.html?escopo=drafts">Ver rascunhos</a> <a class="vx-btn" href="publicacoes.html?escopo=all">Todos os materiais</a></p>
+    </section>
+
+    <section class="fbadm" id="temas-sec" aria-labelledby="temas-h">
+      <h2 id="temas-h">Temas</h2>
+      <p class="muted-copy">Os temas organizam a Biblioteca. O endereço curto (slug) não muda depois de criado, para não quebrar links. Só dá para remover um tema sem materiais.</p>
+      <div id="temas-alert"></div>
+      <form class="fbadm-tools" id="tema-novo" aria-label="Criar tema">
+        <label class="sr-only" for="tema-nome">Nome do novo tema</label>
+        <input class="input" style="flex:1 1 220px" id="tema-nome" maxlength="100" placeholder="Nome do novo tema" required />
+        <label class="sr-only" for="tema-slug">Endereço curto (slug)</label>
+        <input class="input" style="flex:1 1 180px" id="tema-slug" maxlength="100" placeholder="endereco-curto" pattern="[a-z0-9]+(-[a-z0-9]+)*" required />
+        <label class="sr-only" for="tema-cor">Cor do tema</label>
+        <input class="input" style="flex:0 0 64px;padding:4px" type="color" id="tema-cor" value="#5A93E0" />
+        <button type="submit" class="vx-btn">Criar tema</button>
+      </form>
+      <div class="card admin-wrap" style="padding:6px;overflow-x:auto">
+        <table class="admin-table"><thead><tr><th>Tema</th><th>Slug</th><th>Materiais</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="temas-lista"></tbody></table>
+      </div>
+    </section>
+
+    <section class="fbadm" id="iaav" hidden aria-labelledby="iaav-h">
+      <h2 id="iaav-h">Avaliações da Conect IA</h2>
+      <p class="muted-copy">Quantas respostas as pessoas marcaram como úteis (👍) ou que não ajudaram (👎). Só contagens: o texto das conversas e quem avaliou não aparecem aqui nem são guardados na avaliação.</p>
+      <div class="fbadm-tools">
+        <select class="input" style="flex:0 1 240px" id="iaav-dias" aria-label="Período das avaliações"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select>
+      </div>
+      <div id="iaav-corpo" aria-live="polite"></div>
+    </section>
 
     <section class="fbadm" id="fbadm" hidden aria-labelledby="fbadm-h">
       <h2 id="fbadm-h">Opiniões recebidas</h2>
@@ -56,21 +102,18 @@
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/scene3d.js?v=2"></script>
   <script src="js/brand.js?v=6"></script>
-  <script src="js/catalog.js?v=1"></script>
-  <script src="js/catalog-ampliado.js?v=1"></script>
-  <script src="js/catalog-ampliado-2.js?v=1"></script>
-  <script src="js/catalog-ampliado-3.js?v=3"></script>
-  <script src="js/api.js?v=9"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
   <script src="js/auth.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script src="js/daily-notifications.js?v=2"></script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/daily-notifications.js?v=3"></script>
   <script src="js/me.js?v=2"></script>
-  <script src="js/topnav.js?v=16"></script>
+  <script src="js/topnav.js?v=20261203"></script>
   <script src="js/experience.js?v=4"></script>
-  <script src="js/pages/admin.js?v=3"></script>
+  <script src="js/pages/admin.js?v=20261203"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

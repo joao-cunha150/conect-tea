@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+// ============================================================================
+// Testes de FLUXOS no navegador (Chrome headless): o site é usado como uma pessoa usaria — preenche formulários,
+// clica e confere o resultado na tela. Complementa os testes da API (backend/tests).
+//
+// Pré-requisitos: API local no ar com um banco de TESTE (banco-completo.sql + migração 007) e, para o chat,
+// o Gemini simulado (node backend/tests/support/gemini-simulado.js + GEMINI_API_BASE/GEMINI_API_KEY na API).
+// Uso: node backend/scripts/testar-fluxos-navegador.js [--site=http://localhost:3333]
+// Também sobe um servidor estático em http://localhost:5577 para testar o MODO DEMONSTRAÇÃO (sem API).
+// ============================================================================
+const { spawn } = require('child_process');
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').split('=').slice(1).join('=') || d;
+const SITE = arg('site', 'http://localhost:3333').replace(/\/+$/, '');
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(SITE)) { console.error('Recusado: só roda contra localhost.'); process.exit(2); }
+const FRONT = path.join(__dirname, '..', '..', 'frontend');
+const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean).find((c) => fs.existsSync(c));
+if (!CHROME) { console.error('Chrome não encontrado. Defina CHROME_PATH.'); process.exit(2); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class CDP {
+  constructor(ws) { this.ws = ws; this.id = 0; this.wait = new Map(); this.handlers = []; ws.onmessage = (e) => this.onMsg(JSON.parse(e.data)); }
+  static connect(url) { return new Promise((res, rej) => { const ws = new WebSocket(url); ws.onopen = () => res(new CDP(ws)); ws.onerror = rej; }); }
+  onMsg(m) { if (m.id && this.wait.has(m.id)) { const { res, rej } = this.wait.get(m.id); this.wait.delete(m.id); m.error ? rej(new Error(m.error.message)) : res(m.result); } else this.handlers.forEach((h) => h(m)); }
+  send(method, params = {}) { const id = ++this.id; this.ws.send(JSON.stringify({ id, method, params })); return new Promise((res, rej) => this.wait.set(id, { res, rej })); }
+  on(h) { this.handlers.push(h); }
+}
+
+let cdp, erros = [], falhas = 0;
+const ok = (c, msg, extra) => { console.log(`  ${c ? '✔' : '✖'} ${msg}${!c && extra ? ' — ' + extra : ''}`); if (!c) falhas++; };
+async function js(expr) {
+  const r = await cdp.send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+async function ir(url) { await cdp.send('Page.navigate', { url }); await sleep(1800); }
+async function esperar(expr, ms = 8000) { const fim = Date.now() + ms; while (Date.now() < fim) { if (await js(`return !!(${expr})`).catch(() => false)) return true; await sleep(200); } return false; }
+// preenche como o usuário (dispara input/change para os scripts da página reagirem)
+const preencher = (sel, valor) => js(`const e = document.querySelector(${JSON.stringify(sel)}); e.focus(); e.value = ${JSON.stringify(valor)}; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));`);
+const clicar = (sel) => js(`document.querySelector(${JSON.stringify(sel)}).click();`);
+const texto = (sel) => js(`const e = document.querySelector(${JSON.stringify(sel)}); return e ? e.innerText : null;`);
+// Tecla de verdade (como no teclado físico), para testar navegação sem mouse.
+const TECLAS = { Tab: 9, Enter: 13, Escape: 27 };
+async function tecla(key, { shift = false } = {}) {
+  const base = { key, code: key, windowsVirtualKeyCode: TECLAS[key], nativeVirtualKeyCode: TECLAS[key], modifiers: shift ? 8 : 0 };
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base, ...(key === 'Enter' ? { text: '\r' } : {}) });
+  if (key === 'Enter') await cdp.send('Input.dispatchKeyEvent', { type: 'char', ...base, text: '\r' });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  await sleep(150);
+}
+const focado = () => js(`const e = document.activeElement; return e ? (e.id || e.className || e.tagName) + '|' + (e.innerText || e.value || '').trim().slice(0, 40) : null;`);
+const loginApi = async (email, password) => (await (await fetch(`${SITE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) })).json());
+async function entrarComo(conta) {
+  await ir(`${SITE}/configuracoes-sobre.html`);
+  await js(`localStorage.clear(); localStorage.setItem('conectTea:token', ${JSON.stringify(conta.token)}); localStorage.setItem('conectTea:user', ${JSON.stringify(JSON.stringify(conta.user))});`);
+}
+
+function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demonstração
+  const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg' };
+  return new Promise((res) => {
+    const s = http.createServer((req, resp) => {
+      const p = path.join(FRONT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+      if (!p.startsWith(FRONT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { resp.writeHead(404); return resp.end(); }
+      resp.writeHead(200, { 'Content-Type': tipos[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(resp);
+    }).listen(porta, '127.0.0.1', () => res(s));
+  });
+}
+
+(async () => {
+  const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'conect-fluxos-'));
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=9334', `--user-data-dir=${perfil}`, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+  let alvo; for (let i = 0; i < 60 && !alvo; i++) { try { alvo = (await (await fetch('http://127.0.0.1:9334/json/list')).json()).find((t) => t.type === 'page'); } catch (_) {} if (!alvo) await sleep(250); }
+  cdp = await CDP.connect(alvo.webSocketDebuggerUrl);
+  await cdp.send('Page.enable'); await cdp.send('Runtime.enable'); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  cdp.on((m) => { if (m.method === 'Runtime.exceptionThrown') erros.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); });
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  const limpar = async () => { await ir(`${SITE}/configuracoes-sobre.html`); await js(`localStorage.clear(); sessionStorage.clear();`); };
+
+  console.log('1) Cadastro pela tela');
+  await limpar(); await ir(`${SITE}/cadastro.html`);
+  const email = `fluxo.${Date.now()}@teste.local`;
+  await preencher('#name', 'Pessoa Fluxo'); await preencher('#email', email); await preencher('#password', 'curta1'); await preencher('#confirm', 'curta1');
+  await clicar('#submit-btn'); await sleep(600);
+  ok(/8 caracteres/.test(await texto('#alert-box') || ''), 'senha fraca: a tela mostra a regra (8 caracteres)');
+  await preencher('#password', 'senhaFluxo9'); await preencher('#confirm', 'senhaFluxo9');
+  await clicar('#submit-btn');
+  ok(await esperar(`location.pathname.endsWith('painel.html') || location.pathname.endsWith('primeiros-passos.html')`), 'senha forte: conta criada e site entra na área logada', await js('return location.pathname'));
+
+  console.log('2) Troca de senha pela tela (a sessão atual continua; a antiga é encerrada)');
+  const tokenAntigo = await js(`return localStorage.getItem('conectTea:token')`);
+  await ir(`${SITE}/configuracoes-perfil.html`);
+  await esperar(`document.querySelector('#f-current-password')`);
+  await preencher('#f-current-password', 'senhaFluxo9'); await preencher('#f-new-password', 'novaFluxo77');
+  await js(`document.getElementById('password-form').requestSubmit();`);
+  ok(await esperar(`/Senha alterada/.test(document.getElementById('alert-box').innerText)`), 'mensagem de sucesso na tela');
+  const tokenNovo = await js(`return localStorage.getItem('conectTea:token')`);
+  ok(tokenNovo && tokenNovo !== tokenAntigo, 'o site guardou o token novo');
+  const statusAntigo = (await fetch(`${SITE}/api/auth/me`, { headers: { Authorization: 'Bearer ' + tokenAntigo } })).status;
+  ok(statusAntigo === 401, 'o token antigo foi recusado pela API', 'status ' + statusAntigo);
+  await ir(`${SITE}/painel.html`);
+  ok(await esperar(`location.pathname.endsWith('painel.html') && document.body.innerText.includes('Pessoa')`), 'depois de recarregar, a pessoa continua logada');
+
+  console.log('3) Login e logout pela tela');
+  await limpar(); await ir(`${SITE}/entrar.html`);
+  await preencher('#email', email); await preencher('#password', 'senhaErrada1'); await clicar('#submit-btn');
+  ok(await esperar(`/inválidos/i.test(document.getElementById('alert-box').innerText)`), 'senha errada: mensagem de erro');
+  await preencher('#password', 'novaFluxo77'); await clicar('#submit-btn');
+  ok(await esperar(`location.pathname.endsWith('painel.html') || location.pathname.endsWith('primeiros-passos.html')`), 'senha certa: entra');
+
+  console.log('4) Chat com a Conect IA (Gemini simulado): enviar, ver resposta com material da Biblioteca, regenerar e recarregar');
+  const ia = await (await fetch(`${SITE}/api/ai/health`)).json();
+  if (!ia.configured) console.log('  ﹣ IA não configurada nesta API: fluxo do chat ignorado');
+  else {
+    await ir(`${SITE}/chat.html`);
+    await esperar(`document.getElementById('chat-input')`);
+    await preencher('#chat-input', 'Como montar uma rotina visual para a escola?');
+    await clicar('#chat-send');
+    ok(await esperar(`/Resposta simulada/.test(document.body.innerText)`, 12000), 'a resposta da IA aparece na tela');
+    ok(/Veja na Biblioteca/.test(await js('return document.body.innerText')), 'a resposta cita um material real da Biblioteca');
+    const antes = await js(`const a = [...document.querySelectorAll('[data-regenerate]')]; return a.length`);
+    if (antes) {
+      await clicar('[data-regenerate]');
+      await sleep(2500);
+      await ir(`${SITE}/chat.html`); await sleep(800);
+      await js(`document.querySelector('.cc-open') && document.querySelector('.cc-open').click();`); await sleep(1500);
+      const n = await js(`return document.querySelectorAll('[data-regenerate]').length`);
+      ok(n === 1, 'regenerar não duplica a resposta e ela continua após recarregar', `${n} respostas`);
+    } else ok(false, 'botão de regenerar presente');
+  }
+
+  console.log('5) Profissional na Biblioteca: só edita os próprios materiais');
+  const prof = await (await fetch(`${SITE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'profissional@conecttea.local', password: '123456' }) })).json();
+  await limpar();
+  await js(`localStorage.setItem('conectTea:token', ${JSON.stringify(prof.token)}); localStorage.setItem('conectTea:user', ${JSON.stringify(JSON.stringify(prof.user))});`);
+  await ir(`${SITE}/biblioteca.html`);
+  await esperar(`document.querySelectorAll('.bb-card').length > 0`, 10000);
+  const nEditar = await js(`return document.querySelectorAll('.bb-card [data-edit]').length`);
+  const nCartoes = await js(`return document.querySelectorAll('.bb-card').length`);
+  ok(nCartoes > 0 && nEditar === 0, `nenhum botão "Editar" nos ${nCartoes} materiais de outras pessoas`, `${nEditar} botões`);
+  ok(await js(`const b = document.getElementById('btn-new-resource'); return !!b && getComputedStyle(b).display !== 'none'`), 'o botão "Novo recurso" continua disponível ao profissional');
+
+  console.log('7) Teclado: "Pular para o conteúdo" e janelas de confirmação');
+  const demoConta = await loginApi('demo@conecttea.local', '123456');
+  await entrarComo(demoConta);
+  await ir(`${SITE}/painel.html`); await sleep(600);
+  await js(`document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0);`);
+  await tecla('Tab');
+  const primeiro = await focado();
+  ok(/skip-link\|Pular para o conteúdo/.test(primeiro || ''), 'o 1º Tab da página interna é "Pular para o conteúdo"', primeiro);
+  await tecla('Enter');
+  ok(await js(`return document.activeElement === document.querySelector('main')`), 'Enter no link leva o foco ao conteúdo principal');
+  // diálogo perigoso: Limpar histórico
+  await fetch(`${SITE}/api/resources/1`, { headers: { Authorization: 'Bearer ' + demoConta.token } });
+  await ir(`${SITE}/historico.html`); await esperar(`document.getElementById('btn-clear') && getComputedStyle(document.getElementById('btn-clear')).display !== 'none'`);
+  await js(`document.getElementById('btn-clear').focus();`); await tecla('Enter');
+  ok(await esperar(`document.querySelector('.confirm-modal')`), 'Enter no botão abre o diálogo "Limpar histórico?"');
+  ok(/cancel/.test((await focado()) || ''), 'em ação perigosa o foco começa em "Cancelar"', await focado());
+  for (let i = 0; i < 4; i++) await tecla('Tab');
+  ok(await js(`return !!document.activeElement.closest('.confirm-modal')`), 'Tab circula só dentro do diálogo');
+  await js(`document.querySelector('.confirm-modal .cancel').focus();`); await tecla('Enter');
+  const histDepois = await (await fetch(`${SITE}/api/history`, { headers: { Authorization: 'Bearer ' + demoConta.token } })).json();
+  ok(!(await js(`return !!document.querySelector('.confirm-modal')`)) && histDepois.history.length > 0, 'Enter em "Cancelar" CANCELA (o histórico não foi apagado)');
+  ok(await js(`return document.activeElement && document.activeElement.id === 'btn-clear'`), 'ao fechar, o foco volta ao botão que abriu');
+  await js(`document.getElementById('btn-clear').click();`); await esperar(`document.querySelector('.confirm-modal')`);
+  await tecla('Escape');
+  ok(!(await js(`return !!document.querySelector('.confirm-modal')`)), 'Esc fecha o diálogo');
+
+  console.log('8) Modal de material (admin): rótulos, Esc e foco');
+  const adm = await loginApi('admin@conecttea.local', 'admin123');
+  await entrarComo(adm);
+  await ir(`${SITE}/biblioteca.html`); await esperar(`document.getElementById('btn-new-resource') && getComputedStyle(document.getElementById('btn-new-resource')).display !== 'none'`, 10000);
+  await js(`document.getElementById('btn-new-resource').focus();`); await tecla('Enter');
+  ok(await esperar(`document.querySelector('.modal-box[role="dialog"][aria-modal="true"]')`), 'o modal é anunciado como diálogo');
+  ok(await esperar(`document.activeElement && document.activeElement.id === 'f-title'`), 'o foco começa no campo Título');
+  ok(await js(`return ['f-title','f-summary','f-content','f-category','f-type','f-minutes','f-url'].every((id) => document.getElementById(id).labels.length === 1)`), 'todos os campos têm rótulo ligado (leitor de tela anuncia o nome)');
+  await tecla('Escape');
+  ok(!(await js(`return !!document.querySelector('.modal-box')`)), 'Esc fecha o modal');
+  ok(await js(`return document.activeElement && document.activeElement.id === 'btn-new-resource'`), 'o foco volta ao botão "Novo recurso"');
+
+  console.log('9) Administração de usuários: busca, papel e páginas');
+  await ir(`${SITE}/admin.html`); await esperar(`document.querySelectorAll('#users-tbody tr').length > 0`, 10000);
+  const resumo1 = await texto('#usr-resumo');
+  await preencher('#usr-busca', 'demo@conecttea'); await sleep(900);
+  ok((await js(`return document.querySelectorAll('#users-tbody tr').length`)) === 1 && /1 usuário encontrado/.test(await texto('#usr-resumo')), 'a busca por e-mail mostra só a pessoa certa', await texto('#usr-resumo'));
+  await preencher('#usr-busca', ''); await js(`const s = document.getElementById('usr-papel'); s.value = 'professional'; s.dispatchEvent(new Event('change'));`); await sleep(900);
+  ok(await js(`return [...document.querySelectorAll('#users-tbody select[data-role]')].every((s) => s.value === 'professional')`), 'o filtro por papel mostra só profissionais');
+  const total = Number(((resumo1 || '').match(/\d+/) || [0])[0]);
+  if (total > 20) {
+    await js(`const s = document.getElementById('usr-papel'); s.value = ''; s.dispatchEvent(new Event('change'));`); await sleep(900);
+    await clicar('#usr-prox'); await sleep(900);
+    ok(/Página 2 de/.test(await texto('#usr-pag')), `com ${total} usuários, a página 2 abre (antes só os 20 primeiros apareciam)`);
+  } else console.log(`  ﹣ só ${total} usuários no banco de teste: paginação na tela não exercitada (coberta em tests/conta.test.js)`);
+
+  console.log('10) Seus dados: baixar o arquivo e excluir a conta pela tela');
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'conect-download-'));
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: pasta }).catch(() => cdp.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: pasta }));
+  const emailExcluir = `excluir.${Date.now()}@teste.local`;
+  const nova = await (await fetch(`${SITE}/api/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Pessoa Que Sai', email: emailExcluir, password: 'saidaSegura8' }) })).json();
+  ok(!!nova.token, 'conta de teste criada', JSON.stringify(nova).slice(0, 120));
+  // conta nova vai primeiro aos "Primeiros passos": pula, como a pessoa faria, para abrir direto o perfil
+  await fetch(`${SITE}/api/me/profile`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + nova.token }, body: JSON.stringify({ skip: true }) });
+  await entrarComo(nova);
+  await js(`localStorage.setItem('conectTea:tool:kit', JSON.stringify({ acalma: ['música baixa'] })); localStorage.setItem('conectTea:theme', 'dark');`);
+  await ir(`${SITE}/configuracoes-perfil.html`); await esperar(`document.getElementById('btn-exportar')`);
+  await clicar('#btn-exportar');
+  ok(await esperar(`/Arquivo gerado/.test(document.getElementById('dados-alert').innerText)`), 'a tela confirma que o arquivo foi gerado');
+  let arquivo = null; for (let i = 0; i < 20 && !arquivo; i++) { const f = fs.readdirSync(pasta).find((x) => x.endsWith('.json')); if (f) arquivo = path.join(pasta, f); else await sleep(250); }
+  const conteudo = arquivo ? JSON.parse(fs.readFileSync(arquivo, 'utf8')) : null;
+  ok(conteudo && conteudo.conta.email === emailExcluir, 'o arquivo JSON foi baixado com os dados da conta');
+  ok(conteudo && conteudo.dados_deste_navegador && conteudo.dados_deste_navegador['conectTea:tool:kit'] && !conteudo.dados_deste_navegador['conectTea:token'], 'inclui os dados das ferramentas deste navegador e NÃO inclui o token');
+  await preencher('#f-delete-password', 'saidaSegura8'); await preencher('#f-delete-confirm', 'excluir');
+  await js(`document.getElementById('delete-form').requestSubmit();`);
+  ok(await esperar(`/digite exatamente/.test(document.getElementById('excluir-alert').innerText)`), 'frase de confirmação errada: a tela recusa');
+  await preencher('#f-delete-confirm', 'EXCLUIR MINHA CONTA'); await preencher('#f-delete-password', 'senhaErrada9');
+  await js(`document.getElementById('delete-form').requestSubmit();`); await esperar(`document.querySelector('.confirm-modal')`);
+  await js(`document.querySelector('.confirm-modal .confirm').click();`);
+  ok(await esperar(`/Senha incorreta/.test(document.getElementById('excluir-alert').innerText)`) && /configuracoes-perfil/.test(await js('return location.pathname')), 'senha errada: avisa e a pessoa continua logada (não é tratado como sessão expirada)');
+  await preencher('#f-delete-password', 'saidaSegura8');
+  await js(`document.getElementById('delete-form').requestSubmit();`); await esperar(`document.querySelector('.confirm-modal')`);
+  await js(`document.querySelector('.confirm-modal .confirm').click();`);
+  ok(await esperar(`location.pathname.endsWith('index.html') && /foram excluídos/.test(document.body.innerText)`, 10000), 'conta excluída: volta à inicial com a confirmação');
+  const restos = await js(`return { token: localStorage.getItem('conectTea:token'), kit: localStorage.getItem('conectTea:tool:kit'), tema: localStorage.getItem('conectTea:theme') }`);
+  ok(!restos.token && !restos.kit && restos.tema === 'dark', 'apagou a sessão e os dados das ferramentas, mas manteve a preferência de tema');
+  ok((await (await fetch(`${SITE}/api/auth/me`, { headers: { Authorization: 'Bearer ' + nova.token } })).status) === 401, 'o token antigo não vale mais');
+  try { fs.rmSync(pasta, { recursive: true, force: true }); } catch (_) {}
+
+  console.log('11) Páginas públicas, agenda e materiais citados');
+  await limpar();
+  await ir(`${SITE}/privacidade.html`);
+  ok(/Política de privacidade/i.test(await js('return document.querySelector("h1").innerText')) && /privacidade\.html$/.test(await js('return location.pathname')), 'Política de privacidade abre sem login (sem redirecionar)');
+  ok(await js(`return [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === 'termos.html')`), 'a política liga para os Termos');
+  await ir(`${SITE}/termos.html`);
+  ok(/Termos de uso/i.test(await js('return document.querySelector("h1").innerText')), 'Termos de uso abre sem login');
+  await ir(`${SITE}/cadastro.html`);
+  ok(await js(`return !!document.querySelector('#legal-hint a[href="termos.html"]') && !!document.querySelector('#legal-hint a[href="privacidade.html"]')`), 'o cadastro mostra os links de Termos e Privacidade');
+  await entrarComo(demoConta);
+  await ir(`${SITE}/configuracoes-ferramentas.html?modo=agenda`);
+  ok(await esperar(`/não envia alerta na hora marcada/.test((document.getElementById('ag-aviso') || {}).innerText || '')`), 'a agenda avisa claramente que não há alerta na hora marcada');
+  if (ia.configured) {
+    await ir(`${SITE}/chat.html`); await esperar(`document.getElementById('chat-input')`);
+    await preencher('#chat-input', 'Rotina visual para a escola: por onde começar?'); await clicar('#chat-send');
+    ok(await esperar(`document.querySelector('.cc-cited a.cc-rel[href^="artigo.html?id="]')`, 12000), 'a resposta mostra "Citados nesta resposta" com link para o material');
+    const href = await js(`return document.querySelector('.cc-cited a.cc-rel').getAttribute('href')`);
+    await ir(`${SITE}/chat.html`); await sleep(800); await js(`document.querySelector('.cc-open') && document.querySelector('.cc-open').click();`);
+    ok(await esperar(`document.querySelector('.cc-cited a.cc-rel[href="${href}"]')`, 8000), 'o link continua depois de recarregar (migração 009)');
+  }
+
+  console.log('12) Conect TEA 2.0: avaliação 👍/👎, Minhas publicações, temas, catálogo sob demanda e topo no celular');
+  if (ia.configured) {
+    await entrarComo(demoConta);
+    await ir(`${SITE}/chat.html?novo=1`); await esperar(`document.getElementById('chat-input')`);
+    await preencher('#chat-input', 'Dicas para a hora de dormir'); await clicar('#chat-send');
+    ok(await esperar(`document.querySelector('[data-rate="up"]')`, 12000), 'a resposta da IA mostra os botões 👍/👎');
+    ok(await js(`const b = document.querySelector('[data-rate="up"]'); return b.getAttribute('aria-label') === 'Resposta útil' && b.getAttribute('aria-pressed') === 'false'`), 'os botões têm nome acessível e estado (aria-pressed)');
+    await js(`document.querySelector('[data-rate="down"]').focus();`); await tecla('Enter');
+    ok(await esperar(`document.querySelector('[data-reason]')`), '👎 pelo teclado abre os motivos opcionais');
+    ok(await esperar(`document.activeElement && document.activeElement.dataset.reason === 'incorreta'`), 'o foco vai para o primeiro motivo');
+    ok(await esperar(`/diga o que não ajudou/.test((document.getElementById('cc-rate-status') || {}).textContent || '')`), 'o leitor de tela recebe o aviso da avaliação');
+    await clicar('[data-reason="confusa"]');
+    ok(await esperar(`!document.querySelector('[data-reason]') && document.querySelector('[data-rate="down"]').getAttribute('aria-pressed') === 'true'`), 'escolher o motivo registra e fecha a lista');
+    await ir(`${SITE}/chat.html`); await sleep(800); await js(`document.querySelector('.cc-open') && document.querySelector('.cc-open').click();`);
+    ok(await esperar(`document.querySelector('[data-rate="down"][aria-pressed="true"]')`, 8000), 'a avaliação continua depois de recarregar');
+    await clicar('[data-rate="down"]');
+    ok(await esperar(`document.querySelector('[data-rate="down"][aria-pressed="false"]') && document.querySelector('[data-rate="up"][aria-pressed="false"]')`), 'clicar de novo desfaz a avaliação');
+  }
+  const prof2 = await loginApi('profissional@conecttea.local', '123456');
+  await entrarComo(prof2);
+  await ir(`${SITE}/publicacoes.html`);
+  ok(await esperar(`/materiais?\\.|ainda não cadastrou/.test(document.getElementById('pub-resumo').innerText)`), '"Minhas publicações" abre para o profissional');
+  ok(await js(`return document.getElementById('pub-escopo').hidden === true`), 'o profissional não vê o seletor de escopo (só os próprios)');
+  ok(await js(`return !!document.querySelector('.sb a[href="publicacoes.html"].active')`), 'o menu lateral mostra "Minhas publicações" ativo');
+  const tituloRasc = 'Rascunho de fluxo ' + Date.now();
+  await clicar('#pub-novo'); await esperar(`document.getElementById('f-title')`);
+  ok(await js(`return !document.getElementById('rf-meta-aviso') && !!document.querySelector('input[name="f-aud"]')`), 'o formulário mostra os filtros da Biblioteca (migração 010 ativa)');
+  await preencher('#f-title', tituloRasc);
+  await js(`document.querySelector('input[name="f-aud"][value="familia"]').click(); document.getElementById('f-age').value = 'infancia'; document.getElementById('f-published').click();`);
+  await clicar('#btn-save');
+  ok(await esperar(`[...document.querySelectorAll('#pub-lista tr')].some((tr) => tr.innerText.includes(${JSON.stringify(tituloRasc)}) && /Rascunho/.test(tr.innerText))`), 'salvar sem "Publicado" cria um rascunho na lista');
+  const rasc = (await (await fetch(`${SITE}/api/resources/manage?search=${encodeURIComponent(tituloRasc)}`, { headers: { Authorization: 'Bearer ' + prof2.token } })).json()).resources[0];
+  const det = (await (await fetch(`${SITE}/api/resources/${rasc.id}`, { headers: { Authorization: 'Bearer ' + prof2.token } })).json()).resource;
+  ok(det.meta_audiences === 'familia' && det.meta_age === 'infancia' && Number(det.published) === 0, 'metadados e rascunho gravados no banco', det && [det.meta_audiences, det.meta_age, det.published]);
+  await clicar(`[data-publicar="${rasc.id}"]`);
+  ok(await esperar(`document.querySelector('.cf-modal, [role="alertdialog"], [role="dialog"]')`), 'publicar pede confirmação');
+  await js(`const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Publicar' && x.closest('[role="dialog"], [role="alertdialog"], .cf-modal')); b && b.click();`);
+  ok(await esperar(`[...document.querySelectorAll('#pub-lista tr')].some((tr) => tr.innerText.includes(${JSON.stringify(tituloRasc)}) && /Publicado/.test(tr.innerText))`), 'depois de confirmar, o material aparece como Publicado');
+  const admF = await loginApi('admin@conecttea.local', 'admin123');
+  await fetch(`${SITE}/api/resources/${rasc.id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + admF.token } });
+  await entrarComo(admF);
+  await ir(`${SITE}/admin.html`);
+  ok(await esperar(`document.querySelectorAll('#temas-lista tr').length >= 9`), 'o admin lista os temas com a contagem de materiais');
+  ok(await js(`return document.querySelector('[data-tema-remover="1"]').disabled === true`), 'tema com materiais não pode ser removido pela tela');
+  const nomeTema = 'Tema fluxo ' + Date.now();
+  await preencher('#tema-nome', nomeTema);
+  ok(await js(`return /^tema-fluxo-\\d+$/.test(document.getElementById('tema-slug').value)`), 'o endereço curto (slug) é sugerido a partir do nome');
+  await js(`document.querySelector('#tema-novo button[type="submit"]').click();`);
+  ok(await esperar(`[...document.querySelectorAll('#temas-lista input[id^="tn-"]')].some((i) => i.value === ${JSON.stringify(nomeTema)})`), 'criar tema pela tela');
+  const idTema = await js(`return [...document.querySelectorAll('#temas-lista input[id^="tn-"]')].find((i) => i.value === ${JSON.stringify(nomeTema)}).id.slice(3)`);
+  await js(`document.querySelector('[data-tema-remover="${idTema}"]').click();`);
+  await esperar(`[...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Remover tema')`);
+  await js(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Remover tema').click();`);
+  ok(await esperar(`![...document.querySelectorAll('#temas-lista input[id^="tn-"]')].some((i) => i.value === ${JSON.stringify(nomeTema)})`), 'remover tema vazio pela tela');
+  ok(await esperar(`!document.getElementById('iaav').hidden && /Úteis:/.test(document.getElementById('iaav-corpo').innerText)`), 'o admin vê o resumo das avaliações da Conect IA');
+  // catálogo sob demanda: páginas que não usam o catálogo não o trazem no HTML; o número do menu aparece mesmo assim
+  const html = await (await fetch(`${SITE}/favoritos.html`)).text();
+  ok(!/catalog(-ampliado(-[23])?)?\.js/.test(html) && /catalog-loader\.js/.test(html), 'Favoritos não carrega mais o catálogo (≈350 KB) ao abrir');
+  await js(`localStorage.removeItem('conectTea:totalBiblioteca');`);
+  await ir(`${SITE}/favoritos.html`);
+  ok(await esperar(`(document.querySelector('[data-count="biblioteca"]') || {}).textContent === '393'`, 10000), 'o número de materiais no menu aparece (catálogo carregado em segundo plano)');
+  await ir(`${SITE}/painel.html`);
+  ok(await esperar(`document.querySelectorAll('.pn-spectrum a').length === 15`, 10000), 'o Início mostra a faixa da Biblioteca com os 15 temas');
+  // topo no celular
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
+  await ir(`${SITE}/painel.html`); await esperar(`document.querySelector('.pn-spectrum a')`, 10000);
+  const topo = await js(`const r = (s) => document.querySelector(s).getBoundingClientRect(); return { marca: r('.tb-brand').right, busca: r('.tb-search').left, largura: document.documentElement.scrollWidth, tela: innerWidth }`);
+  ok(topo.marca <= topo.busca, 'celular (360 px): o logotipo não fica embaixo dos botões do topo', topo);
+  ok(topo.largura <= 360 && topo.tela === 360, 'celular (360 px): a página não rola para o lado', topo);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+
+  console.log('6) Modo demonstração (site estático em localhost:5577, sem API)');
+  const estatico = await servidorEstatico(5577);
+  await ir('http://localhost:5577/demo.html'); await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html');
+  await clicar('#login-user');
+  ok(await esperar(`location.pathname.endsWith('painel.html')`), '"Entrar como usuário" abre o painel (antes quebrava)');
+  await ir('http://localhost:5577/biblioteca.html');
+  ok(await esperar(`document.querySelectorAll('.bb-card').length > 0`, 10000), 'a Biblioteca carrega os materiais do catálogo no navegador');
+  // página sem o catálogo no HTML, na 1ª visita da demonstração: os dados de exemplo são criados depois de carregá-lo sob demanda
+  await ir('http://localhost:5577/demo.html'); await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html');
+  await clicar('#login-admin'); await esperar(`location.pathname.endsWith('painel.html')`);
+  await ir('http://localhost:5577/publicacoes.html');
+  ok(await esperar(`/materiais?\.|ainda não cadastrou|Nenhum rascunho/.test(document.getElementById('pub-resumo').innerText)`, 10000), 'demonstração: "Minhas publicações" abre (catálogo sob demanda)');
+  await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html'); await clicar('#login-user');
+  ok(await esperar(`location.pathname.endsWith('painel.html')`), 'demonstração: entrar a partir de uma página sem catálogo cria os dados de exemplo');
+  estatico.close();
+
+  console.log(erros.length ? `\nErros de JavaScript durante os fluxos:\n - ${[...new Set(erros)].join('\n - ')}` : '\nNenhum erro de JavaScript durante os fluxos.');
+  if (erros.length) falhas++;
+  console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTodos os fluxos passaram.');
+  cdp.ws.close(); chrome.kill();
+  setTimeout(() => { try { fs.rmSync(perfil, { recursive: true, force: true }); } catch (_) {} process.exit(falhas ? 1 : 0); }, 500);
+})().catch((e) => { console.error('❌', e.message); process.exit(1); });

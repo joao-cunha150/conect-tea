@@ -6,7 +6,7 @@
 flowchart LR
   U[Usuário<br/>navegador] -->|HTML/CSS/JS| F[Frontend estático<br/>frontend/]
   F -->|fetch /api + JWT| A[API REST<br/>Node.js + Express]
-  A -->|SQL parametrizado| D[(MySQL<br/>10 tabelas)]
+  A -->|SQL parametrizado| D[(MySQL<br/>21 tabelas)]
   A -->|HTTPS + chave no servidor| G[Google Gemini]
   subgraph Vercel
     F
@@ -21,7 +21,7 @@ flowchart LR
 | Camada | Tecnologia | Por quê |
 |---|---|---|
 | Frontend | HTML, CSS e JavaScript puros (sem build) | leve, rápido, fácil de auditar e hospedar; sem dependência de framework |
-| Backend | Node.js 18+ e Express 4 | ecossistema amplo, mesma linguagem do frontend |
+| Backend | Node.js 22.x e Express 4 | ecossistema amplo, mesma linguagem do frontend |
 | Banco | MySQL 8 / MariaDB (mysql2) | modelo relacional claro (usuários, recursos, favoritos...), integridade por chave estrangeira |
 | Autenticação | JWT (jsonwebtoken) + bcryptjs | sessão sem estado, adequada a funções serverless |
 | IA | Google Gemini (API REST) | respostas em português, custo baixo; chave protegida no servidor |
@@ -30,18 +30,30 @@ flowchart LR
 
 ## 3.3 Estrutura de pastas
 ```
-conect-tea-v8/
+conect-tea/
 ├─ api/index.js            ponto de entrada serverless (Vercel)
 ├─ backend/
 │  ├─ app.js               rotas da API (reutilizado local e na Vercel)
-│  ├─ server.js            servidor local (API + frontend na porta 3333)
+│  ├─ server.js            servidor local (API + frontend na porta 3333, mesmos cabeçalhos de segurança do Vercel)
+│  ├─ ai-server.js         servidor da IA só para o modo demonstração (porta 3344, só localhost)
+│  ├─ package.json         apenas atalhos de comandos (as dependências ficam na raiz)
+│  ├─ .env.example         modelo das variáveis de ambiente
 │  ├─ src/{routes,controllers,models,middlewares,services,config,utils}
-│  ├─ database/            schema.sql, banco-completo*.sql, gerar-banco-completo.js
-│  └─ tests/api.test.js    41 testes automatizados
-├─ frontend/               páginas, css/, js/ (api.js, catalog.js, pages/*)
-├─ docs/                   documentação técnica, Kanban, evidências, screenshots
-├─ .github/workflows/      integração contínua
-└─ vercel.json · package.json
+│  │                       config/security.js = CSP e CORS · config/db.js = conexão MySQL (SSL)
+│  ├─ database/            schema.sql (21 tabelas), banco-completo*.sql (gerados), gerar-banco-completo.js,
+│  │                       criar-admin.js e migracoes/ (001 a 011 + verificar-collation.js)
+│  ├─ scripts/             verificar-paginas.js e testar-fluxos-navegador.js (Chrome), e2e-completo.js,
+│  │                       testar-ia.js, teste-local.js
+│  └─ tests/               152 testes automatizados em 9 arquivos (api, dashboard, care, me, seguranca, ia,
+│                          conta, v2, producao)
+│                          e support/gemini-simulado.js (IA simulada para os testes)
+├─ frontend/               29 páginas HTML, css/ (conect-v12.css + folhas por área), js/ (api.js, catálogos,
+│                          catalog-loader.js, utilitários), js/pages/ (uma por página), js/inline/ (scripts que antes eram inline),
+│                          assets/, fonts/, sw.js, manifest.webmanifest
+├─ scripts/                geradores (Biblioteca, marca, Kanban, documentação) e verificador de links
+├─ docs/                   documentação técnica, Kanban, evidências, screenshots e historico/ (inclui o CSS antigo)
+├─ .github/workflows/      integração contínua (MySQL 8 + Gemini simulado + npm test)
+└─ vercel.json · package.json · package-lock.json · .gitignore · .vercelignore
 ```
 Padrão do backend: **rota → controller → model → banco** (MVC sem camada de view).
 
@@ -62,6 +74,9 @@ O `frontend/js/api.js` escolhe o modo automaticamente pelo endereço; o mesmo c�
 
 ## 3.6 Decisões técnicas relevantes
 - **App separado do servidor** (`app.js` × `server.js`): o mesmo Express roda localmente e como função serverless.
-- **Catálogo único** (`catalog.js`) alimenta o modo demonstração e gera o SQL — uma só fonte da verdade.
+- **Catálogo único** (`catalog.js` e os `catalog-ampliado*.js`) alimenta o modo demonstração e gera o SQL — uma só fonte da verdade. Os metadados dos filtros vivem no banco (migração 010); `catalog-meta.js` é a reserva para bancos sem a migração e para a demonstração.
+- **Catálogo sob demanda** (`js/catalog-loader.js`): os cerca de 350 KB do catálogo vêm direto no HTML só na página inicial, na Biblioteca e no Explorar. Painel e Chat carregam em paralelo com a API; as demais páginas só quando precisam (modo demonstração, sugestão do dia, número de materiais no menu), em segundo plano.
+- **Recursos novos sem quebrar bancos antigos:** o código detecta colunas e tabelas das migrações 009–011 e, se ainda não existirem, segue funcionando sem o recurso (ex.: o chat sem os botões 👍/👎).
+- **Produção = `NODE_ENV=production` ou Vercel** (`config/security.js → isProduction`): JWT forte, contas de teste bloqueadas, atalhos e endereços de teste ignorados.
 - **Sem arquivos de terceiros hospedados**: só links, por direitos autorais.
 - **Cache offline não guarda `/api`**: dados de usuário nunca ficam em cache do navegador.

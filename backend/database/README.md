@@ -1,15 +1,15 @@
 # Banco de dados do Conect TEA
 
-MySQL 8 / MariaDB 10.5+ (InnoDB, utf8mb4). **19 tabelas.** O diagrama e a descrição das colunas estão em [`docs/04-banco-de-dados.md`](../../docs/04-banco-de-dados.md).
+MySQL 8 / MariaDB 10.5+ / TiDB (InnoDB, utf8mb4, collation `utf8mb4_unicode_ci` em todas as tabelas). **20 tabelas.** O diagrama e a descrição das colunas estão em [`docs/04-banco-de-dados.md`](../../docs/04-banco-de-dados.md).
 
 ## Arquivos desta pasta
 
 | Arquivo | Para que serve |
 |---|---|
-| `schema.sql` | Estrutura (CREATE TABLE) das 19 tabelas. É a fonte da verdade da estrutura. |
-| `banco-completo.sql` | **Instalador para banco novo local.** Gerado: `schema.sql` + 9 temas e 107 materiais originais + 286 materiais da Biblioteca ampliada + 3 contas de **teste**. Cria o banco `conect_tea`. |
-| `banco-completo-nuvem.sql` | Mesmo conteúdo, **sem** `CREATE DATABASE`/`USE` e **sem contas de teste**, para serviços de nuvem (Aiven, TiDB, Railway...) que já entregam o banco criado. |
-| `gerar-banco-completo.js` | Regenera os dois arquivos acima a partir de `schema.sql`, do catálogo do site e das migrações da Biblioteca. Rode `npm run db:gerar` (pasta `backend`) depois de mudar `schema.sql` ou o catálogo. |
+| `schema.sql` | Estrutura (CREATE TABLE) das 20 tabelas. É a fonte da verdade da estrutura. |
+| `banco-completo.sql` | **Arquivo gerado — não edite.** **Instalador para banco novo LOCAL/de testes.** Gerado: `schema.sql` + 9 temas e 107 materiais originais + 286 materiais da Biblioteca ampliada + 3 contas de **teste**. Cria o banco `conect_tea`. |
+| `banco-completo-nuvem.sql` | **Arquivo gerado — não edite.** Mesmo conteúdo, **sem** `CREATE DATABASE`/`USE` e **sem contas de teste**, para serviços de nuvem (Aiven, TiDB, Railway...) que já entregam o banco criado. |
+| `gerar-banco-completo.js` | Regenera os dois arquivos acima a partir de `schema.sql`, do catálogo do site e das migrações da Biblioteca. Rode `npm run db:gerar` depois de mudar `schema.sql` ou o catálogo. |
 | `criar-admin.js` | Cria (ou promove) o **administrador real** e, se pedido, remove as contas de teste. Usa variáveis de ambiente; veja o cabeçalho do arquivo. |
 | `migracoes/` | Atualizações para **bancos que já existem** (veja abaixo). |
 
@@ -38,6 +38,12 @@ Para quem já tem um banco criado com uma versão anterior. Rode **na ordem num�
 | 004 | `004-biblioteca-ampliada-3.sql` | +220 materiais e 6 novos assuntos (total: 393 materiais, 15 assuntos). | `004-…-desfazer.sql` |
 | 005 | `005-plano-aviso-confianca.sql` | Tabelas `user_plan_goals`, `trusted_contacts` e `crisis_alerts` (Meu plano na conta e aviso do Modo crise). | `005-…-desfazer.sql` |
 | 006 | `006-perfil-evolucao-opiniao.sql` | Tabelas `user_profile`, `user_access_prefs`, `user_activity`, `user_milestones` e `feedback` (Primeiros passos, leitura, Minha evolução e Opinião). | `006-…-desfazer.sql` |
+| 007 | `007-seguranca-sessoes-limites.sql` | Coluna `users.session_version` (trocar/redefinir a senha encerra as sessões antigas) e tabela `rate_limits` (limite de tentativas compartilhado entre instâncias do Vercel; guarda só hash). Ninguém é deslogado ao aplicar. | `007-…-desfazer.sql` (remove só dados técnicos) |
+| 008 | `008-ajustes-estrutura.sql` | `resources.external_url` passa a 600 caracteres (se for menor) e índice `idx_resources_published`. | `008-…-desfazer.sql` (remove só o índice; não reduz o tamanho, para não cortar links) |
+| 009 | `009-materiais-citados-ia.sql` | Coluna `messages.sources`: ids dos materiais da Biblioteca que cada resposta da Conect IA citou, para mostrá-los como links também depois de recarregar. Mensagens antigas ficam sem links. | `009-…-desfazer.sql` (remove só a lista de links) |
+| 010 | `010-metadados-biblioteca.sql` | Colunas opcionais `resources.meta_*` (público, faixa etária, etapa de ensino, instituição, idioma, acesso gratuito) e preenchimento dos 393 materiais do catálogo **só onde ainda estiver vazio** (rodar de novo não sobrescreve edições do admin). Gerada por `scripts/gerar-metadados-sql.js`. | `010-…-desfazer.sql` (remove as colunas; os metadados editados no admin se perdem, os materiais não) |
+| 011 | `011-avaliacao-respostas-ia.sql` | Tabela `ai_ratings`: avaliação 👍/👎 das respostas da Conect IA (nota, motivo de lista fechada e quantos materiais a resposta citou). **Não guarda texto** da conversa. Apagar a conversa mantém só a contagem anônima; excluir a conta apaga as avaliações. | `011-…-desfazer.sql` (apaga as avaliações; conversas intactas) |
+| — | `verificar-collation.js` | Relatório de charset/collation das tabelas (`npm run db:collation`). Com `--sim` converte para `utf8mb4_unicode_ci` só as tabelas que já são utf8mb4 e imprime antes os comandos para voltar. | comandos impressos pelo próprio script |
 
 Como aplicar:
 
@@ -46,6 +52,8 @@ mysql -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/005-plano-aviso-c
 # para desfazer:
 mysql -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/005-plano-aviso-confianca-desfazer.sql
 ```
+
+> Antes da 007 a API continua funcionando (só não encerra sessões ao trocar a senha e o limite de tentativas fica em memória). Antes da 008, links com mais de 255 caracteres são recusados com uma mensagem clara. Antes da 009, os materiais citados pela IA aparecem como links só logo após a resposta (não ficam salvos). Antes da 010, a Biblioteca usa os metadados de `frontend/js/catalog-meta.js` e o formulário de material avisa que os filtros não são salvos. Antes da 011, o chat não mostra os botões 👍/👎 e o admin avisa que a avaliação não está ativa.
 
 > **Atenção:** o `-desfazer` das migrações 005 e 006 **apaga as tabelas** criadas por elas e os dados que guardam; o das migrações 002–004 remove só os materiais que elas inseriram (identificados pelo link). Faça **backup** antes de qualquer migração, teste primeiro em um banco de teste e **não execute em produção sem conferir**.
 

@@ -16,19 +16,29 @@ jobs:
       DB_USER: root
       DB_PASSWORD: root
       DB_NAME: conect_tea
-      JWT_SECRET: segredo-apenas-para-testes
+      JWT_SECRET: segredo-somente-para-a-ci-com-mais-de-32-caracteres
+      SOMENTE_BANCO_LOCAL: 'true'
+      # A IA é testada contra o Gemini SIMULADO (nunca chama o Google nem gasta cota).
+      GEMINI_API_KEY: chave-de-teste
+      GEMINI_API_BASE: http://127.0.0.1:3399/v1beta
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - name: Instalar dependências
+        with: { node-version: 22, cache: npm }
+      - name: Instalar dependências (raiz do projeto)
         run: npm ci
-        working-directory: backend
-      - name: Criar banco (schema + catálogo + contas de teste)
+      - name: Criar banco de teste (schema + catálogo + contas de teste)
         run: mysql -h127.0.0.1 -uroot -proot < backend/database/banco-completo.sql
-      - name: Subir a API e rodar os testes
-        working-directory: backend
+      - name: Conferir que as migrações rodam em um banco existente (idempotentes)
         run: |
-          node server.js &
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/007-seguranca-sessoes-limites.sql
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/008-ajustes-estrutura.sql
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/009-materiais-citados-ia.sql
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/010-metadados-biblioteca.sql
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/011-avaliacao-respostas-ia.sql
+      - name: Subir o Gemini simulado e a API, e rodar os testes
+        run: |
+          node backend/tests/support/gemini-simulado.js &
+          node backend/server.js &
           for i in $(seq 1 30); do curl -sf http://localhost:3333/api/health && break; sleep 1; done
           npm test

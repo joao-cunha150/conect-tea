@@ -15,6 +15,13 @@ const FIELDS = {
   // 0/vazio mantém o comportamento antigo (vira o padrão de 5 minutos).
   readMinutes: { col: 'read_minutes', check: (x) => (x === null || x === '' || x === 0 ? { value: 5 } : v.integer(x, 'Tempo de leitura', { max: 1000 })) },
   published: { col: 'published', check: (x) => v.flag(x, 'Publicado') },
+  // metadados dos filtros da Biblioteca (migração 010). Antes dela, o model ignora estes campos.
+  audiences: { col: 'meta_audiences', check: (x) => v.metaAudiences(x) },
+  ageRange: { col: 'meta_age', check: v.metaOneOf(v.META_AGES, 'Faixa etária') },
+  schoolStage: { col: 'meta_stage', check: v.metaOneOf(v.META_STAGES, 'Etapa de ensino') },
+  institution: { col: 'meta_institution', check: (x) => v.text(x, 'Instituição', { max: 255 }) },
+  language: { col: 'meta_language', check: v.metaOneOf(v.META_LANGS, 'Idioma') },
+  freeAccess: { col: 'meta_free', check: (x) => v.metaFree(x) },
 };
 const DEFAULTS = { type: 'artigo', readMinutes: 5, published: 1 };
 
@@ -49,10 +56,20 @@ async function list(req, res, next) {
   } catch (err) { next(err); }
 }
 
+// Quem pode mexer em um material: o administrador (qualquer um) ou o profissional que o criou (só os próprios).
+// O papel vem do banco (middlewares/auth.js), nunca do token.
+function canManage(user, resource) {
+  if (!user || !resource) return false;
+  if (user.role === 'admin') return true;
+  return user.role === 'professional' && resource.author_id !== null && Number(resource.author_id) === Number(user.id);
+}
+
 async function getById(req, res, next) {
   try {
     const resource = await resourceModel.findById(req.params.id);
-    if (!resource) return res.status(404).json({ error: 'Recurso não encontrado.' });
+    // Material não publicado (rascunho) só aparece para quem pode editá-lo; para os demais ele "não existe".
+    if (!resource || (!Number(resource.published) && !canManage(req.user, resource))) return res.status(404).json({ error: 'Recurso não encontrado.' });
+    if (!Number(resource.published)) return res.json({ resource });   // prévia do rascunho: não conta visualização nem histórico
     await resourceModel.incrementViews(resource.id);
     if (req.user) await historyModel.record(req.user.id, resource.id);
     res.json({ resource });
@@ -72,6 +89,8 @@ async function update(req, res, next) {
   try {
     const existing = await resourceModel.findById(req.params.id);
     if (!existing) return res.status(404).json({ error: 'Recurso não encontrado.' });
+    // Profissional só edita (e publica/despublica) os materiais que ele mesmo criou.
+    if (!canManage(req.user, existing)) return res.status(403).json({ error: 'Você só pode editar os materiais que você mesmo cadastrou.' });
     const built = buildResource(req.body, existing);
     if (built.error) return res.status(400).json({ error: built.error });
     await resourceModel.update(req.params.id, built.data);
@@ -86,7 +105,8 @@ async function remove(req, res, next) {
 async function toggleFavorite(req, res, next) {
   try {
     const resourceId = req.params.id;
-    if (!(await resourceModel.findById(resourceId))) return res.status(404).json({ error: 'Recurso não encontrado.' });
+    const resource = await resourceModel.findById(resourceId);
+    if (!resource || (!Number(resource.published) && !canManage(req.user, resource))) return res.status(404).json({ error: 'Recurso não encontrado.' });
     const already = await favoriteModel.isFavorite(req.user.id, resourceId);
     if (already) { await favoriteModel.remove(req.user.id, resourceId); return res.json({ favorited: false }); }
     await favoriteModel.add(req.user.id, resourceId);
@@ -94,4 +114,32 @@ async function toggleFavorite(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { list, getById, create, update, remove, toggleFavorite };
+// GET /api/resources/meta-options — listas aceitas nos metadados e se o banco já tem as colunas (migração 010).
+async function metaOptions(req, res, next) {
+  try {
+    res.json({ available: await resourceModel.hasMetaColumns(), audiences: v.META_AUDIENCES, ages: v.META_AGES, stages: v.META_STAGES, languages: v.META_LANGS });
+  } catch (err) { next(err); }
+}
+
+// GET /api/resources/manage?scope=drafts|all|mine&search=&page=&limit=
+//  - profissional: SEMPRE só os próprios materiais (publicados e rascunhos), qualquer que seja o scope pedido;
+//  - admin: drafts (padrão) = todos os rascunhos; all = todos; mine = os que ele criou.
+async function manage(req, res, next) {
+  try {
+    const paging = v.parsePaging(req.query, { defaultLimit: 20, maxLimit: 100 });
+    if (paging.error) return res.status(400).json({ error: paging.error });
+    const search = v.queryText(req.query.search, { max: 100 });
+    if (search.error) return res.status(400).json({ error: search.error });
+    const pedido = req.query.scope || (req.user.role === 'admin' ? 'drafts' : 'mine');
+    if (!['drafts', 'all', 'mine'].includes(pedido)) return res.status(400).json({ error: 'Escopo inválido.' });
+    const scope = req.user.role === 'admin' ? pedido : 'mine';
+    const filtros = { authorId: scope === 'mine' ? req.user.id : null, onlyDrafts: scope === 'drafts', search: search.value };
+    const [resources, total] = await Promise.all([
+      resourceModel.listManage({ ...filtros, limit: paging.limit, offset: paging.offset }),
+      resourceModel.countManage(filtros),
+    ]);
+    res.json({ scope, resources, total, page: paging.page, limit: paging.limit, pages: Math.max(1, Math.ceil(total / paging.limit)) });
+  } catch (err) { next(err); }
+}
+
+module.exports = { list, getById, create, update, remove, toggleFavorite, metaOptions, manage };

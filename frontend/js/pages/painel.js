@@ -11,6 +11,8 @@
   const user = await requireAuth();
   if (!user) return;
   renderTopNav(user, 'painel');
+  // Catálogo (faixa "A Biblioteca em cores") carregado em paralelo com os dados do painel, sem bloquear a abertura da página.
+  const catalogo = window.ConectCatalogo ? ConectCatalogo.carregar().catch(() => {}) : Promise.resolve();
 
   const $ = (id) => document.getElementById(id);
   const root = $('dash-root');
@@ -207,7 +209,7 @@
   async function carregar(foco) {
     root.setAttribute('aria-busy', 'true');
     let d;
-    try { d = await api.get('/dashboard'); }
+    try { [d] = await Promise.all([api.get('/dashboard'), catalogo]); }
     catch (err) {
       root.innerHTML = `<div class="dash-error" role="alert"><strong>Não foi possível carregar o seu painel.</strong><p>${esc(err.message || 'Tente novamente em instantes.')}</p><button type="button" class="vx-btn" id="dash-retry">Tentar de novo</button></div>`;
       root.setAttribute('aria-busy', 'false'); $('dash-summary').textContent = 'Não foi possível carregar o resumo agora.';

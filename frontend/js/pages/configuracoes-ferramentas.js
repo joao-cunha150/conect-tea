@@ -502,6 +502,7 @@
   function renderAgenda(panel) {
     panel.innerHTML = stage(`
       <p class="tw-sub">Registre compromissos e mudanças com antecedência. Saber o que vem ajuda a se preparar.</p>
+      <p class="tw-note" id="ag-aviso">Os lembretes ficam salvos na sua conta e aparecem aqui e no Início. <strong>O Conect TEA não envia alerta na hora marcada</strong>: confira a agenda ou, se precisar de um aviso sonoro, use também o alarme do celular.</p>
       <form class="tw-form tw-add" id="ag-form"><label class="sr-only" for="ag-t">Novo lembrete</label><input class="input" id="ag-t" maxlength="120" placeholder="Novo lembrete…" autocomplete="off"><label class="sr-only" for="ag-d">Data e hora (opcional)</label><input type="datetime-local" class="input" id="ag-d" style="flex:0 1 230px"><button class="tw-act primary" type="submit">${ICONS.plus} Adicionar</button></form>
       <div id="ag-groups" class="tw-group" style="gap:22px"></div>`, { left: true });
     async function refresh(focusId) {
@@ -519,7 +520,7 @@
         ['Datas anteriores', open.filter((r) => { const d = dueOf(r); return d && d < t0; }).sort(byDue)],
         ['Concluídos', list.filter((r) => r.done)],
       ].filter((g) => g[1].length);
-      $('#ag-groups').innerHTML = groups.length ? groups.map(([name, rows]) => `<div class="tw-group"><h3>${name}</h3><ul class="tw-list" aria-label="${name}">${rows.map((r) => `<li class="tw-row ${r.done ? 'is-done' : ''}"><label class="tw-check"><input type="checkbox" ${r.done ? 'checked' : ''} data-toggle="${r.id}" aria-label="${esc(r.title)}"><span>${CHECK}</span></label><span class="tw-row-label">${esc(r.title)}${r.due_at ? `<span class="tw-row-meta">${esc(whenLabel(r.due_at))}</span>` : ''}</span><button type="button" class="tw-ic-btn danger" data-del="${r.id}" aria-label="Remover ${esc(r.title)}">${ICONS.trash}</button></li>`).join('')}</ul></div>`).join('')
+      $('#ag-groups').innerHTML = groups.length ? groups.map(([name, rows]) => `<div class="tw-group"><h3>${name}</h3><ul class="tw-list" aria-label="${name}">${rows.map((r) => `<li class="tw-row ${r.done ? 'is-done' : ''}"><label class="tw-check"><input type="checkbox" ${r.done ? 'checked' : ''} data-toggle="${r.id}" aria-label="${esc(r.title)}"><span>${CHECK}</span></label><span class="tw-row-label">${esc(r.title)}${r.due_at ? `<span class="tw-row-meta">${esc(whenLabel(r.due_at))}${!r.done && dueOf(r) < new Date() ? ' · horário já passou' : ''}</span>` : ''}</span><button type="button" class="tw-ic-btn danger" data-del="${r.id}" aria-label="Remover ${esc(r.title)}">${ICONS.trash}</button></li>`).join('')}</ul></div>`).join('')
         : `<div class="tw-empty"><p>Nenhum lembrete ainda. Adicione o primeiro acima.</p></div>`;
       $$('[data-toggle]').forEach((cb) => { cb.onchange = async () => { await api.put(`/tools/reminders/${cb.dataset.toggle}/toggle`); refresh(cb.dataset.toggle); }; });
       $$('[data-del]').forEach((b) => { b.onclick = async () => { await api.delete(`/tools/reminders/${b.dataset.del}`); live('Lembrete removido.'); refresh(); $('#ag-t').focus(); }; });

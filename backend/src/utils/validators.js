@@ -83,12 +83,31 @@ function flag(v, label) {
   return { error: `${label} deve ser verdadeiro ou falso.` };
 }
 
-// Senhas: bcrypt só considera os primeiros 72 bytes; recusamos acima disso para não truncar em silêncio.
-function password(v, label = 'Senha', { min = 6 } = {}) {
+// Senhas: mínimo de 8 caracteres, com letras e números, e fora da lista das mais comuns.
+// bcrypt só considera os primeiros 72 bytes; recusamos acima disso para não truncar em silêncio.
+// (A mesma regra está no frontend em frontend/js/utils.js -> passwordProblem.)
+const PASSWORD_MIN = 8;
+const COMMON_PASSWORDS = /^(12345678|123456789|1234567890|password1?|senha123|senha1234|qwerty123|abc12345|conecttea1?|11111111|00000000)$/i;
+function password(v, label = 'Senha', { min = PASSWORD_MIN } = {}) {
   if (typeof v !== 'string') return { error: `${label} deve ser um texto.` };
   if (v.length < min) return { error: `${label} deve ter pelo menos ${min} caracteres.` };
   if (Buffer.byteLength(v) > 72) return { error: `${label} deve ter no máximo 72 caracteres.` };
+  if (!/\p{L}/u.test(v) || !/[0-9]/.test(v)) return { error: `${label} deve misturar letras e números.` };
+  if (COMMON_PASSWORDS.test(v)) return { error: `${label} é muito comum. Escolha outra.` };
   return { value: v };
+}
+
+// Foto de perfil: imagem em base64 (png, jpeg, webp ou gif) gerada pelo próprio site, ou um endereço https.
+// Recusa qualquer outra coisa (javascript:, aspas, HTML...), que poderia virar XSS ao ser exibida.
+const AVATAR_MAX = 500000;
+function avatar(v) {
+  if (v === undefined || v === null || v === '') return { value: null };
+  if (typeof v !== 'string') return { error: 'A foto deve ser uma imagem.' };
+  const s = v.trim();
+  if (s.length > AVATAR_MAX) return { error: 'A foto é grande demais. Escolha uma imagem menor.' };
+  if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return { value: s };
+  if (s.length <= 600 && /^https:\/\/[^\s"'<>\\]+$/.test(s)) return { value: s };
+  return { error: 'Formato de foto inválido. Envie uma imagem PNG, JPEG, WEBP ou GIF.' };
 }
 
 function email(v) {
@@ -108,4 +127,24 @@ function collect(checks) {
   return { value: out };
 }
 
-module.exports = { RESOURCE_TYPES, isPlainObject, has, parseId, idParam, parsePaging, queryText, text, link, integer, oneOf, flag, password, email, collect };
+// ---------- Metadados da Biblioteca (migração 010) ----------
+// Mesmas listas de scripts/gerar-metadados-sql.js e dos filtros de frontend/js/pages/biblioteca.js.
+const META_AUDIENCES = ['autista', 'suspeita', 'familia', 'jovem', 'adulto', 'professor', 'saude', 'cuidador', 'aprender', 'convive', 'inclusao'];
+const META_AGES = ['todas', 'infancia', 'adolescencia', 'adulto'];
+const META_STAGES = ['todas', 'infantil', 'fundamental', 'medio', 'superior'];
+const META_LANGS = ['pt', 'en', 'es'];
+const vazio = (x) => x === undefined || x === null || x === '';
+function metaAudiences(x) {
+  if (vazio(x) || (Array.isArray(x) && !x.length)) return { value: null };
+  const lista = Array.isArray(x) ? x : (typeof x === 'string' ? x.split(',') : null);
+  if (!lista || !lista.every((a) => typeof a === 'string' && META_AUDIENCES.includes(a.trim()))) return { error: 'Público inválido.' };
+  return { value: [...new Set(lista.map((a) => a.trim()))].join(',') };
+}
+const metaOneOf = (lista, label) => (x) => (vazio(x) ? { value: null } : (lista.includes(x) ? { value: x } : { error: `${label} inválido.` }));
+function metaFree(x) {
+  if (vazio(x) || x === false || x === 0 || x === '0' || x === 'false') return { value: null };   // NULL = não informado
+  if (x === true || x === 1 || x === '1' || x === 'true') return { value: 1 };
+  return { error: 'Acesso gratuito deve ser verdadeiro ou falso.' };
+}
+
+module.exports = { META_AUDIENCES, META_AGES, META_STAGES, META_LANGS, metaAudiences, metaOneOf, metaFree, avatar, PASSWORD_MIN, RESOURCE_TYPES, isPlainObject, has, parseId, idParam, parsePaging, queryText, text, link, integer, oneOf, flag, password, email, collect };

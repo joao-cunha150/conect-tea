@@ -13,13 +13,14 @@ Tornar o acesso à informação sobre o TEA mais simples, confiável e acessíve
 ## Principais funcionalidades
 
 - **Biblioteca com 393 materiais** em 15 assuntos (artigos, vídeos, livros, podcasts, cartilhas e PDFs de universidades, órgãos públicos, organizações e vozes autistas), com busca por palavras relacionadas e filtros por assunto, formato, duração, público, faixa etária, etapa de ensino, acesso gratuito, origem e idioma. Favoritos, histórico e "Sugestões para você".
-- **Conect IA (Google Gemini):** chat com conversas salvas na conta, que considera o que já foi dito, indica materiais reais da Biblioteca e informa com clareza quando a IA está indisponível. Não diagnostica nem prescreve.
+- **Conect IA (Google Gemini):** chat com conversas salvas na conta, que considera o que já foi dito, indica materiais reais da Biblioteca (com links para os materiais citados) e informa com clareza quando a IA está indisponível. Cada resposta pode ser avaliada com 👍/👎 (sem guardar o texto da conversa). Não diagnostica nem prescreve.
 - **Central de ferramentas:** respiração guiada animada, modo foco, cronômetro, checklist, agenda e lembretes, "Agora e depois", cartões de comunicação, "O que estou precisando", "Como estou", mapa do momento, preparador de mudanças, ambiente ideal, kit de apoio e **simulador de situações sociais** (18 cenários).
 - **Modo crise:** passos de baixo estímulo, contato de apoio e **aviso por e-mail** a uma pessoa de confiança (com autorização, confirmação e limites de envio).
 - **Meu plano, Minha evolução e Primeiros passos:** objetivos pessoais, registro do caminho percorrido (sem pontos nem comparação) e boas-vindas personalizada e opcional.
 - **Notificações do dia**, **Opinião** (feedback privado, com visão administrativa) e **Central de ajuda** com busca.
 - **Acessibilidade:** tema claro/escuro, conforto sensorial (Padrão, Calmo, Mínimo), tamanho do texto, redução de movimento (inclui o pedido do sistema operacional), alto contraste, espaçamento entre linhas e letras e leitura simplificada.
-- **Contas e perfis** (usuário, profissional, administrador) e painel administrativo.
+- **Contas e perfis** (usuário, profissional, administrador). Profissionais e administração cadastram materiais em **Minhas publicações** (com rascunhos e os filtros da Biblioteca); o painel administrativo gerencia usuários, temas, opiniões e o resumo das avaliações da Conect IA.
+- **Privacidade:** Política de Privacidade e Termos de Uso, exportação dos próprios dados (JSON) e exclusão da própria conta.
 - **Modo demonstração:** o frontend funciona sem banco, com dados no navegador.
 
 | Biblioteca | Conect IA | Respiração guiada |
@@ -35,8 +36,8 @@ Mais imagens em [`docs/screenshots/atual/`](docs/screenshots/atual/).
 ## Tecnologias
 
 - **Frontend:** HTML, CSS e JavaScript puros (sem framework e sem etapa de build).
-- **Backend:** Node.js (18 ou superior) com Express 4, `mysql2`, JWT (`jsonwebtoken`), `bcryptjs`.
-- **Banco de dados:** MySQL 8 / MariaDB 10.5+.
+- **Backend:** Node.js 22.x com Express 4, `mysql2`, JWT (`jsonwebtoken`), `bcryptjs`.
+- **Banco de dados:** MySQL 8 / MariaDB 10.5+ / TiDB.
 - **Serviços externos:** Google Gemini (IA) e Resend (e-mails), ambos opcionais.
 - **Publicação:** Vercel (site estático + função serverless da API) e GitHub Actions (testes).
 
@@ -46,88 +47,90 @@ Mais imagens em [`docs/screenshots/atual/`](docs/screenshots/atual/).
 conect-tea/
 ├── frontend/            site estático (HTML, CSS e JS puros)
 │   ├── *.html           páginas
-│   ├── css/  js/  js/pages/   estilos, scripts compartilhados e scripts de cada página
+│   ├── css/  js/  js/pages/  js/inline/   estilos, scripts compartilhados e de cada página (nenhum script inline: CSP rígida)
 │   ├── assets/          marca (SVG/PNG) e materiais/ (espaço para PDFs próprios)
 │   └── fonts/           fontes locais
 ├── backend/
 │   ├── app.js  server.js  ai-server.js
 │   ├── src/             config · controllers · middlewares · models · routes · services · utils
 │   ├── database/        schema.sql, instalador, criar-admin.js e migracoes/  (veja database/README.md)
-│   ├── scripts/         teste ponta a ponta, teste da IA e prévia local com banco de teste
-│   └── tests/           testes automatizados da API (node:test)
+│   ├── scripts/         verificadores no navegador, teste ponta a ponta, teste da IA e prévia local
+│   └── tests/           testes automatizados da API (node:test) e support/ (Gemini simulado)
 ├── api/                 ponto de entrada da API no Vercel
 ├── scripts/             geradores (Biblioteca, marca, documentação) e verificador de links
 ├── docs/                documentação técnica (índice em docs/README.md)
 ├── .github/workflows/   testes automáticos (CI)
-├── vercel.json  package.json  .vercelignore  .gitignore
+├── vercel.json  package.json  package-lock.json  .vercelignore  .gitignore
 ```
 
 ## Requisitos
 
-- Node.js 18 ou superior e npm.
-- MySQL 8 (ou MariaDB 10.5+). Só é necessário para a API real; o modo demonstração dispensa banco.
+- Node.js **22.x** e npm — a mesma versão fixada no `package.json` (`engines`) e usada no Vercel. Os verificadores no navegador, em `backend/scripts/`, também pedem o Google Chrome ou o Edge.
+- MySQL 8 (ou MariaDB 10.5+ / TiDB). Só é necessário para a API real; o modo demonstração dispensa banco.
 - Opcional: chave do Google Gemini e conta no Resend.
 
 ## Instalação e execução
 
-### 1. Dependências do backend
+### 1. Dependências (na RAIZ do projeto)
 ```bash
-cd backend
 npm install
 ```
+As dependências ficam **só** no `package.json` da raiz (o mesmo que o Vercel usa). A pasta `backend/` encontra a `node_modules` da raiz sozinha; o `backend/package.json` guarda apenas atalhos de comandos (`cd backend && npm start` continua funcionando).
 
-### 2. Banco de dados
+### 2. Banco de dados (local)
 ```bash
-# cria o banco "conect_tea" com as 19 tabelas, os 393 materiais e 3 contas de TESTE
+# cria o banco "conect_tea" com as 21 tabelas, os 393 materiais (com metadados) e 3 contas de TESTE
 mysql -u root -p < backend/database/banco-completo.sql
 ```
-Se você já tem um banco de uma versão anterior, use as migrações em ordem; veja [`backend/database/README.md`](backend/database/README.md).
+Se você já tem um banco de uma versão anterior, **faça backup** e use as migrações em ordem — **007, 008, 009, 010 e 011** para bancos anteriores à versão 2.0; veja [`backend/database/README.md`](backend/database/README.md).
 
 ### 3. Variáveis de ambiente
 ```bash
-cd backend
-cp .env.example .env     # no Windows: copy .env.example .env
+cp backend/.env.example backend/.env     # no Windows: copy backend\.env.example backend\.env
 ```
-Edite `backend/.env` e preencha ao menos `DB_*` e `JWT_SECRET`. Cada variável está explicada no próprio `.env.example`. **Nunca envie o `.env` para o GitHub.**
+Edite `backend/.env` e preencha ao menos `DB_*` e `JWT_SECRET`. Cada variável está explicada no próprio `.env.example`. A API sempre lê `backend/.env`, de qualquer pasta em que for iniciada. **Nunca envie o `.env` para o GitHub.**
 
 | Variável | Para quê | Obrigatória |
 |---|---|---|
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Conexão com o MySQL | Sim |
 | `JWT_SECRET` | Assinatura dos logins (mínimo de 32 caracteres em produção) | Sim |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Conect IA | Não (sem a chave o chat avisa que a IA não está ativa) |
+| `NODE_ENV=production` | Em servidor publicado | Sim, em produção |
+| `GEMINI_API_KEY` (e opcionalmente `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS`) | Conect IA | Não (sem a chave o chat avisa que a IA não está ativa) |
 | `RESEND_API_KEY`, `MAIL_FROM`, `CRISIS_MAIL_FROM`, `APP_URL` | E-mails (recuperação de senha e aviso do Modo crise) | Não |
-| `ALLOWED_ORIGINS`, `TRUST_PROXY`, `DB_SSL` | Ajustes de segurança e de nuvem | Não |
+| `ALLOWED_ORIGINS`, `RATE_LIMIT_STORE`, `TRUST_PROXY`, `DB_SSL`, `DB_SSL_CA` | Ajustes de segurança e de nuvem | Não |
+| `ALLOW_DEV_RESET_TOKEN`, `GEMINI_API_BASE`, `RESEND_API_URL`, `SOMENTE_BANCO_LOCAL` | **Só testes locais** (as três primeiras são ignoradas em produção) | Não |
 
-### 4. Iniciar o backend
+"Produção" para o servidor é `NODE_ENV=production` **ou** o Vercel: mesmo que `NODE_ENV` seja esquecido no painel, no Vercel continuam valendo a exigência de `JWT_SECRET` com 32+ caracteres, o bloqueio das contas `@conecttea.local` e o desligamento das variáveis só de teste.
+
+### 4. Iniciar
 ```bash
-cd backend
-npm start                      # http://localhost:3333  (confira em /api/health)
+npm start                      # site + API em http://localhost:3333  (confira em /api/health)
 ```
+O próprio servidor entrega o site: abra `http://localhost:3333` e use a API real com o banco.
 
-### 5. Iniciar o frontend
-O frontend é um conjunto de arquivos estáticos: sirva a pasta `frontend/` com qualquer servidor estático. Por exemplo, a extensão **Live Server** do VS Code (clique direito em `frontend/index.html`) ou:
-```bash
-python -m http.server 5500 --directory frontend
-```
-Abra `http://localhost:5500`.
+**Modo demonstração (sem banco):** sirva a pasta `frontend/` com um servidor estático, por exemplo a extensão **Live Server** do VS Code (clique direito em `frontend/index.html`). Em `localhost` fora da porta 3333 o site guarda tudo no navegador. Contas da demonstração: `demo@conecttea.local` e `admin@conecttea.local`, senha `123456` (ou o atalho em `demo.html`). Para o chat nesse modo, rode também `npm run ai`.
 
-- Em `localhost` o site abre em **modo demonstração** (dados guardados no navegador, sem banco).
-- Para usar a **API real** com o backend rodando, abra o console do navegador e execute `localStorage.setItem('conectTea:mode','api')`; depois recarregue a página. (Em um site publicado, como no Vercel, a API real é usada automaticamente.)
-- Contas de teste do instalador local: `admin@conecttea.local` / `admin123` e `demo@conecttea.local` / `123456`. **Existem só para testes locais**: nunca use o instalador com contas de teste em um servidor público (para a nuvem existe `banco-completo-nuvem.sql`, sem elas; crie o administrador com `backend/database/criar-admin.js`).
+- Contas do instalador local (`banco-completo.sql`): `admin@conecttea.local` / `admin123`, `demo@conecttea.local` / `123456` e `profissional@conecttea.local` / `123456`. **Existem só para testes locais** e são recusadas em produção (`NODE_ENV=production` ou Vercel). Em servidor público use `banco-completo-nuvem.sql` (sem contas) e crie o administrador com `node backend/database/criar-admin.js`.
+- Novas senhas precisam de **8 ou mais caracteres, com letras e números** (as contas de teste antigas continuam entrando).
 
 ## Testes
 
-Os testes automatizados chamam a API em execução e **criam dados**: use sempre um banco de teste, nunca o de produção.
+Os testes chamam a API em execução e **criam dados**: use sempre um banco de teste, nunca o de produção (eles se recusam a rodar contra endereços que não sejam `localhost`).
 
 ```bash
-# terminal 1: API ligada a um banco de teste criado com banco-completo.sql
-cd backend && npm start
-# terminal 2
-cd backend && npm test          # 80 testes em 4 arquivos (api, dashboard, care e me); URL: TEST_API_URL (padrão http://localhost:3333/api)
+# terminal 1: Gemini simulado (testa o chat sem chave e sem custo)
+npm run gemini:simulado
+# terminal 2: API ligada a um banco de TESTE (banco-completo.sql) e ao simulador
+#   (no backend/.env de teste: GEMINI_API_BASE=http://127.0.0.1:3399/v1beta  e  GEMINI_API_KEY=chave-de-teste)
+npm start
+# terminal 3
+npm test                    # 152 testes em 9 arquivos: api, dashboard, care, me, seguranca, ia, conta, v2 e producao
+npm run verificar:paginas   # abre as 29 páginas no Chrome (computador, tablet e celular): erros, CSP, rolagem e capturas
+npm run testar:fluxos       # cadastro, login, chat e avaliação 👍/👎, Minhas publicações, temas, permissões, topo no celular e modo demonstração
 ```
-Cada execução cria contas novas e o limite de cadastros é de 10 por hora por endereço: se repetir em menos de uma hora, reinicie a API. Os testes não enviam e-mails nem chamam o Gemini.
+O limite de cadastros é de 10 por hora por endereço: se repetir os testes em menos de uma hora, reinicie a API. Os testes não enviam e-mails e nunca chamam o Gemini real. Use o **Node 22** (o mesmo do Vercel e da CI). `producao.test.js` não precisa da API: confere as travas de produção em processos separados.
 
-Outros roteiros (em `backend/scripts/`): `testar-ia.js` (diagnóstico da IA, chamadas reais ao Gemini) e `e2e-completo.js` (cadastro, login, conversas com IA, histórico, isolamento entre contas). A integração contínua (`.github/workflows/testes.yml`) cria um MySQL, instala o banco e roda `npm test` a cada push.
+Outros roteiros (em `backend/scripts/`): `testar-ia.js` (diagnóstico com chamadas reais ao Gemini) e `e2e-completo.js` (roteiro completo contra uma API e banco de teste). A integração contínua (`.github/workflows/testes.yml`) cria um MySQL, instala o banco, aplica as migrações 007 a 011 (para conferir que são idempotentes), sobe o Gemini simulado e roda `npm test` a cada push.
 
 ## Serviços externos
 
@@ -136,11 +139,15 @@ Outros roteiros (em `backend/scripts/`): `testar-ia.js` (diagnóstico da IA, cha
 
 ## Publicação
 
-Banco em nuvem, GitHub e Vercel, passo a passo, em [`docs/13-deploy-vercel.md`](docs/13-deploy-vercel.md). As variáveis do `.env` são cadastradas no painel do Vercel.
+Banco em nuvem, GitHub e Vercel, passo a passo, em [`docs/13-deploy-vercel.md`](docs/13-deploy-vercel.md). As variáveis do `.env` são cadastradas no painel do Vercel marcando **somente Production**, com `NODE_ENV=production` e Node.js 22.x. Se marcadas também em Preview, os deploys de teste gravariam no banco real; se precisar de Preview, use um segundo banco, só de teste, com variáveis marcadas só em Preview. No **Aiven**, o certificado da CA (`DB_SSL_CA`) é obrigatório — o passo a passo está no guia.
+
+Segurança já configurada: CSP rígida no site (`vercel.json`), CORS só para o próprio domínio, sessões encerradas ao trocar a senha, limite de tentativas compartilhado no banco, rascunhos e permissões de profissionais verificados no servidor, contas de teste e atalhos de desenvolvimento desligados em produção e e-mails enviados só para o Resend oficial.
 
 ## Documentação
 
-Índice completo em [`docs/README.md`](docs/README.md): visão geral, requisitos, arquitetura, banco de dados, API, segurança e acessibilidade, testes e histórico.
+Índice completo em [`docs/README.md`](docs/README.md): visão geral, requisitos, arquitetura, banco de dados, API, segurança e acessibilidade, testes e histórico. Rotina de backup do banco em [`docs/15-backup.md`](docs/15-backup.md).
+
+**Privacidade:** a [Política de privacidade](frontend/privacidade.html) e os [Termos de uso](frontend/termos.html) ficam no próprio site (públicos, sem login). Cada pessoa pode baixar todos os seus dados (JSON) e excluir a própria conta em *Configurações › Perfil*.
 
 ## Licença
 

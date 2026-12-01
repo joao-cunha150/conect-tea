@@ -7,15 +7,15 @@
 <link rel="preload" href="fonts/inter-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="fonts/inter-tight-variavel.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/conect-v12.css?v=10" />
-<link rel="stylesheet" href="css/encaixe3d.css?v=26" />
+<link rel="stylesheet" href="css/encaixe3d.css?v=27" />
 <link rel="stylesheet" href="css/acesso.css?v=6" />
 <link rel="stylesheet" href="css/sistema.css?v=5" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#0A0D14" />
 <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/novas-paginas.css?v=2" />
-<link rel="stylesheet" href="css/acessibilidade.css?v=1" />
+<link rel="stylesheet" href="css/novas-paginas.css?v=3" />
+<link rel="stylesheet" href="css/acessibilidade.css?v=20261202" />
 <link rel="stylesheet" href="css/alto-contraste.css?v=1" />
 </head>
 <body class="ac">
@@ -44,7 +44,8 @@
           <div class="ac-input"><span class="ac-ic" id="icon-lock2"></span><input id="confirm" type="password" autocomplete="new-password" required /></div>
         </div>
         <ul class="ac-rules" id="ac-rules" aria-label="Requisitos da senha">
-          <li data-r="len"><i aria-hidden="true"></i>Pelo menos 6 caracteres</li>
+          <li data-r="len"><i aria-hidden="true"></i>Pelo menos 8 caracteres</li>
+          <li data-r="mix"><i aria-hidden="true"></i>Letras e números</li>
           <li data-r="match"><i aria-hidden="true"></i>As duas senhas coincidem</li>
         </ul>
         <button class="ac-btn" type="submit" id="submit-btn">Redefinir senha</button>
@@ -59,43 +60,14 @@
   <script src="js/comfort.js?v=1"></script>
   <script src="js/font-scale.js?v=2"></script>
   <script src="js/reduce-motion.js?v=3"></script>
-  <script src="js/icons.js?v=4"></script>
+  <script src="js/icons.js?v=5"></script>
   <script src="js/scene3d.js?v=1"></script>
   <script src="js/brand.js?v=6"></script>
-  <script src="js/acesso.js?v=2"></script>
-  <script src="js/catalog.js?v=1"></script>
-  <script src="js/catalog-ampliado.js?v=1"></script>
-  <script src="js/catalog-ampliado-2.js?v=1"></script>
-  <script src="js/catalog-ampliado-3.js?v=3"></script>
-  <script src="js/api.js?v=9"></script>
-  <script src="js/utils.js?v=3"></script>
-  <script>
-    Acesso.init();
-
-    const token = qs('token');
-    if (!token) showAlert('alert-box', 'error', 'Link inválido ou incompleto. Solicite a recuperação novamente.');
-
-    document.getElementById('reset-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert('alert-box');
-      const password = document.getElementById('password').value;
-      const confirm = document.getElementById('confirm').value;
-      if (password !== confirm) return showAlert('alert-box', 'error', 'As senhas não coincidem.');
-
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Salvando…';
-      try {
-        const data = await api.post('/auth/reset-password', { token, password });
-        showAlert('alert-box', 'success', data.message);
-        setTimeout(() => location.href = 'entrar.html', 1800);
-      } catch (err) {
-        showAlert('alert-box', 'error', err.message);
-        btn.disabled = false;
-        btn.textContent = 'Redefinir senha';
-      }
-    });
-  </script>
+  <script src="js/acesso.js?v=20261201"></script>
+  <script src="js/catalog-loader.js?v=1"></script>
+  <script src="js/api.js?v=20261203"></script>
+  <script src="js/utils.js?v=20261202"></script>
+  <script src="js/inline/redefinir-senha.js?v=1"></script>
 <script src="js/app-enhancements.js?v=1"></script>
 </body>
 </html>

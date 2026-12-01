@@ -27,14 +27,22 @@
 ```bash
 # 1) banco criado com backend/database/banco-completo.sql  (contas de teste incluídas)
 # 2) variáveis DB_* e JWT_SECRET definidas (backend/.env)
-cd backend
-npm install
-npm start          # terminal 1
-npm test           # terminal 2  (TEST_API_URL opcional)
+npm install        # na RAIZ do projeto
+npm run gemini:simulado   # terminal 1 (IA simulada, sem chave)
+npm start          # terminal 2 (API com GEMINI_API_BASE=http://127.0.0.1:3399/v1beta e GEMINI_API_KEY=chave-de-teste)
+npm test           # terminal 3  (TEST_API_URL opcional; só aceita localhost)
 ```
 
 ## 7.3b Atualização (23/11/2026)
 O conjunto automatizado cresceu para **80 testes em 4 arquivos** (`backend/tests/`: `api.test.js`, `dashboard.test.js`, `care.test.js`, `me.test.js`), todos aprovados em um banco de teste isolado criado com o instalador atual (`banco-completo.sql`: 19 tabelas, 393 materiais, 15 temas). Os testes novos cobrem Meu plano na conta, pessoa de confiança do Modo crise (sem enviar e-mail), Primeiros passos, preferências de leitura, Minha evolução, conquistas, Opinião e a área administrativa. Rode com `npm test` na pasta `backend` (veja o README da raiz). Os resultados das seções 7.2 e do arquivo de evidências acima são os da primeira versão e foram mantidos como registro histórico.
+
+## 7.3c Atualização (01/12/2026)
+**110 testes em 6 arquivos, 110 aprovados** em banco de teste isolado (MySQL 8.0.46) criado com o instalador atual (20 tabelas, 393 materiais, 15 temas). Novos: `seguranca.test.js` (recuperação de senha, regra de senha, sessões encerradas após trocar a senha, rascunhos, permissões de profissionais, foto de perfil, CSP e CORS) e `ia.test.js` (chat contra o Gemini simulado: materiais reais da Biblioteca, contexto, regenerar, histórico manipulado, troca para o modelo de reserva, chave inválida).
+Além da API: `npm run verificar:paginas` (29 páginas × computador/tablet/celular no Chrome: erros de JS, CSP, chamadas com erro, rolagem horizontal) e `npm run testar:fluxos` (cadastro, login, troca de senha, chat, avaliação 👍/👎, Minhas publicações, temas, catálogo sob demanda, topo no celular, permissões e modo demonstração pela tela).
+
+`backend/tests/producao.test.js` não precisa da API nem do banco: em processos separados, confere que com `NODE_ENV=production` **ou** no Vercel (mesmo sem `NODE_ENV`) a chave JWT curta ou de exemplo é recusada, as contas `@conecttea.local` não entram e `RESEND_API_URL` não desvia e-mails. Rode a suíte no **Node 22**, a versão oficial do projeto (`engines` e CI).
+
+`backend/tests/v2.test.js` (Conect TEA 2.0) cobre: metadados da Biblioteca (migração 010), rascunhos e "Minhas publicações" (o profissional só vê os próprios, mesmo pedindo outro escopo), administração de temas (tema com materiais não é removido) e a avaliação das respostas da IA (migração 011: só a dona da conversa avalia, motivo de lista fechada, resumo do admin sem texto das conversas, exportação dos dados e conversa apagada).
 
 ## 7.4 Checklist de testes manuais (a executar antes da apresentação)
 - [ ] Cadastro com e-mail novo → cai no Início já logado.

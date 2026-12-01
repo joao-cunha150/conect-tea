@@ -46,9 +46,28 @@ async function clearResetToken(id) {
   await pool.execute('UPDATE users SET reset_token = NULL, reset_token_expires = NULL WHERE id = :id', { id });
 }
 
-async function listAll({ limit = 50, offset = 0 } = {}) {
-  const [rows] = await pool.query('SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC LIMIT ? OFFSET ?', [Number(limit), Number(offset)]);
+// Filtros da administração de usuários: busca por nome ou e-mail (contém) e papel exato.
+// Os curingas do LIKE (% e _) digitados na busca são tratados como texto comum.
+function adminFilter({ search, role } = {}) {
+  const where = [], values = [];
+  if (search) {
+    const like = `%${String(search).replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+    where.push('(name LIKE ? OR email LIKE ?)'); values.push(like, like);
+  }
+  if (role) { where.push('role = ?'); values.push(role); }
+  return { sql: where.length ? 'WHERE ' + where.join(' AND ') : '', values };
+}
+
+async function listAll({ limit = 50, offset = 0, search, role } = {}) {
+  const f = adminFilter({ search, role });
+  const [rows] = await pool.query(`SELECT id, name, email, role, created_at FROM users ${f.sql} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`, [...f.values, Number(limit), Number(offset)]);
   return rows;
+}
+
+async function countFiltered({ search, role } = {}) {
+  const f = adminFilter({ search, role });
+  const [rows] = await pool.query(`SELECT COUNT(*) AS total FROM users ${f.sql}`, f.values);
+  return Number(rows[0].total);
 }
 
 async function count() {
@@ -69,4 +88,38 @@ async function remove(id) {
   await pool.execute('DELETE FROM users WHERE id = :id', { id });
 }
 
-module.exports = { create, findByEmail, findById, updateProfile, updatePassword, setResetToken, findByResetToken, clearResetToken, listAll, count, updateRole, countByRole, remove };
+// ---------- versão da sessão (invalidar tokens antigos ao trocar a senha) ----------
+// A coluna users.session_version vem da migração 007-seguranca-sessoes-limites.sql. Antes dela, o sistema funciona como
+// antes (tokens valem até expirar) em vez de quebrar; a checagem é refeita no máximo a cada 60 s.
+let sessionColumn = { exists: null, checkedAt: 0 };
+const BAD_FIELD = (e) => e && (e.code === 'ER_BAD_FIELD_ERROR' || e.errno === 1054);
+
+async function findSession(id) {
+  if (sessionColumn.exists !== false || Date.now() - sessionColumn.checkedAt > 60000) {
+    try {
+      const [rows] = await pool.execute('SELECT id, name, email, role, session_version FROM users WHERE id = :id LIMIT 1', { id });
+      sessionColumn = { exists: true, checkedAt: Date.now() };
+      return rows[0] ? { ...rows[0], session_version: Number(rows[0].session_version) || 0 } : null;
+    } catch (e) {
+      if (!BAD_FIELD(e)) throw e;
+      sessionColumn = { exists: false, checkedAt: Date.now() };
+    }
+  }
+  const [rows] = await pool.execute('SELECT id, name, email, role FROM users WHERE id = :id LIMIT 1', { id });
+  return rows[0] ? { ...rows[0], session_version: null } : null;   // null = migração ainda não aplicada
+}
+
+// Incrementa a versão (derruba todos os tokens emitidos antes). Devolve a nova versão, ou null se a coluna ainda não existe.
+async function bumpSessionVersion(id) {
+  try {
+    await pool.execute('UPDATE users SET session_version = session_version + 1 WHERE id = :id', { id });
+    const [rows] = await pool.execute('SELECT session_version FROM users WHERE id = :id', { id });
+    sessionColumn = { exists: true, checkedAt: Date.now() };
+    return rows[0] ? Number(rows[0].session_version) : null;
+  } catch (e) {
+    if (BAD_FIELD(e)) { sessionColumn = { exists: false, checkedAt: Date.now() }; return null; }
+    throw e;
+  }
+}
+
+module.exports = { countFiltered, findSession, bumpSessionVersion, create, findByEmail, findById, updateProfile, updatePassword, setResetToken, findByResetToken, clearResetToken, listAll, count, updateRole, countByRole, remove };
