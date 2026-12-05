@@ -60,6 +60,12 @@ async function entrarComo(conta) {
   await js(`localStorage.clear(); localStorage.setItem('conectTea:token', ${JSON.stringify(conta.token)}); localStorage.setItem('conectTea:user', ${JSON.stringify(JSON.stringify(conta.user))});`);
 }
 
+// Mundo TEA: responde a situação atual do desafio com a atitude mais acolhedora ('melhor') ou com outra ('outra').
+const responderMundo = (qual) => js(`const id = location.hash.split('/')[1]; const d = MundoTEA.desafio(id);
+  const i = Number(document.querySelector('.mt-top-k').innerText.match(/(\\d+) DE/i)[1]) - 1;
+  const k = d.perguntas[i].alternativas.findIndex((a) => ${qual === 'melhor' ? 'a.melhor' : '!a.melhor'});
+  document.querySelector('[data-alt="' + k + '"]').click(); return i;`);
+
 function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demonstração
   const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg' };
   return new Promise((res) => {
@@ -321,7 +327,43 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(topo.largura <= 360 && topo.tela === 360, 'celular (360 px): a página não rola para o lado', topo);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
-  console.log('6) Modo demonstração (site estático em localhost:5577, sem API)');
+  console.log('6) Mundo TEA (desafio, história, conquistas, personagens e teclado) com a API real');
+  const mundoConta = await loginApi('profissional@conecttea.local', '123456');
+  await entrarComo(mundoConta);
+  await ir(`${SITE}/mundo-tea.html`);
+  ok(await esperar(`document.querySelectorAll('.mt-door').length === 2`), 'Mundo TEA abre com as entradas de Desafios e Histórias');
+  ok(await js(`return !!document.querySelector('.sb-link.active[href="mundo-tea.html"]')`), 'o item "Mundo TEA" do menu lateral fica marcado');
+  await clicar('a.mt-tab[href="#desafios"]');
+  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.DESAFIOS.length`), 'a aba Desafios lista todos os desafios');
+  await clicar('[data-cat="rotina"]');
+  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.DESAFIOS.filter((d) => d.cat === 'rotina').length`), 'o filtro por tema mostra só os desafios daquele tema');
+  await ir(`${SITE}/mundo-tea.html#desafio/tempo-de-resposta`);
+  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'o desafio mostra a situação e as alternativas');
+  await responderMundo('outra');
+  ok(await esperar(`document.querySelector('.mt-feedback.learn') && document.querySelector('.mt-alt.is-best')`), 'escolha menos acolhedora: explica e destaca a atitude mais acolhedora');
+  ok(await js(`return document.activeElement && document.activeElement.id === 'mt-fb-h'`), 'depois de responder, o foco vai para a explicação (leitor de tela e teclado)');
+  await clicar('[data-prox]'); await sleep(300);
+  // teclado: foca a alternativa certa e confirma com Enter
+  await js(`const d = MundoTEA.desafio('tempo-de-resposta'); const k = d.perguntas[1].alternativas.findIndex((a) => a.melhor); document.querySelector('[data-alt="' + k + '"]').focus();`);
+  await tecla('Enter');
+  ok(await esperar(`document.querySelector('.mt-feedback.good')`), 'dá para responder só com o teclado (Enter na alternativa)');
+  await clicar('[data-prox]'); await sleep(300);
+  await responderMundo('melhor'); await sleep(200); await clicar('[data-prox]');
+  ok(await esperar(`document.querySelector('.mt-result-pts b') && /^30/.test(document.querySelector('.mt-result-pts b').innerText)`, 10000), 'resultado do desafio: 30 de 40 pontos (1 escolha menos acolhedora e 2 mais acolhedoras)');
+  const progApi = await (await fetch(`${SITE}/api/mundo/progresso`, { headers: { Authorization: `Bearer ${mundoConta.token}` } })).json();
+  ok(progApi.atividades && progApi.atividades['tempo-de-resposta'].concluida, 'a conclusão do desafio fica salva na conta (API)');
+  await ir(`${SITE}/mundo-tea.html#historia/primeiro-dia`);
+  ok(await esperar(`document.querySelectorAll('[data-esc]').length === 3`), 'a história mostra a cena e as escolhas');
+  await clicar('[data-esc="0"]');
+  ok(await esperar(`document.getElementById('mt-cq-h') && document.activeElement && document.activeElement.id === 'mt-cq-h'`), 'cada escolha mostra a consequência e leva o foco até ela');
+  await clicar('[data-esc="0"]');
+  ok(await esperar(`document.querySelector('.mt-ending.good h2') && /amizade em órbita/i.test(document.querySelector('.mt-ending h2').innerText)`, 10000), 'a história chega ao final escolhido, com a lição e os pontos');
+  await ir(`${SITE}/mundo-tea.html#conquistas`);
+  ok(await esperar(`document.querySelectorAll('.mt-hist li').length >= 2 && document.querySelectorAll('.mt-medal-card:not(.locked)').length >= 1`), 'Conquistas mostra o histórico e as medalhas conquistadas');
+  await ir(`${SITE}/mundo-tea.html#personagens`);
+  ok(await esperar(`document.querySelectorAll('.mt-person svg[role="img"][aria-label]').length === MundoTEA.PERSONAGENS.length`), 'cada personagem tem ilustração com descrição para leitor de tela');
+
+  console.log('7) Modo demonstração (site estático em localhost:5577, sem API)');
   const estatico = await servidorEstatico(5577);
   await ir('http://localhost:5577/demo.html'); await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html');
   await clicar('#login-user');
@@ -335,6 +377,12 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(await esperar(`/materiais?\.|ainda não cadastrou|Nenhum rascunho/.test(document.getElementById('pub-resumo').innerText)`, 10000), 'demonstração: "Minhas publicações" abre (catálogo sob demanda)');
   await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html'); await clicar('#login-user');
   ok(await esperar(`location.pathname.endsWith('painel.html')`), 'demonstração: entrar a partir de uma página sem catálogo cria os dados de exemplo');
+  await ir('http://localhost:5577/mundo-tea.html#desafio/manha-organizada');
+  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'demonstração: o Mundo TEA abre um desafio sem API');
+  for (let q = 0; q < 3; q++) { await responderMundo('melhor'); await esperar(`document.querySelector('[data-prox]')`); await clicar('[data-prox]'); await sleep(250); }
+  ok(await esperar(`document.querySelector('.mt-result-pts b') && /^40/.test(document.querySelector('.mt-result-pts b').innerText) && /Primeira peça/.test(document.querySelector('.mt-new-medals').innerText)`, 8000), 'demonstração: 40 de 40 pontos e a medalha "Primeira peça"');
+  await ir('http://localhost:5577/mundo-tea.html#conquistas');
+  ok(await esperar(`document.querySelectorAll('.mt-hist li').length === 1`), 'demonstração: o progresso fica guardado neste navegador');
   estatico.close();
 
   console.log(erros.length ? `\nErros de JavaScript durante os fluxos:\n - ${[...new Set(erros)].join('\n - ')}` : '\nNenhum erro de JavaScript durante os fluxos.');

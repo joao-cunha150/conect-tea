@@ -19,6 +19,7 @@ const notificationRoutes = require('./src/routes/notificationRoutes');
 const dashboardRoutes = require('./src/routes/dashboardRoutes');
 const crisisRoutes = require('./src/routes/crisisRoutes');
 const meRoutes = require('./src/routes/meRoutes');
+const mundoRoutes = require('./src/routes/mundoRoutes');
 
 const app = express();
 
@@ -71,6 +72,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/crisis', crisisRoutes);
 app.use('/api/me', meRoutes);
+app.use('/api/mundo', mundoRoutes);
 
 
 app.use('/api', notFound);

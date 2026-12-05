@@ -20,6 +20,7 @@
 | [10 · Segurança e acessibilidade](10-seguranca-acessibilidade.md) | Decisões e práticas. |
 | [14 · Conect IA (Gemini)](14-conect-ia-gemini.md) | Configuração, funcionamento e limites da IA. |
 | [15 · Backup do banco](15-backup.md) | Rotina segura de backup: quando fazer, como guardar (criptografado), testar e restaurar. |
+| [16 · Mundo TEA](16-mundo-tea.md) | Desafios do cotidiano, histórias interativas, conquistas e personagens: conteúdo, API, migração 012 e testes. |
 
 ## Qualidade e histórico
 | Documento | Conteúdo |

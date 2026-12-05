@@ -3,7 +3,7 @@
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
 -- SOMENTE PARA USO LOCAL E TESTES: contém contas de teste com senhas públicas. Em servidor publicado use banco-completo-nuvem.sql.
 -- Rode este arquivo INTEIRO uma vez. Ele:
---   1) cria o banco conect_tea e as 21 tabelas;
+--   1) cria o banco conect_tea e as 22 tabelas;
 --   2) cadastra os temas e os materiais do site: 107 do catálogo original + 286 da Biblioteca ampliada;
 --   3) cria 3 contas de teste (senhas criptografadas):
 --        admin@conecttea.local / admin123
@@ -293,6 +293,23 @@ CREATE TABLE IF NOT EXISTS feedback (
   KEY idx_feedback_user (user_id, created_at),
   KEY idx_feedback_status (status, created_at),
   CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Mundo TEA (migração 012): uma linha por atividade concluída (desafio ou história). Pontos calculados pelo servidor.
+-- Educativo: não avalia, não diagnostica e não classifica ninguém. Sem texto livre.
+CREATE TABLE IF NOT EXISTS mundo_tea_progress (
+  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  kind       ENUM('desafio','historia') NOT NULL,
+  ref        VARCHAR(60)  NOT NULL,
+  points     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  score      TINYINT UNSIGNED NULL DEFAULT NULL,
+  total      TINYINT UNSIGNED NULL DEFAULT NULL,
+  outcome    VARCHAR(20)  NULL DEFAULT NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_mundo_user (user_id, created_at),
+  KEY idx_mundo_ref (user_id, kind, ref),
+  CONSTRAINT fk_mundo_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).
@@ -2065,7 +2082,7 @@ UPDATE resources SET meta_audiences = 'familia,aprender,suspeita', meta_age = 't
 
 -- ---------- Contas de teste ----------
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$vuS6.MOZV4K3Csn7duSfB.kuwjYknqgwmU986L5BA4RJrMJiOLSW6', 'admin'),
-(2, 'João Demo', 'demo@conecttea.local', '$2a$10$XX4fVEHVZcoDRTCsU2N77.SjE.EY8Q6VdG9hKGtjUtofpv/5VKzhq', 'user'),
-(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$NIn4WKyDXudRds7OgkSNWOv.1NB3L9VKuCnwfBSghmWF4boU6cbqG', 'professional');
+(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$KN0LaMtG/m5L7fOZ787zTerwcuUoEdZIKDBkPtK.PLqdqjUlHm40y', 'admin'),
+(2, 'João Demo', 'demo@conecttea.local', '$2a$10$sWp0wcfqxbobeqpDJbtQrur8zcVt3cyz59k7In1IZHRfN2NEULuUW', 'user'),
+(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$nIPRJktRJ9MxeVJZospKQuTJbAXxltyjAjfEnrKTzpYnI9tr7ODs2', 'professional');
 INSERT INTO user_settings (user_id) VALUES (1), (2), (3);

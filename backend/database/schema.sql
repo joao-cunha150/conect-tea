@@ -281,6 +281,23 @@ CREATE TABLE IF NOT EXISTS feedback (
   CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Mundo TEA (migração 012): uma linha por atividade concluída (desafio ou história). Pontos calculados pelo servidor.
+-- Educativo: não avalia, não diagnostica e não classifica ninguém. Sem texto livre.
+CREATE TABLE IF NOT EXISTS mundo_tea_progress (
+  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  kind       ENUM('desafio','historia') NOT NULL,
+  ref        VARCHAR(60)  NOT NULL,
+  points     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  score      TINYINT UNSIGNED NULL DEFAULT NULL,
+  total      TINYINT UNSIGNED NULL DEFAULT NULL,
+  outcome    VARCHAR(20)  NULL DEFAULT NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_mundo_user (user_id, created_at),
+  KEY idx_mundo_ref (user_id, kind, ref),
+  CONSTRAINT fk_mundo_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).
 CREATE TABLE IF NOT EXISTS rate_limits (
   k        CHAR(64)        NOT NULL,

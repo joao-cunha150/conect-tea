@@ -51,6 +51,7 @@ function renderTopNav(user, activePage) {
           <a href="explorar.html" class="sb-link ${cls('explorar')}" data-tip="Explorar">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
           <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}" data-tip="Biblioteca">${ICONS.bookOpen}<span>Biblioteca</span><em class="sb-n" data-count="biblioteca"${totalBiblioteca ? ` aria-label="${totalBiblioteca} materiais"` : ' hidden'}>${totalBiblioteca || ''}</em></a>
           <a href="chat.html" class="sb-link ${cls('chat')}" data-tip="Chat com IA">${ICONS.messageCircle}<span>Chat com IA</span><em class="sb-n" data-count="chat" hidden></em></a>
+          <a href="mundo-tea.html" class="sb-link ${cls('mundo-tea')}" data-tip="Mundo TEA">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
         </div>
         <div class="sb-group">
           <span>Meu espaço</span>
@@ -119,6 +120,7 @@ function renderTopNav(user, activePage) {
       <div class="mb-scrim" data-sheet-close></div>
       <div class="mb-card"><span class="mb-grab" aria-hidden="true"></span>
         <div class="mb-grid">
+          <a href="mundo-tea.html" class="${cls('mundo-tea')}">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
           <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
           <a href="favoritos.html" class="${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
           <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
@@ -204,6 +206,7 @@ function renderTopNav(user, activePage) {
         const pages = [
           ['Meu plano','Defina objetivos e acompanhe seu progresso','meu-plano.html',ICONS.checkCircle],
           ['Simulador de situações sociais','Pratique conversas do dia a dia, sem certo ou errado','simulador.html',ICONS.users],
+          ['Mundo TEA','Desafios do cotidiano, histórias interativas, personagens e conquistas','mundo-tea.html',ICONS.globe || ICONS.star],
           ['Central de ferramentas','Respiração, foco, checklist, agenda e simulador','ferramentas.html',ICONS.timer || ICONS.wind],
           ['Explorar','Descubra conteúdos, ferramentas e jornadas','explorar.html',ICONS.compass || ICONS.search],
           ['Respiração guiada','Ferramenta de regulação','configuracoes-ferramentas.html?modo=respiracao',ICONS.wind],

@@ -2,7 +2,7 @@
 -- ARQUIVO GERADO por database/gerar-banco-completo.js — NÃO EDITE À MÃO (altere schema.sql ou o catálogo e rode npm run db:gerar).
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
 -- VERSÃO PARA NUVEM (Aiven/TiDB/Railway): rode este arquivo INTEIRO no banco que o serviço criou. Ele:
---   1) cria as 21 tabelas (o banco já deve existir; veja docs/13-deploy-vercel.md);
+--   1) cria as 22 tabelas (o banco já deve existir; veja docs/13-deploy-vercel.md);
 --   2) cadastra os temas e os materiais do site: 107 do catálogo original + 286 da Biblioteca ampliada;
 --   3) NÃO cria contas de teste. Crie o administrador com: node database/criar-admin.js
 -- =====================================================================
@@ -283,6 +283,23 @@ CREATE TABLE IF NOT EXISTS feedback (
   KEY idx_feedback_user (user_id, created_at),
   KEY idx_feedback_status (status, created_at),
   CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Mundo TEA (migração 012): uma linha por atividade concluída (desafio ou história). Pontos calculados pelo servidor.
+-- Educativo: não avalia, não diagnostica e não classifica ninguém. Sem texto livre.
+CREATE TABLE IF NOT EXISTS mundo_tea_progress (
+  id         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  kind       ENUM('desafio','historia') NOT NULL,
+  ref        VARCHAR(60)  NOT NULL,
+  points     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  score      TINYINT UNSIGNED NULL DEFAULT NULL,
+  total      TINYINT UNSIGNED NULL DEFAULT NULL,
+  outcome    VARCHAR(20)  NULL DEFAULT NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_mundo_user (user_id, created_at),
+  KEY idx_mundo_ref (user_id, kind, ref),
+  CONSTRAINT fk_mundo_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).

@@ -290,7 +290,8 @@ async function demoApiFetch(path, options = {}) {
     return { sobre_este_arquivo: { gerado_em: new Date().toISOString(), descricao: 'Modo demonstração: dados guardados só neste navegador.' },
       conta: demoPublicUser(u), preferencias: demoClone(data.settings[u.id] || {}), favoritos: demoClone(data.favorites[u.id] || []),
       historico_de_leitura: demoClone(data.history[u.id] || []), conversas_com_a_ia: conversas,
-      lembretes: demoClone(data.reminders[u.id] || []), checklist: demoClone(data.checklist[u.id] || []) };
+      lembretes: demoClone(data.reminders[u.id] || []), checklist: demoClone(data.checklist[u.id] || []),
+      mundo_tea_atividades: demoClone((data.mundo || {})[u.id] || []) };
   }
   if (cleanPath === '/users/me' && method === 'DELETE') {
     const u = demoRequireUser();
@@ -298,10 +299,27 @@ async function demoApiFetch(path, options = {}) {
     if (body.password !== u.password) return demoResponseError('Senha incorreta.', 401);
     if (u.role === 'admin' && data.users.filter((x) => x.role === 'admin').length <= 1) return demoResponseError('Você é o único administrador. Antes de excluir sua conta, dê o papel de administrador a outra pessoa.', 409);
     data.users = data.users.filter((x) => x.id !== u.id);
-    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders']) delete data[k][u.id];
+    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders', 'mundo']) if (data[k]) delete data[k][u.id];
     demoSave(data); return { deleted: true, message: 'Sua conta de demonstração foi excluída.' };
   }
   if (cleanPath === '/users/password' && method === 'PUT') { const u = demoRequireUser(); if (body.currentPassword !== u.password) return demoResponseError('Senha atual incorreta.', 401); { const p = demoPasswordProblem(body.newPassword, 'A nova senha'); if (p) return demoResponseError(p); } u.password = body.newPassword; demoSave(data); return { message: 'Senha alterada com sucesso.' }; }
+
+  // Mundo TEA (demonstração): mesmas regras e respostas da API real (js/mundo-tea-dados.js), progresso só neste navegador.
+  if (cleanPath.startsWith('/mundo/')) {
+    const u = demoRequireUser();
+    if (typeof MundoTEA === 'undefined') return demoResponseError('Conteúdo do Mundo TEA não carregado nesta página.', 500);
+    const regs = ((data.mundo ||= {})[u.id] ||= []);
+    if (cleanPath === '/mundo/progresso' && method === 'GET') return MundoTEA.progresso(regs, true);
+    const m = cleanPath.match(/^\/mundo\/(desafios|historias)\/([a-z0-9-]{2,60})\/concluir$/);
+    if (m && method === 'POST') {
+      const r = m[1] === 'desafios' ? MundoTEA.pontuarDesafio(m[2], body.respostas) : MundoTEA.percorrerHistoria(m[2], body.caminho);
+      if (r.erro) return demoResponseError(r.erro, r.status);
+      const antes = demoClone(regs);
+      regs.push({ id: demoId(), kind: r.kind, ref: r.ref, points: r.points, score: r.score, total: r.total, outcome: r.outcome, created_at: new Date().toISOString() });
+      demoSave(data);
+      return MundoTEA.respostaConclusao(antes, r, regs);
+    }
+  }
 
   // Tools
   if (cleanPath === '/tools/checklist' && method === 'GET') { const u = demoRequireUser(); return { items: demoClone(data.checklist[u.id] || []) }; }

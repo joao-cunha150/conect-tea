@@ -1,4 +1,4 @@
-const CACHE = 'conect-tea-shell-v42';
+const CACHE = 'conect-tea-shell-v43';
 const APP_SHELL = [
   './', './index.html', './chat.html', './biblioteca.html', './painel.html',
   './explorar.html', './meu-plano.html', './configuracoes-perfil.html',
@@ -8,7 +8,8 @@ const APP_SHELL = [
   './fonts/inter-variavel.woff2', './fonts/inter-tight-variavel.woff2',
   './js/inline/entrar.js', './js/inline/cadastro.js', './js/inline/index.js', './js/inline/chat.js', './js/inline/explorar.js',
   './privacidade.html', './termos.html', './css/legal.css', './js/inline/legal.js',
-  './publicacoes.html', './js/pages/publicacoes.js', './js/resource-form-modal.js'
+  './publicacoes.html', './js/pages/publicacoes.js', './js/resource-form-modal.js',
+  './mundo-tea.html', './css/mundo-tea.css', './js/mundo-tea-dados.js', './js/pages/mundo-tea.js'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

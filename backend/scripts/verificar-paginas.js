@@ -34,7 +34,7 @@ const PAGINAS = [
   ['privacidade.html', 'publica'], ['termos.html', 'publica'],
   ['painel.html', 'usuario'], ['explorar.html', 'usuario'], ['biblioteca.html', 'usuario'], ['artigo.html?id=7', 'usuario'],
   ['favoritos.html', 'usuario'], ['historico.html', 'usuario'], ['chat.html', 'usuario'], ['ferramentas.html', 'usuario'],
-  ['simulador.html', 'usuario'], ['meu-plano.html', 'usuario'], ['evolucao.html', 'usuario'], ['opiniao.html', 'usuario'],
+  ['simulador.html', 'usuario'], ['mundo-tea.html', 'usuario'], ['mundo-tea.html#desafio/tempo-de-resposta', 'usuario'], ['mundo-tea.html#historia/primeiro-dia', 'usuario'], ['mundo-tea.html#conquistas', 'usuario'], ['mundo-tea.html#personagens', 'usuario'], ['meu-plano.html', 'usuario'], ['evolucao.html', 'usuario'], ['opiniao.html', 'usuario'],
   ['ajuda.html', 'usuario'], ['primeiros-passos.html', 'usuario'], ['configuracoes-perfil.html', 'usuario'],
   ['configuracoes-notificacoes.html', 'usuario'], ['configuracoes-ferramentas.html', 'usuario'], ['configuracoes-sobre.html', 'usuario'],
   ['admin.html', 'admin'], ['publicacoes.html', 'admin'],
@@ -104,10 +104,10 @@ class CDP {
             vazio: !document.body || document.body.innerText.trim().length < 20 })` })).result.value;
       if (info.largura > info.tela + 1) problemas.push(`ROLAGEM HORIZONTAL: conteúdo com ${info.largura}px numa tela de ${info.tela}px`);
       if (info.vazio) problemas.push('PÁGINA SEM CONTEÚDO VISÍVEL');
-      const esperado = '/' + pagina.split('?')[0];
+      const esperado = '/' + pagina.split('?')[0].split('#')[0];   // o # (telas internas) não faz parte de location.pathname
       if (info.url !== esperado) problemas.push(`REDIRECIONOU para ${info.url}`);
       const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 });
-      const arquivo = path.join(SAIDA, `${nomeTela}-${pagina.split('?')[0].replace('.html', '')}.jpg`);
+      const arquivo = path.join(SAIDA, `${nomeTela}-${pagina.split('?')[0].replace('.html', '').replace(/[#/]+/g, '_')}.jpg`);
       fs.writeFileSync(arquivo, Buffer.from(shot.data, 'base64'));
       const unicos = [...new Set(problemas)];
       totalProblemas += unicos.length;

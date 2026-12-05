@@ -39,6 +39,8 @@ const ICONS = {
   bell: svgIcon('<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 21h4"/>'),
   volume: svgIcon('<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 8a5 5 0 0 1 0 8"/>'),
   smartphone: svgIcon('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+  globe: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z"/>'),
+  puzzlePiece: svgIcon('<path d="M10 3h4v2.2a1.8 1.8 0 1 0 3.6 0V3H21v7h-2.2a1.8 1.8 0 1 0 0 3.6H21V21h-7v-2.2a1.8 1.8 0 1 0-3.6 0V21H3v-7h2.2a1.8 1.8 0 1 0 0-3.6H3V3h7Z"/>'),
   star: svgIcon('<path d="m12 2 3.1 6.6 7.1.9-5.3 4.9 1.5 7-6.4-3.6L5.6 21.4l1.5-7-5.3-4.9 7.1-.9L12 2Z"/>'),
   starFilled: svgIcon('<path d="m12 2 3.1 6.6 7.1.9-5.3 4.9 1.5 7-6.4-3.6L5.6 21.4l1.5-7-5.3-4.9 7.1-.9L12 2Z" fill="currentColor"/>'),
   lightbulb: svgIcon('<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>'),
