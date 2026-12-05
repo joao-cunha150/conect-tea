@@ -21,8 +21,9 @@ const ConectMe = (() => {
     respiracao: 'Respiração guiada', estou: 'Como estou', crise: 'Modo crise', foco: 'Modo foco', cronometro: 'Cronômetro', agora: 'Agora e depois', checklist: 'Checklist',
     agenda: 'Agenda e lembretes', comunicacao: 'Cartões de comunicação', mapa: 'Mapa do meu momento', precisando: 'O que estou precisando', ambiente: 'Meu ambiente ideal',
     kit: 'Meu kit de apoio', mudanca: 'Preparador de mudanças', simulador: 'Simulador de situações sociais',
+    rotina: 'Minha Rotina',
   };
-  const TOOL_HREF = (id) => (id === 'simulador' ? 'simulador.html' : `configuracoes-ferramentas.html?modo=${id}`);
+  const TOOL_HREF = (id) => (id === 'simulador' ? 'simulador.html' : id === 'rotina' ? 'minha-rotina.html' : `configuracoes-ferramentas.html?modo=${id}`);
 
   const demo = () => typeof DEMO_MODE !== 'undefined' && DEMO_MODE;
   const uid = () => { try { return JSON.parse(localStorage.getItem('conectTea:user') || '{}').id || 'guest'; } catch { return 'guest'; } };

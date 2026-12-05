@@ -44,6 +44,11 @@
       <rect class="f" x="40" y="28" width="16" height="16" rx="5"/>${check(43.4, 36.4)}<rect class="m2" x="66" y="33" width="64" height="6" rx="3"/>
       <rect class="f" x="40" y="52" width="16" height="16" rx="5"/>${check(43.4, 60.4)}<rect class="m2" x="66" y="57" width="82" height="6" rx="3"/>
       <rect class="ring2" x="40" y="76" width="16" height="16" rx="5"/><rect class="m" x="66" y="81" width="52" height="6" rx="3"/>`),
+    // Minha Rotina: cartões em sequência, com horário, figura e marcação, e a barra de progresso
+    rotina: S(`<rect class="k" x="30" y="10" width="140" height="26" rx="10"/><rect class="f" x="38" y="15" width="16" height="16" rx="5"/>${check(41.4, 23.4)}<rect class="m2" x="62" y="20" width="60" height="6" rx="3"/>
+      <rect class="k" x="30" y="42" width="140" height="26" rx="10"/><rect class="f" x="38" y="47" width="16" height="16" rx="5"/>${check(41.4, 55.4)}<rect class="m2" x="62" y="52" width="74" height="6" rx="3"/>
+      <rect class="k" x="30" y="74" width="140" height="26" rx="10"/><rect class="ring2" x="38" y="79" width="16" height="16" rx="5"/><rect class="m" x="62" y="84" width="50" height="6" rx="3"/>
+      <rect class="t" x="30" y="107" width="140" height="6" rx="3" opacity=".5"/><rect class="f" x="30" y="107" width="94" height="6" rx="3"/>`),
     // Agora e depois: etapas em sequência
     agora: S(`<rect class="f" x="22" y="16" width="118" height="38" rx="14"/><rect class="wm" x="38" y="29" width="54" height="6" rx="3"/><rect class="wm2" x="38" y="40" width="34" height="4" rx="2"/>
       <path class="s2" d="M60 59v8m-5-4 5 5 5-5"/>

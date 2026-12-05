@@ -2,7 +2,7 @@
 -- ARQUIVO GERADO por database/gerar-banco-completo.js — NÃO EDITE À MÃO (altere schema.sql ou o catálogo e rode npm run db:gerar).
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
 -- VERSÃO PARA NUVEM (Aiven/TiDB/Railway): rode este arquivo INTEIRO no banco que o serviço criou. Ele:
---   1) cria as 22 tabelas (o banco já deve existir; veja docs/13-deploy-vercel.md);
+--   1) cria as 24 tabelas (o banco já deve existir; veja docs/13-deploy-vercel.md);
 --   2) cadastra os temas e os materiais do site: 107 do catálogo original + 286 da Biblioteca ampliada;
 --   3) NÃO cria contas de teste. Crie o administrador com: node database/criar-admin.js
 -- =====================================================================
@@ -303,6 +303,37 @@ CREATE TABLE IF NOT EXISTS mundo_tea_progress (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).
+-- Minha Rotina (migração 013): rotinas visuais e suas atividades, por conta.
+CREATE TABLE IF NOT EXISTS routines (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  title      VARCHAR(80)  NOT NULL,
+  period     ENUM('manha','escola','tarde','noite','outro') NOT NULL DEFAULT 'outro',
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_routines_user (user_id, updated_at),
+  CONSTRAINT fk_routines_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS routine_steps (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  routine_id  INT UNSIGNED NOT NULL,
+  user_id     INT UNSIGNED NOT NULL,
+  position    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  title       VARCHAR(80)  NOT NULL,
+  description VARCHAR(300) NULL DEFAULT NULL,
+  time_at     CHAR(5)      NULL DEFAULT NULL,
+  icon        VARCHAR(20)  NULL DEFAULT NULL,
+  image       MEDIUMTEXT   NULL,
+  done        TINYINT(1)   NOT NULL DEFAULT 0,
+  done_at     DATETIME     NULL DEFAULT NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_steps_routine (routine_id, position),
+  KEY idx_steps_user (user_id),
+  CONSTRAINT fk_steps_routine FOREIGN KEY (routine_id) REFERENCES routines(id) ON DELETE CASCADE,
+  CONSTRAINT fk_steps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS rate_limits (
   k        CHAR(64)        NOT NULL,
   hits     INT UNSIGNED    NOT NULL DEFAULT 0,

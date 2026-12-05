@@ -37,6 +37,7 @@ jobs:
           mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/010-metadados-biblioteca.sql
           mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/011-avaliacao-respostas-ia.sql
           mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/012-mundo-tea.sql
+          mysql -h127.0.0.1 -uroot -proot conect_tea < backend/database/migracoes/013-minha-rotina.sql
       - name: Subir o Gemini simulado e a API, e rodar os testes
         run: |
           node backend/tests/support/gemini-simulado.js &

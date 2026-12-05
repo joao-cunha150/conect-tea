@@ -5,7 +5,7 @@ const v = require('../utils/validators');
 const ROLES = ['autista', 'suspeita', 'familia', 'professor', 'saude', 'aprender'];
 const INTERESTS = ['comunicacao', 'rotina', 'sensorial', 'educacao', 'autonomia', 'relacoes', 'direitos'];
 const SPACING = ['normal', 'medium', 'large'];
-const TOOLS = ['respiracao', 'estou', 'crise', 'foco', 'cronometro', 'agora', 'checklist', 'agenda', 'comunicacao', 'mapa', 'precisando', 'ambiente', 'kit', 'mudanca', 'simulador'];
+const TOOLS = ['respiracao', 'estou', 'crise', 'foco', 'cronometro', 'agora', 'checklist', 'agenda', 'comunicacao', 'mapa', 'precisando', 'ambiente', 'kit', 'mudanca', 'simulador', 'rotina'];
 const FB_KINDS = ['tool', 'library', 'general', 'problem', 'suggestion'];
 const NOT_MIGRATED = 'Este recurso ainda não foi habilitado no banco (falta rodar a migração 006-perfil-evolucao-opiniao.sql).';
 const iso = (d) => (d ? new Date(d).toISOString() : null);

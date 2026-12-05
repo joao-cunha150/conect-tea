@@ -291,7 +291,7 @@ async function demoApiFetch(path, options = {}) {
       conta: demoPublicUser(u), preferencias: demoClone(data.settings[u.id] || {}), favoritos: demoClone(data.favorites[u.id] || []),
       historico_de_leitura: demoClone(data.history[u.id] || []), conversas_com_a_ia: conversas,
       lembretes: demoClone(data.reminders[u.id] || []), checklist: demoClone(data.checklist[u.id] || []),
-      mundo_tea_atividades: demoClone((data.mundo || {})[u.id] || []) };
+      mundo_tea_atividades: demoClone((data.mundo || {})[u.id] || []), minhas_rotinas: demoClone((data.rotinas || {})[u.id] || []) };
   }
   if (cleanPath === '/users/me' && method === 'DELETE') {
     const u = demoRequireUser();
@@ -299,10 +299,57 @@ async function demoApiFetch(path, options = {}) {
     if (body.password !== u.password) return demoResponseError('Senha incorreta.', 401);
     if (u.role === 'admin' && data.users.filter((x) => x.role === 'admin').length <= 1) return demoResponseError('Você é o único administrador. Antes de excluir sua conta, dê o papel de administrador a outra pessoa.', 409);
     data.users = data.users.filter((x) => x.id !== u.id);
-    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders', 'mundo']) if (data[k]) delete data[k][u.id];
+    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders', 'mundo', 'rotinas']) if (data[k]) delete data[k][u.id];
     demoSave(data); return { deleted: true, message: 'Sua conta de demonstração foi excluída.' };
   }
   if (cleanPath === '/users/password' && method === 'PUT') { const u = demoRequireUser(); if (body.currentPassword !== u.password) return demoResponseError('Senha atual incorreta.', 401); { const p = demoPasswordProblem(body.newPassword, 'A nova senha'); if (p) return demoResponseError(p); } u.password = body.newPassword; demoSave(data); return { message: 'Senha alterada com sucesso.' }; }
+
+  // Minha Rotina (demonstração): mesmas rotas, regras de validação (js/rotina-dados.js) e respostas da API real; dados só neste navegador.
+  if (cleanPath === '/rotinas' || cleanPath.startsWith('/rotinas/')) {
+    const u = demoRequireUser();
+    if (typeof MinhaRotina === 'undefined') return demoResponseError('Regras da Minha Rotina não carregadas nesta página.', 500);
+    const MR = MinhaRotina, lista = ((data.rotinas ||= {})[u.id] ||= []);
+    const agora = () => new Date().toISOString();
+    const saida = (r) => ({ ...demoClone(r), progresso: MR.progresso(r.atividades) });
+    const nova = (a, i) => ({ id: demoId(), posicao: i, titulo: a.titulo, descricao: a.descricao || '', horario: a.horario || '', icone: a.icone || '', imagem: a.imagem || '', concluida: false, concluidaEm: null });
+    const fim = (r, status) => { r.atualizadaEm = agora(); r.atividades.forEach((a, i) => { a.posicao = i; }); demoSave(data); return saida(r); };
+    if (cleanPath === '/rotinas/status') return { available: true };
+    if (cleanPath === '/rotinas' && method === 'GET') {
+      return { available: true, limite: MR.LIMITES.rotinas, rotinas: [...lista].sort((a, b) => String(b.atualizadaEm).localeCompare(String(a.atualizadaEm)))
+        .map((r) => { const p = MR.progresso(r.atividades); return { id: r.id, titulo: r.titulo, periodo: r.periodo, criadaEm: r.criadaEm, atualizadaEm: r.atualizadaEm, total: p.total, feitas: p.feitas, progresso: p }; }) };
+    }
+    if (cleanPath === '/rotinas' && method === 'POST') {
+      const b = body || {};
+      if (lista.length >= MR.LIMITES.rotinas) return demoResponseError(`Você pode ter até ${MR.LIMITES.rotinas} rotinas. Exclua uma que não usa mais.`, 409);
+      let base = { titulo: b.titulo, periodo: b.periodo }, ativs = [];
+      if (b.modelo !== undefined) { const m = MR.modelo(b.modelo); if (!m) return demoResponseError('Modelo inválido.'); base = { titulo: b.titulo === undefined ? m.titulo : b.titulo, periodo: m.periodo }; ativs = m.atividades; }
+      else if (b.copiarDe !== undefined) { const o = lista.find((x) => x.id === Number(b.copiarDe)); if (!o) return demoResponseError('Rotina não encontrada.', 404); base = { titulo: b.titulo === undefined ? `${o.titulo} (cópia)`.slice(0, MR.LIMITES.titulo) : b.titulo, periodo: o.periodo }; ativs = o.atividades; }
+      const v = MR.validarRotina(base); if (v.erro) return demoResponseError(v.erro);
+      const r = { id: demoId(), ...v.valor, criadaEm: agora(), atualizadaEm: agora(), atividades: ativs.map(nova) };
+      lista.push(r); return fim(r);
+    }
+    const mr = cleanPath.match(/^\/rotinas\/(\d+)(\/.*)?$/);
+    const r = mr && lista.find((x) => x.id === Number(mr[1]));
+    if (!r) return demoResponseError('Rotina não encontrada.', 404);
+    const resto = mr[2] || '';
+    if (!resto && method === 'GET') return saida(r);
+    if (!resto && method === 'PUT') { const v = MR.validarRotina(body || {}, { parcial: true }); if (v.erro) return demoResponseError(v.erro); Object.assign(r, v.valor); return fim(r); }
+    if (!resto && method === 'DELETE') { lista.splice(lista.indexOf(r), 1); demoSave(data); return null; }
+    if (resto === '/recomecar' && method === 'POST') { r.atividades.forEach((a) => { a.concluida = false; a.concluidaEm = null; }); return fim(r); }
+    if (resto === '/ordem' && method === 'PUT') { const o = MR.validarOrdem((body || {}).ids, r.atividades.map((a) => a.id)); if (o.erro) return demoResponseError(o.erro); r.atividades = o.valor.map((id) => r.atividades.find((a) => a.id === id)); return fim(r); }
+    if (resto === '/atividades' && method === 'POST') {
+      const v = MR.validarAtividade(body || {}); if (v.erro) return demoResponseError(v.erro);
+      if (r.atividades.length >= MR.LIMITES.atividades) return demoResponseError(`Uma rotina pode ter até ${MR.LIMITES.atividades} atividades.`, 409);
+      r.atividades.push(nova(v.valor, r.atividades.length)); return fim(r);
+    }
+    const ma = resto.match(/^\/atividades\/(\d+)(\/concluida)?$/);
+    const a = ma && r.atividades.find((x) => x.id === Number(ma[1]));
+    if (ma && !a) return demoResponseError('Atividade não encontrada.', 404);
+    if (a && ma[2] && method === 'PUT') { const c = (body || {}).concluida; if (typeof c !== 'boolean') return demoResponseError('Informe concluida: true ou false.'); a.concluida = c; a.concluidaEm = c ? agora() : null; return fim(r); }
+    if (a && !ma[2] && method === 'PUT') { const v = MR.validarAtividade(body || {}, { parcial: true }); if (v.erro) return demoResponseError(v.erro); for (const k of Object.keys(v.valor)) a[k] = v.valor[k] || ''; return fim(r); }
+    if (a && !ma[2] && method === 'DELETE') { r.atividades.splice(r.atividades.indexOf(a), 1); return fim(r); }
+    return demoResponseError('Rota não encontrada.', 404);
+  }
 
   // Mundo TEA (demonstração): mesmas regras e respostas da API real (js/mundo-tea-dados.js), progresso só neste navegador.
   if (cleanPath.startsWith('/mundo/')) {

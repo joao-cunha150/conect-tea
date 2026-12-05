@@ -57,6 +57,9 @@ async function exportUser(userId) {
     avaliacoes_da_conect_ia: await rows('SELECT message_id, rating, reason, cited, created_at, updated_at FROM ai_ratings WHERE user_id = ? ORDER BY created_at, id', id),
     // Mundo TEA (migração 012): atividades concluídas, com os pontos e o final alcançado (sem texto livre)
     mundo_tea_atividades: await rows('SELECT kind, ref, points, score, total, outcome, created_at FROM mundo_tea_progress WHERE user_id = ? ORDER BY created_at, id', id),
+    // Minha Rotina (migração 013): rotinas e atividades (a imagem, se a pessoa enviou uma, vem como data:image em base64)
+    minhas_rotinas: await rows('SELECT id, title, period, created_at, updated_at FROM routines WHERE user_id = ? ORDER BY created_at, id', id),
+    minhas_rotinas_atividades: await rows('SELECT routine_id, position, title, description, time_at, icon, image, done, done_at, created_at FROM routine_steps WHERE user_id = ? ORDER BY routine_id, position, id', id),
     materiais_que_publiquei:await rows('SELECT id, title, type, published, created_at FROM resources WHERE author_id = ? ORDER BY created_at', id),
   };
 }

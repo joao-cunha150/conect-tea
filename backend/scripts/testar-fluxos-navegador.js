@@ -363,7 +363,85 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   await ir(`${SITE}/mundo-tea.html#personagens`);
   ok(await esperar(`document.querySelectorAll('.mt-person svg[role="img"][aria-label]').length === MundoTEA.PERSONAGENS.length`), 'cada personagem tem ilustração com descrição para leitor de tela');
 
-  console.log('7) Modo demonstração (site estático em localhost:5577, sem API)');
+  console.log('7) Minha Rotina (modelo, concluir, teclado, editar, imagem, ordem, excluir, celular) com a API real');
+  const rotConta = await loginApi('profissional@conecttea.local', '123456');
+  const rotApi = async (m, p, body) => (await fetch(`${SITE}/api${p}`, { method: m, headers: { Authorization: `Bearer ${rotConta.token}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json().catch(() => ({}));
+  const rotAntes = new Set(((await rotApi('GET', '/rotinas')).rotinas || []).map((r) => r.id));
+  await entrarComo(rotConta);
+  await ir(`${SITE}/minha-rotina.html`);
+  ok(await esperar(`document.querySelectorAll('.mr-model').length === 4`), 'Minha Rotina abre com os 4 modelos (manhã, escola, tarde e noite)');
+  ok(await js(`return !!document.querySelector('.sb-link.active[href="minha-rotina.html"]')`), 'o item "Minha Rotina" do menu lateral fica marcado');
+  await clicar('[data-modelo="manha"]');
+  ok(await esperar(`/^#rotina\\/\\d+$/.test(location.hash) && document.querySelectorAll('.mr-step').length === 6`), 'usar o modelo cria a rotina e abre a sequência com 6 atividades');
+  const rotId = Number(await js(`return location.hash.split('/')[1]`));
+  ok(await js(`return document.querySelectorAll('.mr-step')[0].classList.contains('is-now')`), 'a primeira atividade aparece como "Agora"');
+  const primeira = await js(`return document.querySelector('[data-feita]').dataset.feita`);
+  await clicar('[data-feita]');
+  ok(await esperar(`document.querySelector('[data-feita="${primeira}"]').getAttribute('aria-pressed') === 'true' && /1 de 6/.test(document.querySelector('.mr-progress').innerText)`), 'marcar como feita atualiza o cartão e o progresso (1 de 6)');
+  ok(await js(`return document.activeElement && document.activeElement.dataset.feita === '${primeira}'`), 'o foco continua no mesmo botão depois de marcar');
+  await js(`document.querySelectorAll('[data-feita]')[1].focus()`); await tecla('Enter');
+  ok(await esperar(`/2 de 6/.test(document.querySelector('.mr-progress').innerText)`), 'dá para marcar só com o teclado (Enter)');
+  ok(await esperar(`document.querySelectorAll('.mr-step')[2].classList.contains('is-now')`), '"Agora" passa para a próxima atividade não feita');
+  const salvo = await rotApi('GET', `/rotinas/${rotId}`);
+  ok(salvo.progresso && salvo.progresso.feitas === 2, 'as marcações ficam salvas na conta (API)');
+  // editar: adicionar atividade (com validação, ícone e imagem), mover, ordenar pelo horário, editar e excluir
+  await ir(`${SITE}/minha-rotina.html#rotina/${rotId}/editar`);
+  ok(await esperar(`document.querySelectorAll('.mr-edit').length === 6`), 'a tela de edição lista as atividades na ordem');
+  await clicar('#mr-add'); await esperar(`document.getElementById('mr-form-ativ')`);
+  ok(await js(`return document.activeElement && document.activeElement.id === 'mr-a-titulo'`), 'o formulário abre com o foco no nome da atividade');
+  await clicar('#mr-form-ativ button[type="submit"]');
+  ok(await esperar(`!document.getElementById('mr-erro-form').hidden && /obrigatório/.test(document.getElementById('mr-erro-form').innerText)`), 'nome vazio: avisa sem enviar');
+  await preencher('#mr-a-titulo', 'Beber água'); await preencher('#mr-a-hora', '08:10');
+  await clicar('input[name="mr-icone"][value="copo"]');
+  const png = path.join(os.tmpdir(), `rotina-teste-${Date.now()}.png`);
+  fs.writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64'));
+  const doc = await cdp.send('DOM.getDocument', {}); const inp = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#mr-a-img' });
+  await cdp.send('DOM.setFileInputFiles', { nodeId: inp.nodeId, files: [png] });
+  ok(await esperar(`document.querySelector('#mr-img-prev img')`), 'escolher uma imagem mostra a prévia');
+  await clicar('#mr-form-ativ button[type="submit"]');
+  ok(await esperar(`document.querySelectorAll('.mr-edit').length === 7 && /Beber água/.test(document.querySelectorAll('.mr-edit')[6].innerText) && document.querySelectorAll('.mr-edit')[6].querySelector('.mr-fig img')`), 'a atividade nova entra no fim, com horário e imagem');
+  try { fs.unlinkSync(png); } catch (_) { /* ok */ }
+  const novaAtiv = await js(`return document.querySelectorAll('.mr-edit')[6].dataset.item`);
+  await clicar(`[data-sobe="${novaAtiv}"]`);
+  ok(await esperar(`document.querySelectorAll('.mr-edit')[5].dataset.item === '${novaAtiv}'`), '"Subir" muda a atividade de lugar');
+  ok(await js(`return document.activeElement && document.activeElement.dataset.sobe === '${novaAtiv}'`), 'o foco acompanha a atividade que foi movida');
+  await clicar('#mr-ordenar');
+  ok(await esperar(`document.querySelectorAll('.mr-edit')[6].dataset.item === '${novaAtiv}'`), '"Ordenar pelo horário" coloca 08:10 depois de 08:00');
+  const ordemApi = (await rotApi('GET', `/rotinas/${rotId}`)).atividades.map((a) => String(a.id));
+  ok(ordemApi[6] === novaAtiv, 'a nova ordem fica salva na conta (API)');
+  const primeiroItem = await js(`return document.querySelector('.mr-edit').dataset.item`);
+  await clicar(`[data-editar="${primeiroItem}"]`); await esperar(`document.getElementById('mr-form-ativ')`);
+  await preencher('#mr-a-titulo', 'Acordar devagar'); await clicar('#mr-form-ativ button[type="submit"]');
+  ok(await esperar(`/Acordar devagar/.test(document.querySelector('.mr-edit').innerText)`), 'editar uma atividade salva o novo nome');
+  await clicar(`[data-remover="${novaAtiv}"]`); await esperar(`document.querySelector('.confirm-modal')`);
+  ok(await js(`return document.activeElement && document.activeElement.classList.contains('cancel')`), 'excluir pede confirmação com o foco em "Cancelar"');
+  await clicar('.confirm-modal-btn.confirm');
+  ok(await esperar(`document.querySelectorAll('.mr-edit').length === 6`), 'a atividade é excluída depois de confirmar');
+  // recomeçar e duplicar (reutilizar)
+  await ir(`${SITE}/minha-rotina.html#rotina/${rotId}`);
+  await esperar(`document.getElementById('mr-recomecar')`); await clicar('#mr-recomecar'); await esperar(`document.querySelector('.confirm-modal')`); await clicar('.confirm-modal-btn.confirm');
+  ok(await esperar(`/^0 de 6/.test(document.querySelector('.mr-progress').innerText.trim())`), '"Recomeçar" desmarca tudo para usar a rotina de novo');
+  await clicar('#mr-duplicar');
+  ok(await esperar(`/^#rotina\\/\\d+$/.test(location.hash) && Number(location.hash.split('/')[1]) !== ${rotId} && /\\(cópia\\)/.test(document.querySelector('h1').innerText)`), '"Duplicar" cria uma cópia da rotina');
+  // celular
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
+  await ir(`${SITE}/minha-rotina.html#rotina/${rotId}`); await esperar(`document.querySelector('.mr-step')`);
+  const cel = await js(`const b = document.querySelector('.mr-check').getBoundingClientRect(); return { largura: document.documentElement.scrollWidth, botao: Math.round(b.height), cabe: b.right <= innerWidth };`);
+  ok(cel.largura <= 360 && cel.cabe, 'celular (360 px): a rotina não rola para o lado', cel);
+  ok(cel.botao >= 44, 'celular: o botão de marcar tem pelo menos 44 px de altura', cel);
+  await ir(`${SITE}/minha-rotina.html#rotina/${rotId}/editar`); await esperar(`document.querySelector('.mr-edit')`);
+  ok(await js(`return document.documentElement.scrollWidth <= 360`), 'celular (360 px): a edição não rola para o lado');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  // excluir a rotina pela interface
+  await ir(`${SITE}/minha-rotina.html#rotina/${rotId}/editar`); await esperar(`document.getElementById('mr-excluir')`);
+  await clicar('#mr-excluir'); await esperar(`document.querySelector('.confirm-modal')`); await clicar('.confirm-modal-btn.confirm');
+  ok(await esperar(`location.hash === '' && document.querySelector('.mr-model')`), 'excluir a rotina volta para a lista');
+  ok((await rotApi('GET', `/rotinas/${rotId}`)).error, 'a rotina excluída não existe mais na conta (API)');
+  // limpeza: apaga o que este teste criou (a cópia)
+  for (const r of ((await rotApi('GET', '/rotinas')).rotinas || [])) if (!rotAntes.has(r.id)) await rotApi('DELETE', `/rotinas/${r.id}`);
+  ok(((await rotApi('GET', '/rotinas')).rotinas || []).every((r) => rotAntes.has(r.id)), 'limpeza: nenhuma rotina de teste ficou na conta');
+
+  console.log('8) Modo demonstração (site estático em localhost:5577, sem API)');
   const estatico = await servidorEstatico(5577);
   await ir('http://localhost:5577/demo.html'); await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html');
   await clicar('#login-user');
@@ -383,6 +461,13 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(await esperar(`document.querySelector('.mt-result-pts b') && /^40/.test(document.querySelector('.mt-result-pts b').innerText) && /Primeira peça/.test(document.querySelector('.mt-new-medals').innerText)`, 8000), 'demonstração: 40 de 40 pontos e a medalha "Primeira peça"');
   await ir('http://localhost:5577/mundo-tea.html#conquistas');
   ok(await esperar(`document.querySelectorAll('.mt-hist li').length === 1`), 'demonstração: o progresso fica guardado neste navegador');
+  await ir('http://localhost:5577/minha-rotina.html');
+  ok(await esperar(`document.querySelectorAll('.mr-model').length === 4`), 'demonstração: a Minha Rotina abre sem API');
+  await clicar('[data-modelo="noite"]');
+  ok(await esperar(`document.querySelectorAll('.mr-step').length === 6`), 'demonstração: usar o modelo da noite cria a rotina');
+  await clicar('[data-feita]'); await esperar(`/1 de 6/.test(document.querySelector('.mr-progress').innerText)`);
+  await ir('http://localhost:5577/minha-rotina.html');
+  ok(await esperar(`document.querySelectorAll('.mr-card').length === 1 && /1 de 6/.test(document.querySelector('.mr-card').innerText)`), 'demonstração: a rotina e o progresso ficam guardados neste navegador');
   estatico.close();
 
   console.log(erros.length ? `\nErros de JavaScript durante os fluxos:\n - ${[...new Set(erros)].join('\n - ')}` : '\nNenhum erro de JavaScript durante os fluxos.');

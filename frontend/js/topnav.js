@@ -56,6 +56,7 @@ function renderTopNav(user, activePage) {
         <div class="sb-group">
           <span>Meu espaço</span>
           <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="minha-rotina.html" class="sb-link ${cls('minha-rotina')}" data-tip="Minha Rotina">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
           <a href="evolucao.html" class="sb-link ${cls('evolucao')}" data-tip="Minha evolução">${ICONS.trendingUp || ICONS.target}<span>Minha evolução</span></a>
           <a href="favoritos.html" class="sb-link ${cls('favoritos')}" data-tip="Favoritos">${ICONS.heart}<span>Favoritos</span><em class="sb-n" data-count="favoritos" hidden></em></a>
           <a href="historico.html" class="sb-link ${cls('historico')}" data-tip="Histórico">${ICONS.history}<span>Histórico</span></a>
@@ -122,6 +123,7 @@ function renderTopNav(user, activePage) {
         <div class="mb-grid">
           <a href="mundo-tea.html" class="${cls('mundo-tea')}">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
           <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <a href="minha-rotina.html" class="${cls('minha-rotina')}">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
           <a href="favoritos.html" class="${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
           <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
           <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
@@ -207,6 +209,7 @@ function renderTopNav(user, activePage) {
           ['Meu plano','Defina objetivos e acompanhe seu progresso','meu-plano.html',ICONS.checkCircle],
           ['Simulador de situações sociais','Pratique conversas do dia a dia, sem certo ou errado','simulador.html',ICONS.users],
           ['Mundo TEA','Desafios do cotidiano, histórias interativas, personagens e conquistas','mundo-tea.html',ICONS.globe || ICONS.star],
+          ['Minha Rotina','Rotina visual: atividades do dia em cartões, com horário, ícone e progresso','minha-rotina.html',ICONS.calendarClock || ICONS.clock],
           ['Central de ferramentas','Respiração, foco, checklist, agenda e simulador','ferramentas.html',ICONS.timer || ICONS.wind],
           ['Explorar','Descubra conteúdos, ferramentas e jornadas','explorar.html',ICONS.compass || ICONS.search],
           ['Respiração guiada','Ferramenta de regulação','configuracoes-ferramentas.html?modo=respiracao',ICONS.wind],

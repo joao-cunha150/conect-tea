@@ -3,7 +3,7 @@
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
 -- SOMENTE PARA USO LOCAL E TESTES: contém contas de teste com senhas públicas. Em servidor publicado use banco-completo-nuvem.sql.
 -- Rode este arquivo INTEIRO uma vez. Ele:
---   1) cria o banco conect_tea e as 22 tabelas;
+--   1) cria o banco conect_tea e as 24 tabelas;
 --   2) cadastra os temas e os materiais do site: 107 do catálogo original + 286 da Biblioteca ampliada;
 --   3) cria 3 contas de teste (senhas criptografadas):
 --        admin@conecttea.local / admin123
@@ -313,6 +313,37 @@ CREATE TABLE IF NOT EXISTS mundo_tea_progress (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Limite de tentativas compartilhado entre instâncias (Vercel). Só guarda hash da chave e contagens temporárias (ver 007).
+-- Minha Rotina (migração 013): rotinas visuais e suas atividades, por conta.
+CREATE TABLE IF NOT EXISTS routines (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  title      VARCHAR(80)  NOT NULL,
+  period     ENUM('manha','escola','tarde','noite','outro') NOT NULL DEFAULT 'outro',
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_routines_user (user_id, updated_at),
+  CONSTRAINT fk_routines_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS routine_steps (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  routine_id  INT UNSIGNED NOT NULL,
+  user_id     INT UNSIGNED NOT NULL,
+  position    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  title       VARCHAR(80)  NOT NULL,
+  description VARCHAR(300) NULL DEFAULT NULL,
+  time_at     CHAR(5)      NULL DEFAULT NULL,
+  icon        VARCHAR(20)  NULL DEFAULT NULL,
+  image       MEDIUMTEXT   NULL,
+  done        TINYINT(1)   NOT NULL DEFAULT 0,
+  done_at     DATETIME     NULL DEFAULT NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_steps_routine (routine_id, position),
+  KEY idx_steps_user (user_id),
+  CONSTRAINT fk_steps_routine FOREIGN KEY (routine_id) REFERENCES routines(id) ON DELETE CASCADE,
+  CONSTRAINT fk_steps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS rate_limits (
   k        CHAR(64)        NOT NULL,
   hits     INT UNSIGNED    NOT NULL DEFAULT 0,
@@ -2082,7 +2113,7 @@ UPDATE resources SET meta_audiences = 'familia,aprender,suspeita', meta_age = 't
 
 -- ---------- Contas de teste ----------
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$KN0LaMtG/m5L7fOZ787zTerwcuUoEdZIKDBkPtK.PLqdqjUlHm40y', 'admin'),
-(2, 'João Demo', 'demo@conecttea.local', '$2a$10$sWp0wcfqxbobeqpDJbtQrur8zcVt3cyz59k7In1IZHRfN2NEULuUW', 'user'),
-(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$nIPRJktRJ9MxeVJZospKQuTJbAXxltyjAjfEnrKTzpYnI9tr7ODs2', 'professional');
+(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$vqnOYR1hlGSbQnbQKoecXeSlvK741qzzyM1yZSGUW7s9aCFaL7sNO', 'admin'),
+(2, 'João Demo', 'demo@conecttea.local', '$2a$10$PJAFvFJhEOFODjj1osFU9evR1BYKjsuhQvt8HKrcaRYjyLxaK2UqK', 'user'),
+(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$R.c1d4IoltlKwQl1bccSFesC0qqdtu7B.mni6nBi2lwPUhdb8pW5q', 'professional');
 INSERT INTO user_settings (user_id) VALUES (1), (2), (3);

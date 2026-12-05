@@ -34,7 +34,7 @@ const PAGINAS = [
   ['privacidade.html', 'publica'], ['termos.html', 'publica'],
   ['painel.html', 'usuario'], ['explorar.html', 'usuario'], ['biblioteca.html', 'usuario'], ['artigo.html?id=7', 'usuario'],
   ['favoritos.html', 'usuario'], ['historico.html', 'usuario'], ['chat.html', 'usuario'], ['ferramentas.html', 'usuario'],
-  ['simulador.html', 'usuario'], ['mundo-tea.html', 'usuario'], ['mundo-tea.html#desafio/tempo-de-resposta', 'usuario'], ['mundo-tea.html#historia/primeiro-dia', 'usuario'], ['mundo-tea.html#conquistas', 'usuario'], ['mundo-tea.html#personagens', 'usuario'], ['meu-plano.html', 'usuario'], ['evolucao.html', 'usuario'], ['opiniao.html', 'usuario'],
+  ['simulador.html', 'usuario'], ['mundo-tea.html', 'usuario'], ['mundo-tea.html#desafio/tempo-de-resposta', 'usuario'], ['mundo-tea.html#historia/primeiro-dia', 'usuario'], ['mundo-tea.html#conquistas', 'usuario'], ['mundo-tea.html#personagens', 'usuario'], ['minha-rotina.html', 'usuario'], ['minha-rotina.html#nova', 'usuario'], ['meu-plano.html', 'usuario'], ['evolucao.html', 'usuario'], ['opiniao.html', 'usuario'],
   ['ajuda.html', 'usuario'], ['primeiros-passos.html', 'usuario'], ['configuracoes-perfil.html', 'usuario'],
   ['configuracoes-notificacoes.html', 'usuario'], ['configuracoes-ferramentas.html', 'usuario'], ['configuracoes-sobre.html', 'usuario'],
   ['admin.html', 'admin'], ['publicacoes.html', 'admin'],
