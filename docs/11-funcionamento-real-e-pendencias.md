@@ -2,6 +2,12 @@
 
 Data da revisão: 22/11/2026. Este documento separa o que foi **testado de verdade** do que **ainda não foi testado** ou **depende de credenciais/serviços externos**.
 
+## Situação em 06/12/2026
+
+- **Produção:** a versão 2.0 (`main` = `c48fab1`) está publicada no Vercel. A frase "ainda não houve deploy" abaixo é de 01/12. **PENDENTE DE CONFIRMAÇÃO:** se as migrações 007–011 já foram aplicadas no banco de produção ([23](23-auditoria-tcc.md) A8).
+- **Branch `feature/mundo-tea`:** 217 testes, 138 verificações de página e 126 de fluxo aprovados em banco local de teste (`docs/evidencias/2026-12-06-*`). Não publicada; precisa das migrações 012–014 (`docs/21-publicacao.md`).
+- **Continuam dependendo de configuração ou teste externo:** IA real (último teste em 22/11), e-mails pelo Resend (nunca enviados de verdade) e Preview com banco de testes (`docs/22`).
+
 ## 0. Situação na versão 2.0 (revisão de 01/12/2026)
 
 **Testado de verdade, em banco MySQL isolado (nunca no banco real) e no Chrome:**

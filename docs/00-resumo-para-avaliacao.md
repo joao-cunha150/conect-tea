@@ -2,6 +2,8 @@
 
 Cada ponto levantado e **onde está a evidência**.
 
+> **Atualização 06/12/2026:** este resumo é o registro da resposta ao parecer, com os números de 01/12/2026. Situação atual da branch `feature/mundo-tea`: API com **100 endpoints**, **27 tabelas e 30 chaves estrangeiras**, **217 testes** aprovados, 35 páginas. Auditoria final do TCC, inventário, preparação para a banca e entregáveis: [23](23-auditoria-tcc.md), [24](24-inventario-e-tecnologias.md), [25](25-apresentacao-banca.md) e [26](26-evidencias-e-entregaveis.md).
+
 | # | Observação | O que foi feito | Evidência |
 |---|---|---|---|
 | 1 | *"Faltam informações relevantes."* | Documentação técnica completa: visão geral, requisitos rastreáveis, arquitetura, banco (ER + dicionário), API (42 endpoints), testes, evolução, manual, segurança e acessibilidade. | `docs/01` a `docs/10` |
@@ -11,7 +13,7 @@ Cada ponto levantado e **onde está a evidência**.
 
 ## Como conferir em 5 minutos
 1. `mysql -u root -p < backend/database/banco-completo.sql`
-2. `npm install` (na raiz) e depois `copy backend.env.example backend.env` (preencha `DB_*` e `JWT_SECRET`) e `npm start`
+2. `npm install` (na raiz) e depois `copy backend\.env.example backend\.env` (preencha `DB_*` e `JWT_SECRET`) e `npm start`
 3. Abrir `http://localhost:3333` → entrar com `admin@conecttea.local` / `admin123`.
 4. Em outro terminal: `npm test` → **110 testes** (versão de 01/12/2026; para o chat, suba antes o Gemini simulado: `npm run gemini:simulado` — veja o README).
 5. Abrir `docs/screenshots/` para ver as telas e `docs/06-kanban.md` para o planejamento.

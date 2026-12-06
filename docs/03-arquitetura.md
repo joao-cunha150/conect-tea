@@ -6,8 +6,9 @@
 flowchart LR
   U[Usuário<br/>navegador] -->|HTML/CSS/JS| F[Frontend estático<br/>frontend/]
   F -->|fetch /api + JWT| A[API REST<br/>Node.js + Express]
-  A -->|SQL parametrizado| D[(MySQL<br/>21 tabelas)]
+  A -->|SQL parametrizado| D[(MySQL 8 local / TiDB Cloud<br/>27 tabelas)]
   A -->|HTTPS + chave no servidor| G[Google Gemini]
+  A -.->|opcional| R[Resend<br/>e-mails]
   subgraph Vercel
     F
     A
@@ -16,6 +17,8 @@ flowchart LR
     D
   end
 ```
+
+> Diagrama atualizado em 06/12/2026 (27 tabelas após as migrações 012–014; TiDB Cloud na produção; Resend para e-mails). Inventário completo das tecnologias em [24](24-inventario-e-tecnologias.md).
 
 ## 3.2 Tecnologias e justificativa
 | Camada | Tecnologia | Por quê |

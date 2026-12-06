@@ -8,7 +8,7 @@ Prioridade: **A** alta · **M** média · **B** baixa. Situação: ✅ implement
 |---|---|---|---|---|---|---|
 | RF01 | Cadastrar usuário com validação | A | cadastro.html | POST /auth/register | Autenticação (4 casos) | ✅ |
 | RF02 | Autenticar (login/logout) com JWT | A | entrar.html | POST /auth/login, GET /auth/me | Autenticação (5 casos) | ✅ |
-| RF03 | Recuperar senha | M | recuperar-senha.html | POST /auth/forgot-password, /reset-password | — | 🟡 token gerado; falta envio de e-mail |
+| RF03 | Recuperar senha | M | recuperar-senha.html | POST /auth/forgot-password, /reset-password | `seguranca.test.js` (Recuperação de senha) | 🟡 envio implementado (Resend); nunca testado com o provedor real |
 | RF04 | Listar a biblioteca com tema, formato e tempo | A | biblioteca.html | GET /resources, /categories | Biblioteca (3 casos) | ✅ |
 | RF05 | Buscar e filtrar (tema, formato, público, duração, ordem) | A | biblioteca.html, explorar.html | GET /resources?categoria&tipo&search | Biblioteca (filtros/busca) | ✅ |
 | RF06 | Ver material com vídeo embutido e link da fonte | A | artigo.html | GET /resources/:id | Biblioteca (detalhe, 404, views) | ✅ |
@@ -21,6 +21,14 @@ Prioridade: **A** alta · **M** média · **B** baixa. Situação: ✅ implement
 | RF13 | Administrar usuários e ver estatísticas | M | admin.html | /admin/* | Perfis de acesso (2 casos) | ✅ |
 | RF14 | Recomendar materiais e montar plano pessoal | M | explorar.html, meu-plano.html | (cliente) | — (verificado manualmente) | ✅ |
 | RF15 | Login social (Google) | B | — | — | — | 📋 |
+| RF16 | Mundo TEA: desafios e histórias interativas, pontos calculados no servidor e medalhas | M | mundo-tea.html | /mundo/* | `mundo.test.js`, fluxos | ✅ (branch) |
+| RF17 | Minha Rotina: rotinas visuais com sequência, conclusão e progresso | M | minha-rotina.html | /rotinas/* | `rotina.test.js`, fluxos | ✅ (branch) |
+| RF18 | Comunicador visual (CAA): cartões com símbolos, voz, frases salvas e cartões próprios | M | comunicador.html | /comunicador/* | `conteudos.test.js` | ✅ (branch) |
+| RF19 | Central de Conhecimento, Situações do cotidiano e Famílias e Educadores, com favorito, histórico e lido | M | conhecimento.html, situacoes.html, familias-educadores.html | /conteudos/* | `conteudos.test.js` | ✅ (branch) |
+| RF20 | Exportar os próprios dados e excluir a própria conta | A | configuracoes-perfil.html | GET /users/me/export, DELETE /users/me | `conta.test.js`, fluxos | ✅ |
+| RF21 | Avaliar respostas da IA (👍/👎) e citar materiais reais | M | chat.html | /chat/*, /admin/ai-ratings | `v2.test.js`, fluxos | ✅ |
+
+> **Atualização 06/12/2026:** RF16 a RF21 acrescentados a partir do código e dos testes. "(branch)" = só na `feature/mundo-tea`, ainda não publicada. Inventário completo em [24](24-inventario-e-tecnologias.md).
 
 ## 2.2 Requisitos não funcionais
 

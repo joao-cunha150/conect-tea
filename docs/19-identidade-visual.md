@@ -10,10 +10,12 @@ Esta fase reformula a **aparência e a organização** do Conect TEA. Nenhuma re
 | Módulo | Cor | Páginas |
 | --- | --- | --- |
 | Saber | azul `#2457D6` | Biblioteca, Central de Conhecimento, Artigo, Explorar |
-| Cotidiano | verde-azulado `#13A08F` | Situações, Famílias e Educadores |
-| Comunicar | coral `#E5704F` | Comunicador, Conect IA |
-| Brincar | violeta `#7B61F2` | Mundo TEA, Simulador |
-| Rotina | âmbar `#EDA83A` | Minha Rotina, Meu plano, Evolução, Ferramentas |
+| Cotidiano | verde-azulado `#0E8A7B` | Situações, Famílias e Educadores |
+| Comunicar | coral `#D9603F` | Comunicador, Conect IA |
+| Brincar | violeta `#6E55E6` | Mundo TEA, Simulador |
+| Rotina | âmbar `#D08A12` | Minha Rotina, Meu plano, Evolução, Ferramentas |
+
+> Valores atualizados em 06/12/2026 conforme `frontend/css/identidade.css` (as versões iniciais `#13A08F`, `#E5704F`, `#7B61F2` e `#EDA83A` foram escurecidas). Cada cor também tem uma variação `-text`, mais escura, usada em textos.
 
 - **Tipografia:** Inter Tight nos títulos, Inter no texto. Uma palavra do título aparece em serifa itálica na cor do módulo. Os rótulos deixaram de usar fonte monoespaçada.
 - **Ilustrações próprias** (`frontend/assets/ilustracoes/*.svg`, cerca de 1 KB cada, só formas geométricas e sem pessoas). Elas são decorativas (`aria-hidden`) e somem nos modos Mínimo, Alto contraste e Leitura simples.

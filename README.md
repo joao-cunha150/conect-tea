@@ -22,6 +22,7 @@ Tornar o acesso à informação sobre o TEA mais simples, confiável e acessíve
 - **Contas e perfis** (usuário, profissional, administrador). Profissionais e administração cadastram materiais em **Minhas publicações** (com rascunhos e os filtros da Biblioteca); o painel administrativo gerencia usuários, temas, opiniões e o resumo das avaliações da Conect IA.
 - **Privacidade:** Política de Privacidade e Termos de Uso, exportação dos próprios dados (JSON) e exclusão da própria conta.
 - **Modo demonstração:** o frontend funciona sem banco, com dados no navegador.
+- **Na branch `feature/mundo-tea` (ainda não publicada):** Mundo TEA (desafios e histórias interativas), Minha Rotina (rotina visual), Comunicador visual (CAA), Central de Conhecimento, Situações do cotidiano, Famílias e Educadores e a identidade visual "Acolhida". Detalhes em [`docs/24-inventario-e-tecnologias.md`](docs/24-inventario-e-tecnologias.md).
 
 | Biblioteca | Conect IA | Respiração guiada |
 |---|---|---|
@@ -79,7 +80,7 @@ As dependências ficam **só** no `package.json` da raiz (o mesmo que o Vercel u
 
 ### 2. Banco de dados (local)
 ```bash
-# cria o banco "conect_tea" com as 21 tabelas, os 393 materiais (com metadados) e 3 contas de TESTE
+# cria o banco "conect_tea" com as 27 tabelas, os 393 materiais (com metadados) e 3 contas de TESTE
 mysql -u root -p < backend/database/banco-completo.sql
 ```
 Se você já tem um banco de uma versão anterior, **faça backup** e use as migrações em ordem — **007, 008, 009, 010 e 011** para bancos anteriores à versão 2.0; veja [`backend/database/README.md`](backend/database/README.md).
@@ -125,8 +126,8 @@ npm run gemini:simulado
 #   (no backend/.env de teste: GEMINI_API_BASE=http://127.0.0.1:3399/v1beta  e  GEMINI_API_KEY=chave-de-teste)
 npm start
 # terminal 3
-npm test                    # 152 testes em 9 arquivos: api, dashboard, care, me, seguranca, ia, conta, v2 e producao
-npm run verificar:paginas   # abre as 29 páginas no Chrome (computador, tablet e celular): erros, CSP, rolagem e capturas
+npm test                    # 217 testes em 12 arquivos: api, dashboard, care, me, seguranca, ia, conta, v2, producao, mundo, rotina e conteudos
+npm run verificar:paginas   # abre as 35 páginas no Chrome (computador, tablet e celular): erros, CSP, rolagem e capturas
 npm run testar:fluxos       # cadastro, login, chat e avaliação 👍/👎, Minhas publicações, temas, permissões, topo no celular e modo demonstração
 ```
 O limite de cadastros é de 10 por hora por endereço: se repetir os testes em menos de uma hora, reinicie a API. Os testes não enviam e-mails e nunca chamam o Gemini real. Use o **Node 22** (o mesmo do Vercel e da CI). `producao.test.js` não precisa da API: confere as travas de produção em processos separados.

@@ -1,5 +1,7 @@
 # 7. Testes e qualidade
 
+> **Situação em 06/12/2026 (branch `feature/mundo-tea`): 217 testes em 12 arquivos, 217 aprovados**, 138 verificações de página (35 páginas × computador/tablet/celular) e 126 verificações de fluxo pela tela, todas aprovadas, em banco MySQL local de teste e Gemini simulado. Saídas em [`evidencias/2026-12-06-testes-api.txt`](evidencias/2026-12-06-testes-api.txt), [`evidencias/2026-12-06-verificar-paginas.txt`](evidencias/2026-12-06-verificar-paginas.txt) e [`evidencias/2026-12-06-fluxos-navegador.txt`](evidencias/2026-12-06-fluxos-navegador.txt). Em 5 execuções seguidas houve **1 falha intermitente** (`ia.test.js`, "modelo sobrecarregado": 3 chamadas ao simulador em vez de 2, provavelmente por arquivos de teste rodando em paralelo). Está registrada em [23](23-auditoria-tcc.md) (M1). As seções abaixo (41, 80, 110 e 152 testes) são o registro de cada etapa.
+
 ## 7.1 Estratégia
 | Nível | O que cobre | Como |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho `Authorization: Bearer <token>`.
 
-> Gerado automaticamente das rotas por `scripts/gerar-docs-tecnicos.js`. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).
+> Gerado das rotas por `scripts/gerar-docs-tecnicos.js` e completado à mão (descrições e limites). Atualizado em 06/12/2026 com as rotas de Mundo TEA, Minha Rotina, Conteúdos e Comunicador. Legenda de acesso: **Público**, **Login** (qualquer usuário autenticado), **Papel** (exige perfil).
 
 ## Autenticação
 
@@ -106,6 +106,7 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | Método | Endpoint | Acesso |
 |---|---|---|
 | GET | `/api/ai/health` | Público |
+| POST | `/api/ai/chat` | Login. Resposta avulsa, sem salvar conversa (ver `docs/14-conect-ia-gemini.md`). Limites: 15/min e 200/dia por conta |
 
 ## /api/notifications
 
@@ -146,16 +147,70 @@ Base: `/api` (Express 4). Formato JSON. Autenticação por **JWT** no cabeçalho
 | POST | `/api/me/feedback` | Login |
 | GET | `/api/me/feedback` | Login |
 
+## Mundo TEA (migração 012)
+
+Pontos calculados **no servidor** a partir das respostas; o cliente não envia pontos. Limite: 30 conclusões/min por conta.
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/mundo/progresso` | Login |
+| POST | `/api/mundo/desafios/:id/concluir` | Login |
+| POST | `/api/mundo/historias/:id/concluir` | Login |
+
+## Minha Rotina (migração 013)
+
+Cada pessoa só vê e altera as próprias rotinas (404 para rotinas de outra conta). Limite de escrita: 120/min por conta.
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/rotinas/status` | Login |
+| GET | `/api/rotinas` | Login |
+| POST | `/api/rotinas` | Login |
+| GET | `/api/rotinas/:id` | Login |
+| PUT | `/api/rotinas/:id` | Login |
+| DELETE | `/api/rotinas/:id` | Login |
+| POST | `/api/rotinas/:id/recomecar` | Login |
+| PUT | `/api/rotinas/:id/ordem` | Login |
+| POST | `/api/rotinas/:id/atividades` | Login |
+| PUT | `/api/rotinas/:id/atividades/:atividadeId` | Login |
+| PUT | `/api/rotinas/:id/atividades/:atividadeId/concluida` | Login |
+| DELETE | `/api/rotinas/:id/atividades/:atividadeId` | Login |
+
+## Conteúdos: Conhecimento, Situações, Famílias e Educadores (migração 014)
+
+`:tipo` = `conhecimento`, `situacao` ou `apoio`; `:ref` precisa existir no catálogo do site (404 se não existir). Guarda só favorito, visitas e lido, sem texto livre. Limite de escrita: 120/min por conta.
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/conteudos/status` | Login |
+| GET | `/api/conteudos` | Login |
+| DELETE | `/api/conteudos/historico` | Login |
+| POST | `/api/conteudos/:tipo/:ref/visita` | Login |
+| PUT | `/api/conteudos/:tipo/:ref` | Login |
+
+## Comunicador visual (migração 014)
+
+Cartões próprios com texto, símbolo ou imagem (PNG/JPEG/WebP em base64, validados no servidor). Limite de escrita: 120/min por conta.
+
+| Método | Endpoint | Acesso |
+|---|---|---|
+| GET | `/api/comunicador` | Login |
+| PUT | `/api/comunicador/preferencias` | Login |
+| PUT | `/api/comunicador/cartoes/ordem` | Login |
+| POST | `/api/comunicador/cartoes` | Login |
+| PUT | `/api/comunicador/cartoes/:id` | Login |
+| DELETE | `/api/comunicador/cartoes/:id` | Login |
+
 ## Infraestrutura
 
 | Método | Endpoint | Acesso |
 |---|---|---|
 | GET | `/api/health` | Público. 200 `{status:'ok', database:'ok'}` ou 503 `{status:'degraded', database:'indisponivel'}` se o banco não responder em 3 s (sem detalhes internos) |
 
-**Total: 64 endpoints.**
+**Total: 100 endpoints** (99 nas rotas de `backend/src/routes/` + `/api/health`).
 
 ## Padrões
 
 - Sucesso: 200/201 (204 sem corpo). Erros: `{ "error": "mensagem em português" }` com 400, 401, 403, 404, 409, 413, 429, 500, 503.
-- Rota inexistente: 404 em JSON. Limite de 30 mensagens/min por IP na IA. Corpo JSON limitado a 2 MB.
-- As rotas principais (autenticação, recursos, favoritos, histórico, chat, ferramentas, preferências e administração) são exercitadas pelos 41 testes automatizados (`backend/tests/api.test.js`). Recuperação de senha e algumas ações de administração ainda não têm teste (veja docs/07-testes.md).
+- Rota inexistente: 404 em JSON. Limites de tentativa por IP (login 30/15 min, cadastro 10/h, recuperação 10/h) e por conta (5 senhas erradas/15 min, IA 15/min e 200/dia, exportação 10/h, troca de senha 10/15 min, escrita nas funções novas 30–120/min); ver `backend/src/middlewares/rateLimit.js`. Corpo JSON limitado a 2 MB.
+- As rotas principais (autenticação, recursos, favoritos, histórico, chat, ferramentas, preferências e administração) são exercitadas pelos testes automatizados de `backend/tests/` (217 testes em 12 arquivos em 06/12/2026; ver `docs/07-testes.md`). Recuperação de senha e algumas ações de administração ainda não têm teste (veja docs/07-testes.md).

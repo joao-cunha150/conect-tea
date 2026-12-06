@@ -1,0 +1,150 @@
+Conect TEA - branch feature/mundo-tea (commit 8c49112 + alterações locais da trava de ambiente) - 06/12/2026
+Ambiente: Windows 10, Node v26.14.0, MySQL 8.0 LOCAL de teste (porta 3407, banco descartável), Gemini SIMULADO (backend/tests/support/gemini-simulado.js).
+Nenhum banco de produção, chave real da IA ou provedor de e-mail foi usado.
+
+Comando: npm run testar:fluxos  (fluxos pela tela no Chrome, inclui modo demonstração)
+
+1) Cadastro pela tela
+  ✔ senha fraca: a tela mostra a regra (8 caracteres)
+  ✔ senha forte: conta criada e site entra na área logada
+2) Troca de senha pela tela (a sessão atual continua; a antiga é encerrada)
+  ✔ mensagem de sucesso na tela
+  ✔ o site guardou o token novo
+  ✔ o token antigo foi recusado pela API
+  ✔ depois de recarregar, a pessoa continua logada
+3) Login e logout pela tela
+  ✔ senha errada: mensagem de erro
+  ✔ senha certa: entra
+4) Chat com a Conect IA (Gemini simulado): enviar, ver resposta com material da Biblioteca, regenerar e recarregar
+  ✔ a resposta da IA aparece na tela
+  ✔ a resposta cita um material real da Biblioteca
+  ✔ regenerar não duplica a resposta e ela continua após recarregar
+5) Profissional na Biblioteca: só edita os próprios materiais
+  ✔ nenhum botão "Editar" nos 24 materiais de outras pessoas
+  ✔ o botão "Novo recurso" continua disponível ao profissional
+7) Teclado: "Pular para o conteúdo" e janelas de confirmação
+  ✔ o 1º Tab da página interna é "Pular para o conteúdo"
+  ✔ Enter no link leva o foco ao conteúdo principal
+  ✔ Enter no botão abre o diálogo "Limpar histórico?"
+  ✔ em ação perigosa o foco começa em "Cancelar"
+  ✔ Tab circula só dentro do diálogo
+  ✔ Enter em "Cancelar" CANCELA (o histórico não foi apagado)
+  ✔ ao fechar, o foco volta ao botão que abriu
+  ✔ Esc fecha o diálogo
+8) Modal de material (admin): rótulos, Esc e foco
+  ✔ o modal é anunciado como diálogo
+  ✔ o foco começa no campo Título
+  ✔ todos os campos têm rótulo ligado (leitor de tela anuncia o nome)
+  ✔ Esc fecha o modal
+  ✔ o foco volta ao botão "Novo recurso"
+9) Administração de usuários: busca, papel e páginas
+  ✔ a busca por e-mail mostra só a pessoa certa
+  ✔ o filtro por papel mostra só profissionais
+  ✔ com 269 usuários, a página 2 abre (antes só os 20 primeiros apareciam)
+10) Seus dados: baixar o arquivo e excluir a conta pela tela
+  ✔ conta de teste criada
+  ✔ a tela confirma que o arquivo foi gerado
+  ✔ o arquivo JSON foi baixado com os dados da conta
+  ✔ inclui os dados das ferramentas deste navegador e NÃO inclui o token
+  ✔ frase de confirmação errada: a tela recusa
+  ✔ senha errada: avisa e a pessoa continua logada (não é tratado como sessão expirada)
+  ✔ conta excluída: volta à inicial com a confirmação
+  ✔ apagou a sessão e os dados das ferramentas, mas manteve a preferência de tema
+  ✔ o token antigo não vale mais
+11) Páginas públicas, agenda e materiais citados
+  ✔ Política de privacidade abre sem login (sem redirecionar)
+  ✔ a política liga para os Termos
+  ✔ Termos de uso abre sem login
+  ✔ o cadastro mostra os links de Termos e Privacidade
+  ✔ a agenda avisa claramente que não há alerta na hora marcada
+  ✔ a resposta mostra "Citados nesta resposta" com link para o material
+  ✔ o link continua depois de recarregar (migração 009)
+12) Conect TEA 2.0: avaliação 👍/👎, Minhas publicações, temas, catálogo sob demanda e topo no celular
+  ✔ a resposta da IA mostra os botões 👍/👎
+  ✔ os botões têm nome acessível e estado (aria-pressed)
+  ✔ 👎 pelo teclado abre os motivos opcionais
+  ✔ o foco vai para o primeiro motivo
+  ✔ o leitor de tela recebe o aviso da avaliação
+  ✔ escolher o motivo registra e fecha a lista
+  ✔ a avaliação continua depois de recarregar
+  ✔ clicar de novo desfaz a avaliação
+  ✔ "Minhas publicações" abre para o profissional
+  ✔ o profissional não vê o seletor de escopo (só os próprios)
+  ✔ o menu lateral mostra "Minhas publicações" ativo
+  ✔ o formulário mostra os filtros da Biblioteca (migração 010 ativa)
+  ✔ salvar sem "Publicado" cria um rascunho na lista
+  ✔ metadados e rascunho gravados no banco
+  ✔ publicar pede confirmação
+  ✔ depois de confirmar, o material aparece como Publicado
+  ✔ o admin lista os temas com a contagem de materiais
+  ✔ tema com materiais não pode ser removido pela tela
+  ✔ o endereço curto (slug) é sugerido a partir do nome
+  ✔ criar tema pela tela
+  ✔ remover tema vazio pela tela
+  ✔ o admin vê o resumo das avaliações da Conect IA
+  ✔ Favoritos não carrega mais o catálogo (≈350 KB) ao abrir
+  ✔ o número de materiais no menu aparece (catálogo carregado em segundo plano)
+  ✔ o Início mostra a faixa da Biblioteca com os 15 temas
+  ✔ celular (360 px): o logotipo não fica embaixo dos botões do topo
+  ✔ celular (360 px): a página não rola para o lado
+6) Mundo TEA (desafio, história, conquistas, personagens e teclado) com a API real
+  ✔ Mundo TEA abre com as entradas de Desafios e Histórias
+  ✔ o item "Mundo TEA" do menu lateral fica marcado
+  ✔ a aba Desafios lista todos os desafios
+  ✔ o filtro por tema mostra só os desafios daquele tema
+  ✔ o desafio mostra a situação e as alternativas
+  ✔ escolha menos acolhedora: explica e destaca a atitude mais acolhedora
+  ✔ depois de responder, o foco vai para a explicação (leitor de tela e teclado)
+  ✔ dá para responder só com o teclado (Enter na alternativa)
+  ✔ resultado do desafio: 30 de 40 pontos (1 escolha menos acolhedora e 2 mais acolhedoras)
+  ✔ a conclusão do desafio fica salva na conta (API)
+  ✔ a história mostra a cena e as escolhas
+  ✔ cada escolha mostra a consequência e leva o foco até ela
+  ✔ a história chega ao final escolhido, com a lição e os pontos
+  ✔ Conquistas mostra o histórico e as medalhas conquistadas
+  ✔ cada personagem tem ilustração com descrição para leitor de tela
+7) Minha Rotina (modelo, concluir, teclado, editar, imagem, ordem, excluir, celular) com a API real
+  ✔ Minha Rotina abre com os 4 modelos (manhã, escola, tarde e noite)
+  ✔ o item "Minha Rotina" do menu lateral fica marcado
+  ✔ usar o modelo cria a rotina e abre a sequência com 6 atividades
+  ✔ a primeira atividade aparece como "Agora"
+  ✔ marcar como feita atualiza o cartão e o progresso (1 de 6)
+  ✔ o foco continua no mesmo botão depois de marcar
+  ✔ dá para marcar só com o teclado (Enter)
+  ✔ "Agora" passa para a próxima atividade não feita
+  ✔ as marcações ficam salvas na conta (API)
+  ✔ a tela de edição lista as atividades na ordem
+  ✔ o formulário abre com o foco no nome da atividade
+  ✔ nome vazio: avisa sem enviar
+  ✔ escolher uma imagem mostra a prévia
+  ✔ a atividade nova entra no fim, com horário e imagem
+  ✔ "Subir" muda a atividade de lugar
+  ✔ o foco acompanha a atividade que foi movida
+  ✔ "Ordenar pelo horário" coloca 08:10 depois de 08:00
+  ✔ a nova ordem fica salva na conta (API)
+  ✔ editar uma atividade salva o novo nome
+  ✔ excluir pede confirmação com o foco em "Cancelar"
+  ✔ a atividade é excluída depois de confirmar
+  ✔ "Recomeçar" desmarca tudo para usar a rotina de novo
+  ✔ "Duplicar" cria uma cópia da rotina
+  ✔ celular (360 px): a rotina não rola para o lado
+  ✔ celular: o botão de marcar tem pelo menos 44 px de altura
+  ✔ celular (360 px): a edição não rola para o lado
+  ✔ excluir a rotina volta para a lista
+  ✔ a rotina excluída não existe mais na conta (API)
+  ✔ limpeza: nenhuma rotina de teste ficou na conta
+8) Modo demonstração (site estático em localhost:5577, sem API)
+  ✔ "Entrar como usuário" abre o painel (antes quebrava)
+  ✔ a Biblioteca carrega os materiais do catálogo no navegador
+  ✔ demonstração: "Minhas publicações" abre (catálogo sob demanda)
+  ✔ demonstração: entrar a partir de uma página sem catálogo cria os dados de exemplo
+  ✔ demonstração: o Mundo TEA abre um desafio sem API
+  ✔ demonstração: 40 de 40 pontos e a medalha "Primeira peça"
+  ✔ demonstração: o progresso fica guardado neste navegador
+  ✔ demonstração: a Minha Rotina abre sem API
+  ✔ demonstração: usar o modelo da noite cria a rotina
+  ✔ demonstração: a rotina e o progresso ficam guardados neste navegador
+
+Nenhum erro de JavaScript durante os fluxos.
+
+Todos os fluxos passaram.

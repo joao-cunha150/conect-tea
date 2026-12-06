@@ -1,8 +1,8 @@
 # 4. Banco de dados
 
-SGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: `backend/database/banco-completo.sql` (nuvem: `banco-completo-nuvem.sql`). **21 tabelas** (inclui as estruturas das migrações 007 a 011: `users.session_version`, `rate_limits`, `messages.sources`, as colunas `resources.meta_*` e `ai_ratings`), 15 temas, 393 materiais (todos com metadados) e 3 contas de teste (só no instalador local). Todas as tabelas usam `utf8mb4_unicode_ci`.
+SGBD: **MySQL 8 / MariaDB 10.5+** (InnoDB, utf8mb4). Script de criação: `backend/database/banco-completo.sql` (nuvem: `banco-completo-nuvem.sql`). **27 tabelas e 30 chaves estrangeiras** (inclui as estruturas das migrações 007 a 014: `users.session_version`, `rate_limits`, `messages.sources`, as colunas `resources.meta_*`, `ai_ratings`, `mundo_tea_progress`, `routines`, `routine_steps`, `user_content`, `communicator_cards` e `communicator_prefs`), 15 temas, 393 materiais (todos com metadados) e 3 contas de teste (só no instalador local). Todas as tabelas usam `utf8mb4_unicode_ci`.
 
-> Base gerada por `scripts/gerar-docs-tecnicos.js` e **atualizada à mão** na versão 2.0 (migrações 007 a 011). Atenção: o gerador também reescreve o `docs/05-api.md` e conecta na porta padrão do MySQL; só rode contra um banco de **teste** e revise o resultado.
+> Base gerada por `scripts/gerar-docs-tecnicos.js` e **atualizada à mão** na versão 2.0 (migrações 007 a 011) e em 06/12/2026 (migrações 012 a 014, com tabelas e relacionamentos conferidos contra o banco de teste pelo mesmo gerador). Atenção: o gerador também reescreve o `docs/05-api.md` e conecta na porta padrão do MySQL; só rode contra um banco de **teste** e revise o resultado.
 
 ## 4.1 Diagrama entidade-relacionamento
 
@@ -31,6 +31,13 @@ erDiagram
   users ||--|| user_settings : "user_id"
   users ||--o{ ai_ratings : "user_id"
   messages |o--o{ ai_ratings : "message_id"
+  users ||--o{ mundo_tea_progress : "user_id"
+  users ||--o{ routines : "user_id"
+  routines ||--o{ routine_steps : "routine_id"
+  users ||--o{ routine_steps : "user_id"
+  users ||--o{ user_content : "user_id"
+  users ||--o{ communicator_cards : "user_id"
+  users ||--o{ communicator_prefs : "user_id"
 ```
 
 ## 4.2 Relacionamentos (chaves estrangeiras)
@@ -60,6 +67,13 @@ erDiagram
 | user_settings | user_id | users.id | CASCADE |
 | ai_ratings | user_id | users.id | CASCADE |
 | ai_ratings | message_id | messages.id | SET NULL (a nota fica anônima, só para contagem) |
+| mundo_tea_progress | user_id | users.id | CASCADE |
+| routines | user_id | users.id | CASCADE |
+| routine_steps | routine_id | routines.id | CASCADE |
+| routine_steps | user_id | users.id | CASCADE |
+| user_content | user_id | users.id | CASCADE |
+| communicator_cards | user_id | users.id | CASCADE |
+| communicator_prefs | user_id | users.id | CASCADE |
 
 ## 4.3 Dicionário de dados
 
@@ -99,6 +113,35 @@ Itens de checklist do usuário.
 | done | tinyint(1) | NO |  | 0  |
 | position | smallint unsigned | NO |  | 0  |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+
+### communicator_cards
+
+Cartões próprios do Comunicador visual: texto, símbolo **ou** imagem (PNG/JPEG/WebP em base64, até ~110 KB), categoria e ordem (migração 014).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| id | int unsigned | NO | PRI |  (auto_increment) |
+| user_id | int unsigned | NO | MUL |   |
+| category | varchar(20) | NO |  |   |
+| text | varchar(80) | NO |  |   |
+| symbol | varchar(20) | YES |  |   |
+| image | mediumtext | YES |  |   |
+| position | smallint unsigned | NO |  | 0  |
+| created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+
+### communicator_prefs
+
+Preferências do Comunicador: cartões prontos escondidos, frases salvas (JSON de ids) e velocidade da voz; 1 linha por pessoa (migração 014).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| user_id | int unsigned | NO | PRI |   |
+| hidden | text | YES |  |   |
+| phrases | text | YES |  |   |
+| voice_rate | decimal(3,2) | NO |  | 1.00  |
+| updated_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED on update CURRENT_TIMESTAMP) |
 
 ### conversations
 Conversas do chat com a IA.
@@ -171,6 +214,23 @@ Mensagens de cada conversa (usuário e assistente).
 | sources | varchar(200) | YES |  | NULL — ids dos materiais da Biblioteca citados pela IA (migração 009) |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 
+### mundo_tea_progress
+
+Cada atividade concluída no Mundo TEA (desafio ou história), com os pontos calculados **no servidor** e o desfecho: base de pontos, medalhas e histórico (migração 012).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| id | bigint unsigned | NO | PRI |  (auto_increment) |
+| user_id | int unsigned | NO | MUL |   |
+| kind | enum('desafio','historia') | NO |  |   |
+| ref | varchar(60) | NO |  |   |
+| points | smallint unsigned | NO |  | 0  |
+| score | tinyint unsigned | YES |  |   |
+| total | tinyint unsigned | YES |  |   |
+| outcome | varchar(20) | YES |  |   |
+| created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+
 ### notification_reads
 Notificações já marcadas como lidas por usuário.
 
@@ -215,6 +275,7 @@ Materiais (artigo, vídeo, livro, PDF, cartilha, podcast).
 | meta_institution | varchar(255) | YES |  | instituição ou autoria |
 | meta_language | varchar(5) | YES |  | pt, en ou es |
 | meta_free | tinyint(1) | YES |  | 1 = acesso gratuito confirmado |
+| meta_format | varchar(20) | YES |  | subformato opcional (documentário, palestra, e-book, guia...); vazio = deduzido pelo título e pelo tipo (migração 014) |
 | views | int unsigned | NO |  | 0  |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 | updated_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED on update CURRENT_TIMESTAMP) |
@@ -227,6 +288,40 @@ Contadores do limite de tentativas compartilhado entre instâncias do Vercel (mi
 | k | char(64) | NO | PRI |   |
 | hits | int unsigned | NO |  | 0 |
 | reset_at | bigint unsigned | NO | MUL |   |
+
+### routines
+
+Rotinas visuais da pessoa (Minha Rotina): título, período e situação (migração 013).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| id | int unsigned | NO | PRI |  (auto_increment) |
+| user_id | int unsigned | NO | MUL |   |
+| title | varchar(80) | NO |  |   |
+| period | enum('manha','escola','tarde','noite','outro') | NO |  | outro  |
+| created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+| updated_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED on update CURRENT_TIMESTAMP) |
+
+### routine_steps
+
+Atividades de cada rotina, em sequência, com símbolo, duração e quando foi concluída (migração 013).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| id | int unsigned | NO | PRI |  (auto_increment) |
+| routine_id | int unsigned | NO | MUL |   |
+| user_id | int unsigned | NO | MUL |   |
+| position | smallint unsigned | NO |  | 0  |
+| title | varchar(80) | NO |  |   |
+| description | varchar(300) | YES |  |   |
+| time_at | char(5) | YES |  |   |
+| icon | varchar(20) | YES |  |   |
+| image | mediumtext | YES |  |   |
+| done | tinyint(1) | NO |  | 0  |
+| done_at | datetime | YES |  |   |
+| created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
 
 ### trusted_contacts
 Pessoa de confiança do Modo crise, com o registro da autorização (1 por usuário).
@@ -261,6 +356,23 @@ Atividades reais registradas pelo uso (ferramenta aberta, objetivos salvos, etap
 | kind | enum('tool','goals','task') | NO |  |   |
 | ref | varchar(60) | NO |  |   |
 | created_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+
+### user_content
+
+O que a pessoa fez em cada página de conteúdo (Conhecimento, Situações, Famílias e Educadores): favorito, visitas e lido/concluído, **sem texto livre**. Chave (user_id, kind, ref) (migração 014).
+
+
+| Coluna | Tipo | Nulo | Chave | Padrão |
+|---|---|---|---|---|
+| user_id | int unsigned | NO | PRI |   |
+| kind | enum('conhecimento','situacao','apoio') | NO | PRI |   |
+| ref | varchar(60) | NO | PRI |   |
+| favorite | tinyint(1) | NO |  | 0  |
+| visits | smallint unsigned | NO |  | 0  |
+| done | tinyint(1) | NO |  | 0  |
+| first_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+| last_at | datetime | NO |  | CURRENT_TIMESTAMP (DEFAULT_GENERATED) |
+| done_at | datetime | YES |  |   |
 
 ### user_milestones
 Conquistas escritas pelo usuário e conquistas automáticas que ele ocultou.

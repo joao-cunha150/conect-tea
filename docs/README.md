@@ -26,12 +26,21 @@
 | [19 · Identidade visual](19-identidade-visual.md) | Fase 3: identidade "Acolhida", cores por módulo, menu em grupos, capas da Biblioteca, chat, Comunicador e leitura editorial redesenhados, verificação visual. |
 | [20 · Auditoria final](20-auditoria-final.md) | Fase 4: funcionalidades, segurança, migrações 012–014, bateria de testes repetível (210/210), variáveis do Vercel/TiDB e checklist antes do deploy. |
 | [21 · Publicação](21-publicacao.md) | Fase 5: roteiro de publicação — commit, CI, backup do TiDB com teste de restauração, ordem das migrações, merge, rollback, variáveis e checklist pós-publicação. |
+| [22 · Preview com banco de testes](22-preview-banco-de-teste.md) | Preview do Vercel isolado: banco exclusivo de testes no TiDB, trava de ambiente no código, preparo do banco, contas fictícias e verificação ponta a ponta. |
+
+## Auditoria final do TCC (06/12/2026)
+| Documento | Conteúdo |
+|---|---|
+| [23 · Auditoria do TCC](23-auditoria-tcc.md) | Diagnóstico, problemas por prioridade (CRÍTICA a BAIXA), informações a confirmar, riscos, plano de ação, checklist e registro das alterações. |
+| [24 · Inventário e tecnologias](24-inventario-e-tecnologias.md) | Cada funcionalidade com situação, onde está e como foi testada; tecnologias do produto × de desenvolvimento. |
+| [25 · Apresentação à banca](25-apresentacao-banca.md) | Ordem da apresentação, demonstração ao vivo, plano B e perguntas prováveis. |
+| [26 · Evidências e entregáveis](26-evidencias-e-entregaveis.md) | Evidências existentes e faltantes, estrutura de pastas sugerida e lista de entregáveis. |
 
 ## Qualidade e histórico
 | Documento | Conteúdo |
 |---|---|
 | [06 · Kanban](06-kanban.md) | Tarefas e evidências (gerado por `scripts/gerar-kanban.js`; dados em [`kanban/kanban.csv`](kanban/kanban.csv)). |
-| [07 · Testes](07-testes.md) | Estratégia e resultados de testes (evidências em [`evidencias/`](evidencias/)). |
+| [07 · Testes](07-testes.md) | Estratégia e resultados de testes (evidências em [`evidencias/`](evidencias/); última execução: `evidencias/2026-12-06-*`). |
 | [08 · Evolução](08-evolucao.md) | Como o projeto evoluiu. |
 | [11 · Funcionamento real e pendências](11-funcionamento-real-e-pendencias.md) | Testes ponta a ponta com banco e IA reais e o que depende de configuração. |
 | [12 · Evolução recente](12-evolucao-ferramentas-simulador-ia-biblioteca-logo.md) | Ferramentas, simulador, Biblioteca ampliada, logo, Modo crise, acessibilidade, Minha evolução, Opinião e Central de ajuda. |
