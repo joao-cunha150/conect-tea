@@ -8,6 +8,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const { criarContaTemporaria, excluirConta } = require('./support/conta-temporaria');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(API + '/')) throw new Error('Recusado: os testes só rodam contra uma API local.');
@@ -41,14 +42,19 @@ before(async () => {
 after(async () => { for (const id of criados) await call('DELETE', `/resources/${id}`, { token: admin.token }); });
 
 describe('Recuperação de senha', () => {
+  // Conta temporária e e-mail inexistente aleatório: o limite de 3 pedidos por hora POR E-MAIL (correto) faria a bateria
+  // falhar ao ser repetida se usasse sempre os mesmos endereços.
+  let temp;
+  before(async () => { temp = await criarContaTemporaria(API, 'recuperar'); });
+  after(async () => { if (temp) assert.ok([200, 204].includes(await temp.excluir()), 'exclusão da conta temporária'); });
   it('não devolve o token de redefinição sem ALLOW_DEV_RESET_TOKEN=true', async () => {
     if (process.env.ALLOW_DEV_RESET_TOKEN === 'true') return;   // este processo de teste diz como a API foi iniciada
-    const r = await call('POST', '/auth/forgot-password', { body: { email: 'demo@conecttea.local' } });
+    const r = await call('POST', '/auth/forgot-password', { body: { email: temp.email } });
     assert.equal(r.status, 200);
     assert.equal(r.data.devToken, undefined);
   });
   it('a resposta é a mesma para e-mail existente e inexistente', async () => {
-    const a = await call('POST', '/auth/forgot-password', { body: { email: 'ninguem.existe@teste.local' } });
+    const a = await call('POST', '/auth/forgot-password', { body: { email: `ninguem.existe.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@teste.local` } });
     assert.equal(a.status, 200); assert.ok(a.data.message);
   });
 });
@@ -58,10 +64,14 @@ describe('Recuperação de senha', () => {
 //  tentativa de cadastro conta no limite de 10 por hora por IP, e a suíte inteira precisa caber nele.)
 describe('Regra de senha', () => {
   it('recusa senha curta, sem número, sem letra ou comum (troca de senha)', async () => {
-    for (const senha of ['curta1', 'somenteletras', '12345678', 'senha123']) {
-      const r = await call('PUT', '/users/password', { token: demo.token, body: { currentPassword: '123456', newPassword: senha } });
-      assert.equal(r.status, 400, senha);
-    }
+    // conta temporária: as tentativas contam no limite de troca de senha POR CONTA, que não deve ser gasto na conta demo
+    const u = await criarContaTemporaria(API, 'regra');
+    try {
+      for (const senha of ['curta1', 'somenteletras', '12345678', 'senha123']) {
+        const r = await call('PUT', '/users/password', { token: u.token, body: { currentPassword: u.senha, newPassword: senha } });
+        assert.equal(r.status, 400, senha);
+      }
+    } finally { assert.ok([200, 204].includes(await u.excluir()), 'exclusão da conta temporária'); }
   });
 });
 
@@ -77,6 +87,7 @@ describe('Sessões encerradas após trocar a senha', () => {
     assert.equal((await call('GET', '/auth/me', { token: r.data.token })).status, 200, 'token novo aceito');
     assert.equal((await call('POST', '/auth/login', { body: { email: u.email, password: 'senhaForte9' } })).status, 401);
     assert.equal((await call('POST', '/auth/login', { body: { email: u.email, password: 'outraSenha77' } })).status, 200);
+    assert.equal(await excluirConta(API, r.data.token, 'outraSenha77'), 200, 'exclusão da conta temporária');
   });
   it('conta excluída: o token deixa de valer na hora', async () => {
     const u = await novoUsuario('excluida');
@@ -165,5 +176,28 @@ describe('Cabeçalhos de segurança, CSP e CORS', () => {
     const v = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'vercel.json'), 'utf8'));
     const csp = v.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy');
     assert.equal(csp && csp.value, SITE_CSP);
+  });
+});
+
+// ---------------------------------------------------------------------
+// Folga dos limites SÓ para testes locais (LIMITES_TESTE_LOCAL): nunca pode valer fora do ambiente local.
+// ---------------------------------------------------------------------
+describe('Limites de acesso: folga de teste local não vale em produção', () => {
+  const { folgaDeTesteAtiva, maxEfetivo } = require('../src/middlewares/rateLimit');
+  const LOCAL = { LIMITES_TESTE_LOCAL: 'true', SOMENTE_BANCO_LOCAL: 'true', NODE_ENV: 'development' };
+  it('só ativa com todas as condições locais juntas', () => {
+    assert.equal(folgaDeTesteAtiva(LOCAL), true);
+    assert.equal(folgaDeTesteAtiva({ ...LOCAL, NODE_ENV: 'production' }), false, 'produção');
+    assert.equal(folgaDeTesteAtiva({ ...LOCAL, VERCEL: '1' }), false, 'Vercel');
+    assert.equal(folgaDeTesteAtiva({ ...LOCAL, SOMENTE_BANCO_LOCAL: undefined }), false, 'banco que pode ser remoto');
+    assert.equal(folgaDeTesteAtiva({ ...LOCAL, TRUST_PROXY: '1' }), false, 'IP vindo de cabeçalho (forjável)');
+    assert.equal(folgaDeTesteAtiva({ ...LOCAL, LIMITES_TESTE_LOCAL: undefined }), false, 'sem a variável');
+  });
+  it('multiplica só limites por IP, só para o próprio computador', () => {
+    assert.equal(maxEfetivo(30, true, '127.0.0.1', LOCAL), 3000);
+    assert.equal(maxEfetivo(30, true, '::ffff:127.0.0.1', LOCAL), 3000);
+    assert.equal(maxEfetivo(30, true, '203.0.113.9', LOCAL), 30, 'outro endereço continua com o limite normal');
+    assert.equal(maxEfetivo(5, false, '127.0.0.1', LOCAL), 5, 'limite por conta (senhas erradas) nunca muda');
+    assert.equal(maxEfetivo(30, true, '127.0.0.1', { ...LOCAL, NODE_ENV: 'production' }), 30);
   });
 });

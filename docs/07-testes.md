@@ -33,6 +33,8 @@ npm start          # terminal 2 (API com GEMINI_API_BASE=http://127.0.0.1:3399/v
 npm test           # terminal 3  (TEST_API_URL opcional; só aceita localhost)
 ```
 
+> **Bateria completa várias vezes seguidas (atualizado em 05/12/2026):** suba a API do terminal 2 com `SOMENTE_BANCO_LOCAL=true LIMITES_TESTE_LOCAL=true`. Isso multiplica por 100 **só os tetos por IP** (login 30/15 min, cadastro, recuperação) e **só para 127.0.0.1**; não vale em produção, no Vercel, com `TRUST_PROXY` definido ou sem a trava de banco local (teste automático em `seguranca.test.js`). Os limites **por conta** (5 senhas erradas, IA, exportação, escrita) continuam iguais; por isso os testes que mais usam esses limites (IA, Mundo TEA, Minha Rotina, Conteúdos, regra de senha) criam **contas temporárias** `@teste.local` e as excluem ao final; todas as contas criadas pelos testes são excluídas (o banco de teste não cresce). Resultado em 05/12/2026: **210/210 aprovados, 0 pulados, 5 execuções seguidas**. A CI (`.github/workflows/testes.yml`) já usa essas variáveis.
+
 ## 7.3b Atualização (23/11/2026)
 O conjunto automatizado cresceu para **80 testes em 4 arquivos** (`backend/tests/`: `api.test.js`, `dashboard.test.js`, `care.test.js`, `me.test.js`), todos aprovados em um banco de teste isolado criado com o instalador atual (`banco-completo.sql`: 19 tabelas, 393 materiais, 15 temas). Os testes novos cobrem Meu plano na conta, pessoa de confiança do Modo crise (sem enviar e-mail), Primeiros passos, preferências de leitura, Minha evolução, conquistas, Opinião e a área administrativa. Rode com `npm test` na pasta `backend` (veja o README da raiz). Os resultados das seções 7.2 e do arquivo de evidências acima são os da primeira versão e foram mantidos como registro histórico.
 
@@ -60,8 +62,9 @@ Além da API: `npm run verificar:paginas` (29 páginas × computador/tablet/celu
 - [ ] Todos os links externos do catálogo: `node scripts/verificar-links.js` + conferência manual.
 
 ## 7.5 Limitações conhecidas (transparência)
-- Não há testes automatizados para recuperação de senha, troca de papel/exclusão de usuário (backlog C62).
-- O envio de e-mail de recuperação de senha **não está implementado** (o token só é devolvido fora de produção).
+- Recuperação de senha e exclusão da própria conta têm testes automatizados (`seguranca.test.js`, `conta.test.js`); a **troca de papel** de usuário pelo admin ainda não (backlog C62).
+- O e-mail de recuperação de senha usa o Resend e só é enviado com `RESEND_API_KEY` e `MAIL_FROM` configurados; sem eles a tela avisa que o e-mail não está ativo.
+- `npm test` pode ser repetido até 10 vezes em 15 minutos: o teste "o único administrador não pode se excluir" usa a conta admin real, e a exclusão de conta tem limite de 10 tentativas em 15 min por conta (reiniciar a API local zera a contagem).
 - A qualidade das respostas da IA depende do modelo e não foi avaliada por especialista (backlog C44).
 - Não foi feita auditoria WCAG formal nem teste de usabilidade com o público-alvo (backlog).
 - As capturas de tela foram feitas em ambiente sem internet e sem chave da IA: vídeos aparecem em preto e o chat mostra "IA não configurada".

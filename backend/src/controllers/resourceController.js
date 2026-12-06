@@ -2,6 +2,7 @@ const resourceModel = require('../models/resourceModel');
 const favoriteModel = require('../models/favoriteModel');
 const historyModel = require('../models/historyModel');
 const v = require('../utils/validators');
+const Formatos = require('../../../frontend/js/biblioteca-formatos.js');
 
 // Campos aceitos em criar/editar recurso: nome na API, coluna no banco e regra de validação.
 const FIELDS = {
@@ -22,6 +23,8 @@ const FIELDS = {
   institution: { col: 'meta_institution', check: (x) => v.text(x, 'Instituição', { max: 255 }) },
   language: { col: 'meta_language', check: v.metaOneOf(v.META_LANGS, 'Idioma') },
   freeAccess: { col: 'meta_free', check: (x) => v.metaFree(x) },
+  // subformato (documentário, palestra, entrevista, e-book, guia…) — migração 014; vazio = deduzido pelo título
+  format: { col: 'meta_format', check: (x) => Formatos.validar(x) },
 };
 const DEFAULTS = { type: 'artigo', readMinutes: 5, published: 1 };
 

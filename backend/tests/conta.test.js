@@ -6,6 +6,7 @@
 // =====================================================================
 const { describe, it, before } = require('node:test');
 const assert = require('node:assert/strict');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(API + '/')) throw new Error('Recusado: os testes só rodam contra uma API local.');
@@ -96,9 +97,13 @@ describe('Exportar os próprios dados', () => {
     }
   });
   it('cada pessoa só exporta os próprios dados', async () => {
-    const r = await call('GET', '/users/me/export', { token: demo.token });
-    assert.equal(r.data.conta.email, 'demo@conecttea.local');
-    assert.ok(!r.text.includes(pessoa.email));
+    // outra conta temporária (a exportação tem limite de 10 por hora POR CONTA; a conta demo travaria ao repetir a bateria)
+    const outra = await criarContaTemporaria(API, 'exporta');
+    try {
+      const r = await call('GET', '/users/me/export', { token: outra.token });
+      assert.equal(r.data.conta.email, outra.email);
+      assert.ok(!r.text.includes(pessoa.email));
+    } finally { assert.ok([200, 204].includes(await outra.excluir()), 'exclusão da conta temporária'); }
   });
 });
 
@@ -110,6 +115,8 @@ describe('Excluir a própria conta', () => {
     assert.equal(errada.status, 401);
     assert.equal((await call('GET', '/auth/me', { token: pessoa.token })).status, 200, 'tentativas recusadas não apagam nada');
   });
+  // Precisa da conta admin real (é a única). A exclusão tem limite de 10 tentativas em 15 min POR CONTA: a bateria pode
+  // ser repetida até 10 vezes nesse intervalo; depois disso este teste recebe 429 (o limite funcionando).
   it('o único administrador não pode se excluir', async () => {
     const r = await call('DELETE', '/users/me', { token: admin.token, body: { password: 'admin123', confirm: 'EXCLUIR MINHA CONTA' } });
     assert.equal(r.status, 409);

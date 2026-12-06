@@ -156,6 +156,16 @@ function friendlyError(e, fallback) {
     }</div></div>`;
   }
 
+  // Temas da Central de Conhecimento e Situações do cotidiano que a resposta citou (o servidor só devolve o que
+  // foi entregue à IA e citado pelo título; o href vem do servidor, mas só aceitamos páginas internas conhecidas).
+  function conteudosHtml(list) {
+    const ok = (Array.isArray(list) ? list : []).filter((c) => /^(conhecimento|situacoes).html#[a-z0-9/-]+$/.test(String(c.href || '')));
+    if (!ok.length) return '';
+    return `<div class="cc-related cc-cited"><span class="cc-related-label">Do Conect TEA</span><div class="cc-related-list">${
+      ok.map((c) => `<a class="cc-rel" style="--rel-color:var(--brand)" href="${escapeHtml(c.href)}">${ICONS[c.tipo === 'situacao' ? 'compass' : 'lightbulb'] || ''}<span>${escapeHtml(c.titulo)}</span><span class="sr-only"> (${escapeHtml(c.onde || 'conteúdo do site')})</span></a>`).join('')
+    }</div></div>`;
+  }
+
   function relatedHtml(list) {
     if (!list.length) return '';
     return `<div class="cc-related"><span class="cc-related-label">Na Biblioteca</span><div class="cc-related-list">${
@@ -335,6 +345,7 @@ function friendlyError(e, fallback) {
       return `<div class="cc-row assistant">${aiAvatar}<div class="cc-col">
         <div class="cc-bubble">${linkTools(renderMarkdown(m.content))}</div>
         ${citedHtml(m.sources)}
+        ${conteudosHtml(m.conteudos)}
         ${relatedHtml(relatedFor(prevUser ? prevUser.content : '', m.content).filter((r) => !(m.sources || []).some((s) => Number(s.id) === Number(r.id))))}
         <div class="cc-tools"><button type="button" data-copy="${i}">Copiar</button><button type="button" data-regenerate="${i}">Regenerar</button>${rateHtml(m, i)}</div>
         ${reasonHtml(m, i)}
@@ -376,7 +387,7 @@ function friendlyError(e, fallback) {
       const history = messages.slice(0, index).filter((m) => m.role === 'user' || m.role === 'assistant').slice(-10, -1);
       const reply = await realAIReply(previousUser.content, history);
       if (!reply) throw new Error('A IA não respondeu.');
-      messages[index] = { ...target, content: reply, sources: [], rating: null, created_at: new Date().toISOString() };   // citados antigos não valem para a resposta nova
+      messages[index] = { ...target, content: reply, sources: [], conteudos: [], rating: null, created_at: new Date().toISOString() };   // citados antigos não valem para a resposta nova
     } catch (e) { showDemoToast?.(friendlyError(e, 'Não foi possível regenerar.'), 'error'); }
     finally { sending = false; renderMessages(); }
   }

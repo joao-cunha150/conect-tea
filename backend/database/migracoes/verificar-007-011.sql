@@ -21,7 +21,7 @@ SELECT '009',
        'messages.sources'
 UNION ALL
 SELECT '010',
-       IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resources' AND COLUMN_NAME LIKE 'meta\_%') = 6, 'SIM', 'NAO'),
+       IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'resources' AND COLUMN_NAME IN ('meta_audiences', 'meta_age', 'meta_stage', 'meta_institution', 'meta_language', 'meta_free')) = 6, 'SIM', 'NAO'),
        'as 6 colunas resources.meta_*'
 UNION ALL
 SELECT '011',

@@ -27,6 +27,25 @@ function clientIp(req) {
   return String(req.ip || req.socket?.remoteAddress || 'desconhecido');
 }
 
+// ---------- folga SÓ para a bateria de testes local ----------
+// Os testes fazem dezenas de logins e cadastros seguidos do mesmo computador (127.0.0.1), e os tetos POR IP
+// (30 logins / 15 min, 10 cadastros / hora) barravam o `npm test` completo. A folga multiplica APENAS esses tetos
+// por IP, e só vale quando TODAS as condições abaixo são verdadeiras ao mesmo tempo:
+//   LIMITES_TESTE_LOCAL=true · SOMENTE_BANCO_LOCAL=true (o servidor recusa banco que não seja local) ·
+//   NODE_ENV diferente de production · fora do Vercel · TRUST_PROXY não definido (o IP não pode ser forjado
+//   por cabeçalho) · requisição vinda do próprio computador (loopback).
+// Os limites POR CONTA (5 senhas erradas, recuperação de senha, IA, exportação…) nunca mudam.
+const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/;
+function folgaDeTesteAtiva(env = process.env) {
+  return env.LIMITES_TESTE_LOCAL === 'true' && env.SOMENTE_BANCO_LOCAL === 'true' && env.NODE_ENV !== 'production'
+    && !env.VERCEL && env.TRUST_PROXY === undefined;
+}
+const FOLGA_TESTE = 100;
+function maxEfetivo(max, porIp, ip, env = process.env) {
+  return porIp && LOOPBACK.test(ip) && folgaDeTesteAtiva(env) ? max * FOLGA_TESTE : max;
+}
+if (folgaDeTesteAtiva()) console.warn('[rate-limit] LIMITES_TESTE_LOCAL ativo: tetos por IP x100 só para 127.0.0.1 (uso exclusivo em testes locais).');
+
 function storeMode() {
   const forced = String(process.env.RATE_LIMIT_STORE || '').toLowerCase();
   if (forced === 'mysql' || forced === 'memory') return forced;
@@ -82,6 +101,7 @@ function memoryHit(store, id, windowMs, now) {
  */
 function rateLimit({ name, windowMs, max, key, message, skipSuccessful = false, withIp = true }) {
   const store = getStore(name);
+  const soPorIp = !key && withIp;   // limitador configurado só por IP (login-ip, cadastro, recuperar-ip, redefinir)
   return async function limiter(req, res, next) {
     const now = Date.now();
     const extra = key ? key(req) : null;
@@ -96,14 +116,16 @@ function rateLimit({ name, windowMs, max, key, message, skipSuccessful = false, 
     }
     if (!hit) hit = memoryHit(store, id, windowMs, now);
 
-    if (hit.hits > max) {
+    // a folga de teste só se aplica a limitadores cuja chave é SÓ o IP (sem conta/e-mail na chave)
+    const limite = maxEfetivo(max, soPorIp, clientIp(req));
+    if (hit.hits > limite) {
       hit.refund();   // tentativa barrada não "estica" a contagem
       const retry = Math.max(1, Math.ceil((hit.resetAt - now) / 1000));
       res.set('Retry-After', String(retry));
       return res.status(429).json({ error: message || 'Muitas tentativas. Aguarde um pouco e tente novamente.', retryAfterSeconds: retry });
     }
-    res.set('RateLimit-Limit', String(max));
-    res.set('RateLimit-Remaining', String(Math.max(0, max - hit.hits)));
+    res.set('RateLimit-Limit', String(limite));
+    res.set('RateLimit-Remaining', String(Math.max(0, limite - hit.hits)));
     if (skipSuccessful) res.on('finish', () => { if (res.statusCode < 400) hit.refund(); });
     next();
   };
@@ -138,4 +160,4 @@ const limiters = {
     message: 'Muitas tentativas de troca de senha. Aguarde alguns minutos e tente novamente.' }),
 };
 
-module.exports = { rateLimit, limiters, clientIp, storeMode };
+module.exports = { rateLimit, limiters, clientIp, storeMode, folgaDeTesteAtiva, maxEfetivo };

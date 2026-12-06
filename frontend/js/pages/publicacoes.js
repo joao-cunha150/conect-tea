@@ -34,6 +34,9 @@
     $('pub-resumo').textContent = total === 0
       ? (estado.scope === 'drafts' ? 'Nenhum rascunho no momento.' : estado.search ? 'Nenhum material com esse título.' : 'Você ainda não cadastrou materiais. Use "Novo material".')
       : `${total} ${total === 1 ? 'material' : 'materiais'}.`;
+    // Fase 3: lista vazia vira um estado vazio de verdade, sem a tabela só com o cabeçalho
+    const tabela = document.querySelector('.admin-wrap'); if (tabela) tabela.hidden = total === 0;
+    $('pub-resumo').classList.toggle('empty-state', total === 0);
     if (aviso) showAlert('pub-alert', 'success', aviso);
     $('pub-pag').textContent = `Página ${estado.page} de ${dados.pages}`;
     $('pub-ant').disabled = estado.page <= 1; $('pub-prox').disabled = estado.page >= dados.pages;

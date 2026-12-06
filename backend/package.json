@@ -9,7 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "ai": "node ai-server.js",
-    "test": "node --test --test-concurrency=1 tests/api.test.js tests/dashboard.test.js tests/care.test.js tests/me.test.js tests/seguranca.test.js tests/ia.test.js tests/conta.test.js tests/v2.test.js tests/producao.test.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js tests/dashboard.test.js tests/care.test.js tests/me.test.js tests/seguranca.test.js tests/ia.test.js tests/conta.test.js tests/v2.test.js tests/producao.test.js tests/mundo.test.js tests/rotina.test.js tests/conteudos.test.js",
     "gemini:simulado": "node tests/support/gemini-simulado.js",
     "db:gerar": "node database/gerar-banco-completo.js",
     "db:collation": "node database/migracoes/verificar-collation.js"

@@ -48,6 +48,11 @@ Faça **backup** primeiro (DBeaver: botão direito no banco → *Ferramentas →
 | **`009-materiais-citados-ia.sql`** | **todos os bancos anteriores a 12/2026 (fase 2.0)**: guarda quais materiais da Biblioteca cada resposta da IA citou, para mostrá-los como links |
 | **`010-metadados-biblioteca.sql`** | **todos os bancos anteriores a 12/2026 (fase 2.0)**: metadados dos filtros da Biblioteca no banco, editáveis no formulário de material |
 | **`011-avaliacao-respostas-ia.sql`** | **todos os bancos anteriores a 12/2026 (fase 2.0)**: avaliação 👍/👎 das respostas da Conect IA (sem texto das conversas) |
+| **`012-mundo-tea.sql`** | **todos os bancos anteriores à versão com Mundo TEA**: tabela `mundo_tea_progress` (pontos, medalhas e histórico de atividades) |
+| **`013-minha-rotina.sql`** | **todos os bancos anteriores à versão com Minha Rotina**: tabelas `routines` e `routine_steps` |
+| **`014-fase2-conteudos-comunicador.sql`** | **todos os bancos anteriores à Fase 2**: `user_content` (favoritos/progresso de temas e situações), `communicator_cards`, `communicator_prefs` e a coluna `resources.meta_format` |
+
+> **Migrações 012 a 014:** só ACRESCENTAM tabelas e uma coluna opcional (não alteram nem apagam linhas) e podem ser rodadas de novo sem efeito. Antes delas o site abre normalmente; só não salva o progresso dessas páginas (as rotas respondem `503` com mensagem clara). Confira antes e depois com o verificador **somente leitura** `backend/database/migracoes/verificar-012-014.sql`. Faça backup antes; cada uma tem um script `-desfazer.sql`.
 
 > **Roteiro passo a passo das migrações 007 a 011** (backup, verificação só de leitura com `verificar-007-011.sql`, aplicação em ordem, conferência e como voltar): `backend/database/README.md`, seção "Roteiro". Testado num banco isolado no estado da `main` anterior: dados idênticos depois de aplicar, reaplicar e desfazer; e com a API **no ar** os recursos novos ligaram sozinhos em cerca de 1 minuto, sem reiniciar.
 
@@ -85,7 +90,7 @@ Se o banco foi carregado com a versão antiga que criava `admin@conecttea.local 
 
 **Como cadastrar `DB_SSL_CA` (Aiven):** abra o `ca.pem` baixado em um editor de texto, copie **todo** o conteúdo — da linha `-----BEGIN CERTIFICATE-----` até `-----END CERTIFICATE-----`, inclusive — e cole como valor da variável. O Vercel aceita o texto com várias linhas; se preferir uma linha só, troque cada quebra de linha por `\n` (a API converte de volta). Não cole o certificado em nenhum arquivo do repositório. Para testar localmente contra o Aiven, basta deixar o `ca.pem` em `backend/ca.pem` (ignorado pelo Git) ou usar a mesma variável no `backend/.env`.
 
-Não defina no Vercel: `ALLOW_DEV_RESET_TOKEN`, `GEMINI_API_BASE`, `RESEND_API_URL`, `SOMENTE_BANCO_LOCAL`, `DB_SSL_INSECURE` (são só para testes locais; as três primeiras o servidor **ignora em produção** — `NODE_ENV=production` ou Vercel —, e a última desligaria a verificação do certificado).
+Não defina no Vercel: `ALLOW_DEV_RESET_TOKEN`, `GEMINI_API_BASE`, `RESEND_API_URL`, `SOMENTE_BANCO_LOCAL`, `DB_SSL_INSECURE`, `LIMITES_TESTE_LOCAL` (são só para testes locais; as três primeiras o servidor **ignora em produção** — `NODE_ENV=production` ou Vercel —, e a última desligaria a verificação do certificado).
 `ALLOWED_ORIGINS` só é necessário se o site ficar em outro domínio que a API.
 
 4. **Deploy.** Se mudar variáveis depois, faça **Redeploy** (variáveis novas só valem para deploys feitos depois delas).

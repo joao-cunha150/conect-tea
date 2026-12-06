@@ -5,6 +5,7 @@ const { geminiChat, toHttpError } = require('../services/aiService');
 const v = require('../utils/validators');
 const { idsCitados, anexarMateriais } = require('../services/citacoes');
 const aiRatingModel = require('../models/aiRatingModel');
+const Conteudo = require('../services/conteudoContexto');
 
 // Junta a avaliação (👍/👎) desta pessoa a cada resposta da IA. ratingsAvailable = false antes da migração 011
 // (o chat então não mostra os botões). Falha ao ler as avaliações nunca impede de mostrar a conversa.
@@ -69,16 +70,19 @@ async function sendMessage(req, res, next) {
     const userMsgId = await messageModel.add(conversation.id, 'user', content.trim());
     const history = await messageModel.listByConversation(conversation.id);
     let aiReply, resources = [];
+    // temas e situações do próprio Conect TEA que combinam com a pergunta (base para a resposta; só estes podem virar link)
+    const conteudos = Conteudo.sugerir(content);
     try {
       // materiais REAIS da Biblioteca que combinam com a pergunta (a IA só pode citar estes)
       resources = await resourceModel.suggestForText(content, 4).catch(() => []);
-      aiReply = await geminiChat(history.map((m) => ({ role: m.role, content: m.content })), { resources });
+      aiReply = await geminiChat(history.map((m) => ({ role: m.role, content: m.content })), { resources, conteudos });
     } catch (aiErr) {
       // Falha honesta: nada de resposta pronta. Remove a pergunta recém-salva para o usuário poder reenviar sem duplicar.
       await messageModel.remove(userMsgId, conversation.id).catch(() => {});
       throw toHttpError(aiErr);
     }
-    const citados = idsCitados(aiReply, resources);   // só os materiais que a resposta citou pelo título viram links
+    // só o que foi entregue à IA E citado pelo título na resposta vira link
+    const citados = [...idsCitados(aiReply, resources), ...Conteudo.citados(aiReply, conteudos)];
     const respostaId = await messageModel.add(conversation.id, 'assistant', aiReply, citados);
     await conversationModel.touch(conversation.id);
 
@@ -103,11 +107,12 @@ async function regenerateMessage(req, res, next) {
     const lastUser = [...before].reverse().find((m) => m.role === 'user');
     if (!lastUser) return res.status(400).json({ error: 'Não há pergunta para responder de novo.' });
     let reply, resources = [];
+    const conteudos = Conteudo.sugerir(lastUser.content);
     try {
       resources = await resourceModel.suggestForText(lastUser.content, 4).catch(() => []);
-      reply = await geminiChat(before.map((m) => ({ role: m.role, content: m.content })), { resources });
+      reply = await geminiChat(before.map((m) => ({ role: m.role, content: m.content })), { resources, conteudos });
     } catch (aiErr) { throw toHttpError(aiErr); }   // falhou: a resposta anterior continua salva, intacta
-    const citados = idsCitados(reply, resources);
+    const citados = [...idsCitados(reply, resources), ...Conteudo.citados(reply, conteudos)];
     await messageModel.updateContent(all[index].id, conversation.id, reply, citados);
     await aiRatingModel.clearForMessage(all[index].id);   // a nota antiga era sobre o texto que acabou de ser trocado
     await conversationModel.touch(conversation.id);
@@ -132,7 +137,7 @@ async function rateMessage(req, res, next) {
     if (!conversation) return res.status(404).json({ error: 'Conversa não encontrada.' });
     const msg = (await messageModel.listByConversation(conversation.id)).find((m) => Number(m.id) === Number(req.params.messageId));
     if (!msg || msg.role !== 'assistant') return res.status(404).json({ error: 'Resposta não encontrada.' });
-    const cited = String(msg.sources || '').split(',').filter((x) => /^\d+$/.test(x)).length;
+    const cited = String(msg.sources || '').split(',').filter((x) => /^\d+$|^[ks]:/.test(x)).length;
     const gravou = await aiRatingModel.set(req.user.id, msg.id, { rating: valor || 0, reason, cited });
     if (!gravou) return res.status(503).json({ error: 'A avaliação das respostas ainda não está disponível neste servidor.' });
     res.json({ messageId: Number(msg.id), rating: valor ? { rating: valor, reason } : null });

@@ -8,7 +8,8 @@
 //   · admin         → nunca faz atividades: serve para conferir que o progresso de uma conta não aparece em outra
 // Use SEMPRE um banco de teste.
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 const MundoTEA = require('../../frontend/js/mundo-tea-dados.js');
 
@@ -33,13 +34,15 @@ const temMedalha = (p, id) => p.medalhas.find((m) => m.id === id).conquistada;
 
 let demo, pro, admin, inicioDemo, inicioAdmin, inicioPro, enviados = 0;
 before(async () => {
-  demo = await login('demo@conecttea.local', '123456'); pro = await login('profissional@conecttea.local', '123456'); admin = await login('admin@conecttea.local', 'admin123');
+  // conta temporária no lugar da demo: o teste conclui todas as atividades e gasta o limite de gravações POR CONTA
+  demo = await criarContaTemporaria(API, 'mundo'); pro = await criarContaTemporaria(API, 'mundo-outra'); admin = await login('admin@conecttea.local', 'admin123');
   assert.ok(demo.token && pro.token && admin.token, 'contas de teste ausentes: rode database/banco-completo.sql');
   const probe = await call('GET', '/mundo/progresso', { token: demo.token });
   assert.equal(probe.status, 200);
   assert.ok(probe.data.persisted, 'tabela ausente: aplique database/migracoes/012-mundo-tea.sql (ou use banco-completo.sql)');
   inicioDemo = probe.data; inicioAdmin = await progresso(admin.token); inicioPro = await progresso(pro.token);
 });
+after(async () => { for (const c of [demo, pro]) if (c && c.excluir) await c.excluir(); });
 
 describe('Mundo TEA — acesso', () => {
   it('exige login (401)', async () => {
@@ -153,7 +156,11 @@ describe('Mundo TEA — conquistas, histórico e privacidade', () => {
     assert.equal(r.status, 200);
     assert.ok(Array.isArray(r.data.mundo_tea_atividades)); assert.ok(r.data.mundo_tea_atividades.length >= enviados);
     assert.ok(r.data.mundo_tea_atividades.every((x) => !('user_id' in x) && !('id' in x) && x.kind && x.ref));
-    const e = await call('GET', '/users/me/export', { token: admin.token });
-    assert.equal(e.data.mundo_tea_atividades.length, inicioAdmin.historico.length);
+    // outra conta (temporária, sem atividades): a exportação tem limite de 10 por hora POR CONTA, e a conta admin travaria ao repetir a bateria
+    const outra = await criarContaTemporaria(API, 'mundo-exporta');
+    try {
+      const e = await call('GET', '/users/me/export', { token: outra.token });
+      assert.equal(e.status, 200); assert.equal(e.data.mundo_tea_atividades.length, 0);
+    } finally { assert.ok([200, 204].includes(await outra.excluir()), 'exclusão da conta temporária'); }
   });
 });

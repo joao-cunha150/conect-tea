@@ -10,7 +10,7 @@
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "ai": "node backend/ai-server.js",
-    "test": "node --test --test-concurrency=1 backend/tests/api.test.js backend/tests/dashboard.test.js backend/tests/care.test.js backend/tests/me.test.js backend/tests/seguranca.test.js backend/tests/ia.test.js backend/tests/conta.test.js backend/tests/v2.test.js backend/tests/producao.test.js backend/tests/mundo.test.js backend/tests/rotina.test.js",
+    "test": "node --test --test-concurrency=1 backend/tests/api.test.js backend/tests/dashboard.test.js backend/tests/care.test.js backend/tests/me.test.js backend/tests/seguranca.test.js backend/tests/ia.test.js backend/tests/conta.test.js backend/tests/v2.test.js backend/tests/producao.test.js backend/tests/mundo.test.js backend/tests/rotina.test.js backend/tests/conteudos.test.js",
     "gemini:simulado": "node backend/tests/support/gemini-simulado.js",
     "verificar:paginas": "node backend/scripts/verificar-paginas.js",
     "testar:fluxos": "node backend/scripts/testar-fluxos-navegador.js",

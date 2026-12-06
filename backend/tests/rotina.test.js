@@ -8,6 +8,7 @@
 // Tudo que o teste cria é apagado no fim, então ele pode ser repetido.
 // =====================================================================
 const { describe, it, before, after } = require('node:test');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 const MinhaRotina = require('../../frontend/js/rotina-dados.js');
 
@@ -68,13 +69,13 @@ describe('Minha Rotina — regras de validação (rotina-dados.js)', () => {
 
 // ---------- API ----------
 describe('Minha Rotina — API /api/rotinas', () => {
-  let demo, pro;
+  let demo, pro, contaTemp, contaTemp2; // demo = token de uma conta TEMPORÁRIA (não altera a conta demo nem gasta os limites dela)
   const criadas = []; // [token, id] para apagar no fim
   const nova = async (token, body) => { const r = await call('POST', '/rotinas', { token, body }); if (r.status === 201) criadas.push([token, r.data.id]); return r; };
 
   before(async () => {
-    demo = (await login('demo@conecttea.local', '123456')).token;
-    pro = (await login('profissional@conecttea.local', '123456')).token;
+    contaTemp = await criarContaTemporaria(API, 'rotina'); demo = contaTemp.token;
+    contaTemp2 = await criarContaTemporaria(API, 'rotina-outra'); pro = contaTemp2.token; // 'outra conta' também temporária
     assert.ok(demo && pro, 'contas de teste ausentes: rode database/banco-completo.sql');
     const st = await call('GET', '/rotinas/status', { token: demo });
     assert.equal(st.status, 200);
@@ -83,13 +84,15 @@ describe('Minha Rotina — API /api/rotinas', () => {
   // Limpeza: apaga tudo que o teste criou. Se o limite de alterações por minuto da conta for atingido (429, por exemplo
   // ao repetir o teste logo em seguida), espera a janela do limite e tenta de novo, para não deixar sobras no banco.
   after(async () => {
-    for (const [token, id] of criadas) {
+    for (const [token, id] of criadas.filter(([t]) => t !== demo && t !== pro)) {
       for (let tentativa = 0; tentativa < 3; tentativa++) {
         const r = await call('DELETE', `/rotinas/${id}`, { token });
         if (r.status !== 429) { assert.ok([204, 404].includes(r.status), `limpeza da rotina ${id}: HTTP ${r.status}`); break; }
         await new Promise((ok) => setTimeout(ok, 61000));
       }
     }
+    // as rotinas da conta temporária saem junto com ela (exclusão em cascata)
+    for (const c of [contaTemp, contaTemp2]) if (c) assert.ok([200, 204].includes(await c.excluir()), 'exclusão da conta temporária');
   });
 
   it('exige login em todas as rotas', async () => {

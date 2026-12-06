@@ -21,6 +21,8 @@ const crisisRoutes = require('./src/routes/crisisRoutes');
 const meRoutes = require('./src/routes/meRoutes');
 const mundoRoutes = require('./src/routes/mundoRoutes');
 const rotinaRoutes = require('./src/routes/rotinaRoutes');
+const conteudoRoutes = require('./src/routes/conteudoRoutes');
+const comunicadorRoutes = require('./src/routes/comunicadorRoutes');
 
 const app = express();
 
@@ -75,6 +77,8 @@ app.use('/api/crisis', crisisRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/mundo', mundoRoutes);
 app.use('/api/rotinas', rotinaRoutes);
+app.use('/api/conteudos', conteudoRoutes);
+app.use('/api/comunicador', comunicadorRoutes);
 
 
 app.use('/api', notFound);

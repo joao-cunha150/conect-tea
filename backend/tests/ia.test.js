@@ -5,7 +5,8 @@
 //   2) API iniciada com  GEMINI_API_BASE=http://127.0.0.1:3399/v1beta  GEMINI_API_KEY=chave-de-teste
 // Sem o simulador, a suíte é ignorada (não chama o Google de verdade).
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
@@ -25,7 +26,8 @@ const sim = {
 let demo, outro, simuladorAtivo = false, apiUsaSimulador = false;
 before(async () => {
   try { simuladorAtivo = (await fetch(SIM + '/_simulador/requisicoes')).ok; } catch (_) { simuladorAtivo = false; }
-  demo = (await call('POST', '/auth/login', { body: { email: 'demo@conecttea.local', password: '123456' } })).data;
+  // conta temporária no lugar da demo: as mensagens contam no limite POR CONTA da IA (15 por minuto), que continua valendo
+  demo = await criarContaTemporaria(API, 'ia');
   outro = (await call('POST', '/auth/login', { body: { email: 'profissional@conecttea.local', password: '123456' } })).data;
   if (simuladorAtivo) {
     await sim.limpar();
@@ -33,6 +35,7 @@ before(async () => {
     apiUsaSimulador = !!h.configured;
   }
 });
+after(async () => { if (demo && demo.excluir) await demo.excluir(); });
 const precisa = (t) => { if (!simuladorAtivo || !apiUsaSimulador) { t.skip('Gemini simulado não está ativo para esta API'); return false; } return true; };
 
 describe('Conect IA com o Gemini simulado', () => {

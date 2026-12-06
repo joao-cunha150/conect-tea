@@ -8,6 +8,7 @@
 // =====================================================================
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
 const SIM = process.env.GEMINI_SIMULADO_URL || 'http://127.0.0.1:3399';
@@ -22,7 +23,9 @@ let demo, admin, pro;
 const criados = { recursos: [], temas: [], conversas: [] };
 
 before(async () => {
-  demo = await login('demo@conecttea.local', '123456');
+  // 'demo' aqui é uma conta comum TEMPORÁRIA: IA (15/min) e exportação (10/h) têm limite POR CONTA, e usar a conta de
+  // demonstração faria a bateria falhar ao ser repetida. Ela é excluída no fim.
+  demo = await criarContaTemporaria(API, 'v2');
   admin = await login('admin@conecttea.local', 'admin123');
   pro = await login('profissional@conecttea.local', '123456');
   assert.ok(demo.token && admin.token && pro.token, 'contas de teste ausentes: rode database/banco-completo.sql');
@@ -32,6 +35,7 @@ after(async () => {
   for (const id of criados.recursos) await call('DELETE', `/resources/${id}`, { token: admin.token });
   for (const id of criados.temas) await call('DELETE', `/categories/${id}`, { token: admin.token });
   for (const id of criados.conversas) await call('DELETE', `/chat/conversations/${id}`, { token: demo.token });
+  if (demo && demo.excluir) assert.ok([200, 204].includes(await demo.excluir()), 'exclusão da conta temporária');
 });
 
 describe('1) Metadados da Biblioteca no banco', () => {

@@ -163,3 +163,13 @@
 :root[data-comfort='minimal'] .ct-art { background-image: none; }
 :root[data-comfort='minimal'] .ct-sos { background: color-mix(in srgb, var(--c) 8%, var(--ct-surface)); }
 @media (prefers-reduced-motion: reduce) { .ct-card, .ct-art svg { transition: none !important; } .ct-card:hover, .ct-card:hover .ct-art svg { transform: none !important; } }
+
+/* Fase 3 — cabeçalho no mesmo sistema das outras páginas: faixa do módulo "rotina", olho com ponto, números em cartões */
+.ct-head { position: relative; isolation: isolate; overflow: hidden; align-items: center; padding: 36px 40px; border-radius: var(--r-xl);
+  background: linear-gradient(135deg, var(--mod-soft) 0%, color-mix(in srgb, var(--mod-soft) 35%, var(--surface)) 100%); border: 1px solid color-mix(in srgb, var(--mod) 14%, var(--border)); }
+.ct-eyebrow { font: 650 12px var(--font); letter-spacing: .08em; color: var(--mod-text); }
+.ct-eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: var(--mod); opacity: 1; }
+.ct-head h1 { font-weight: 700; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.06; }
+.ct-stat { background: var(--surface); border: 0; box-shadow: var(--sh-1); }
+@media (max-width: 860px) { .ct-head { padding: 26px 20px; border-radius: 24px; } }
+:root[data-comfort='minimal'] .ct-head, html.high-contrast .ct-head { background: var(--surface); }

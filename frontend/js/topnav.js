@@ -7,7 +7,10 @@ function renderTopNav(user, activePage) {
 
   // Página atual: vem do parâmetro; se a página não informou (Favoritos, Histórico, Meu plano), deduz pelo endereço.
   const file = (location.pathname.split('/').pop() || '').replace('.html', '');
-  const current = activePage || (file.startsWith('configuracoes') ? 'configuracoes' : file);
+  // Apelidos antigos de página (meu-plano.js chama com 'plano'): normaliza para o nome do arquivo, que é o que o menu compara.
+  const APELIDOS = { plano: 'meu-plano' };
+  const current0 = activePage || (file.startsWith('configuracoes') ? 'configuracoes' : file);
+  const current = APELIDOS[current0] || current0;
   const cls = (key) => (current === key ? 'active' : '');
   const isTools = file === 'configuracoes-ferramentas' || file === 'ferramentas' || file === 'simulador';
   document.body.classList.add('has-shell');
@@ -44,32 +47,41 @@ function renderTopNav(user, activePage) {
         <a href="painel.html" class="sb-brand" aria-label="Conect TEA, ir para o Início">${ConectBrand.lockup()}</a>
         <button class="sb-collapse" id="sb-collapse" type="button" aria-label="Recolher o menu lateral" aria-pressed="false">${ICONS.chevronLeft || '‹'}</button>
       </div>
-      <nav aria-label="Navegação principal">
+      <nav class="sb-nav" aria-label="Navegação principal">
         <div class="sb-group">
-          <span>Principal</span>
           <a href="painel.html" class="sb-link ${cls('painel')}" data-tip="Início">${ICONS.home || ICONS.compass}<span>Início</span></a>
           <a href="explorar.html" class="sb-link ${cls('explorar')}" data-tip="Explorar">${ICONS.compass || ICONS.search}<span>Explorar</span></a>
+          <a href="chat.html" class="sb-link ${cls('chat')}" data-tip="Conect IA">${ICONS.messageCircle}<span>Conect IA</span><em class="sb-n" data-count="chat" hidden></em></a>
           <a href="biblioteca.html" class="sb-link ${cls('biblioteca')}" data-tip="Biblioteca">${ICONS.bookOpen}<span>Biblioteca</span><em class="sb-n" data-count="biblioteca"${totalBiblioteca ? ` aria-label="${totalBiblioteca} materiais"` : ' hidden'}>${totalBiblioteca || ''}</em></a>
-          <a href="chat.html" class="sb-link ${cls('chat')}" data-tip="Chat com IA">${ICONS.messageCircle}<span>Chat com IA</span><em class="sb-n" data-count="chat" hidden></em></a>
-          <a href="mundo-tea.html" class="sb-link ${cls('mundo-tea')}" data-tip="Mundo TEA">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
         </div>
-        <div class="sb-group">
-          <span>Meu espaço</span>
-          <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+        <details class="sb-group" data-grupo="aprender">
+          <summary>Aprender${ICONS.chevronDown}</summary>
+          <a href="conhecimento.html" class="sb-link ${cls('conhecimento')}" data-tip="Central de Conhecimento">${ICONS.lightbulb}<span>Central de Conhecimento</span></a>
+          <a href="situacoes.html" class="sb-link ${cls('situacoes')}" data-tip="Situações do cotidiano">${ICONS.puzzlePiece || ICONS.compass}<span>Situações do cotidiano</span></a>
+          <a href="familias-educadores.html" class="sb-link ${cls('familias-educadores')}" data-tip="Famílias e Educadores">${ICONS.users}<span>Famílias e Educadores</span></a>
+          <a href="mundo-tea.html" class="sb-link ${cls('mundo-tea')}" data-tip="Mundo TEA">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
+        </details>
+        <details class="sb-group" data-grupo="dia">
+          <summary>Dia a dia${ICONS.chevronDown}</summary>
           <a href="minha-rotina.html" class="sb-link ${cls('minha-rotina')}" data-tip="Minha Rotina">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
+          <a href="comunicador.html" class="sb-link ${cls('comunicador')}" data-tip="Comunicador visual">${ICONS.volumeUp || ICONS.messageSquare}<span>Comunicador visual</span></a>
+          <a href="ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+        </details>
+        <details class="sb-group" data-grupo="meu">
+          <summary>Meu espaço${ICONS.chevronDown}</summary>
           <a href="evolucao.html" class="sb-link ${cls('evolucao')}" data-tip="Minha evolução">${ICONS.trendingUp || ICONS.target}<span>Minha evolução</span></a>
           <a href="favoritos.html" class="sb-link ${cls('favoritos')}" data-tip="Favoritos">${ICONS.heart}<span>Favoritos</span><em class="sb-n" data-count="favoritos" hidden></em></a>
           <a href="historico.html" class="sb-link ${cls('historico')}" data-tip="Histórico">${ICONS.history}<span>Histórico</span></a>
-          <a href="ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
-        </div>
-        <div class="sb-group">
-          <span>Conta</span>
+        </details>
+        <details class="sb-group" data-grupo="conta">
+          <summary>Conta e ajuda${ICONS.chevronDown}</summary>
           <a href="configuracoes-perfil.html" class="sb-link ${current === 'configuracoes' && !isTools ? 'active' : ''}" data-tip="Configurações">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
           <a href="ajuda.html" class="sb-link ${cls('ajuda')}" data-tip="Central de ajuda">${ICONS.helpCircle || ICONS.lightbulb}<span>Central de ajuda</span></a>
           <a href="opiniao.html" class="sb-link ${cls('opiniao')}" data-tip="Opinião">${ICONS.messageSquare}<span>Opinião</span></a>
           ${['admin', 'professional'].includes(user.role) ? `<a href="publicacoes.html" class="sb-link ${cls('publicacoes')}" data-tip="Minhas publicações">${ICONS.pencil}<span>Minhas publicações</span></a>` : ''}
           ${user.role === 'admin' ? `<a href="admin.html" class="sb-link ${cls('admin')}" data-tip="Administração">${ICONS.shield}<span>Administração</span></a>` : ''}
-        </div>
+        </details>
       </nav>
       <div class="sb-foot">
         <button class="sb-crisis" id="btn-crisis-sb" type="button" data-tip="Modo crise">${ICONS.lifebuoy}<span>Modo crise</span></button>
@@ -77,7 +89,7 @@ function renderTopNav(user, activePage) {
           <span class="topnav-avatar">${avatarInnerHtml(user)}</span>
           <div><strong>${escapeHtml(user.name)}</strong><small>${escapeHtml(user.email)}</small></div>
         </a>
-        <p class="sb-note">Conteúdo educativo. Não substitui avaliação, diagnóstico ou atendimento profissional.</p>
+        <p class="sb-note">Conteúdo educativo: não substitui atendimento profissional.</p>
       </div>
     </aside>
     <header class="tb">
@@ -121,12 +133,21 @@ function renderTopNav(user, activePage) {
       <div class="mb-scrim" data-sheet-close></div>
       <div class="mb-card"><span class="mb-grab" aria-hidden="true"></span>
         <div class="mb-grid">
+          <p class="mb-sec">Aprender</p>
+          <a href="conhecimento.html" class="${cls('conhecimento')}">${ICONS.lightbulb}<span>Conhecimento</span></a>
+          <a href="situacoes.html" class="${cls('situacoes')}">${ICONS.puzzlePiece || ICONS.compass}<span>Situações</span></a>
+          <a href="familias-educadores.html" class="${cls('familias-educadores')}">${ICONS.users}<span>Famílias e Educadores</span></a>
           <a href="mundo-tea.html" class="${cls('mundo-tea')}">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
-          <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <p class="mb-sec">Dia a dia</p>
           <a href="minha-rotina.html" class="${cls('minha-rotina')}">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
+          <a href="comunicador.html" class="${cls('comunicador')}">${ICONS.volumeUp || ICONS.messageSquare}<span>Comunicador</span></a>
+          <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
+          <p class="mb-sec">Meu espaço</p>
           <a href="favoritos.html" class="${cls('favoritos')}">${ICONS.heart}<span>Favoritos</span></a>
           <a href="historico.html" class="${cls('historico')}">${ICONS.history}<span>Histórico</span></a>
-          <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
+          <a href="evolucao.html" class="${cls('evolucao')}">${ICONS.trendingUp || ICONS.target}<span>Minha evolução</span></a>
+          <p class="mb-sec">Conta</p>
           <a href="configuracoes-perfil.html" class="${current === 'configuracoes' && !isTools ? 'active' : ''}">${ICONS.settings || ICONS.target}<span>Configurações</span></a>
           ${['admin', 'professional'].includes(user.role) ? `<a href="publicacoes.html" class="${cls('publicacoes')}">${ICONS.pencil}<span>Minhas publicações</span></a>` : ''}
           ${user.role === 'admin' ? `<a href="admin.html" class="${cls('admin')}">${ICONS.shield}<span>Administração</span></a>` : ''}
@@ -135,6 +156,30 @@ function renderTopNav(user, activePage) {
         <button type="button" class="mb-close" data-sheet-close>Fechar</button>
       </div>
     </div>`;
+
+  // ----- identidade visual: cor e ilustração do módulo da página (css/identidade.css, body[data-modulo]) -----
+  const MODULOS = { biblioteca: 'saber', conhecimento: 'saber', artigo: 'saber', explorar: 'saber', situacoes: 'cotidiano', 'familias-educadores': 'cotidiano',
+    comunicador: 'comunica', chat: 'comunica', 'mundo-tea': 'brincar', simulador: 'brincar', 'minha-rotina': 'rotina', 'meu-plano': 'rotina', evolucao: 'rotina' };
+  if (!document.body.dataset.modulo) { const m = isTools ? 'rotina' : MODULOS[current]; if (m) document.body.dataset.modulo = m; }
+  const marcarRolagem = () => document.body.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', marcarRolagem, { passive: true }); marcarRolagem();
+
+  // ----- grupos do menu lateral: lembra o que a pessoa abriu/fechou; o grupo da página atual sempre abre -----
+  const GR_KEY = 'conectTea:sbGrupos';
+  let grupos = {}; try { grupos = JSON.parse(localStorage.getItem(GR_KEY) || '{}') || {}; } catch (_) { grupos = {}; }
+  const ABERTOS_PADRAO = { aprender: true, dia: true, meu: false, conta: false };
+  const railAgora = () => document.documentElement.getAttribute('data-sb') === 'rail';
+  document.querySelectorAll('.sb details.sb-group').forEach((d) => {
+    const g = d.dataset.grupo;
+    d.open = railAgora() || !!d.querySelector('.sb-link.active') || (g in grupos ? grupos[g] : ABERTOS_PADRAO[g]);
+    d.addEventListener('toggle', () => {
+      if (railAgora()) return;
+      grupos[g] = d.open; try { localStorage.setItem(GR_KEY, JSON.stringify(grupos)); } catch (_) { /* só nesta página */ }
+    });
+  });
+  const gruposNoTrilho = () => document.querySelectorAll('.sb details.sb-group').forEach((d) => {
+    if (railAgora()) d.open = true; else d.open = !!d.querySelector('.sb-link.active') || (d.dataset.grupo in grupos ? grupos[d.dataset.grupo] : ABERTOS_PADRAO[d.dataset.grupo]);
+  });
 
   // ----- menu lateral: recolher/expandir e dicas no modo trilho -----
   const sbBtn = document.getElementById('sb-collapse');
@@ -145,6 +190,7 @@ function renderTopNav(user, activePage) {
     sbBtn.innerHTML = rail ? (ICONS.chevronRight || '›') : (ICONS.chevronLeft || '‹');
     document.querySelectorAll('.sb [data-tip]').forEach((a) => { rail ? a.setAttribute('aria-label', a.dataset.tip) : a.removeAttribute('aria-label'); });
     const me = document.querySelector('.sb-user'); if (me) me.setAttribute('aria-label', `Meu perfil: ${user.name}`);
+    gruposNoTrilho();
   };
   let sbRz; window.addEventListener('resize', () => { clearTimeout(sbRz); sbRz = setTimeout(() => { const want = sbGet(); if (document.documentElement.getAttribute('data-sb') !== want) { document.documentElement.setAttribute('data-sb', want); sbSync(); } }, 150); });
   sbBtn.onclick = () => { sbSet(document.documentElement.getAttribute('data-sb') === 'rail' ? 'open' : 'rail'); sbSync(); hideTip(); };
@@ -210,6 +256,10 @@ function renderTopNav(user, activePage) {
           ['Simulador de situações sociais','Pratique conversas do dia a dia, sem certo ou errado','simulador.html',ICONS.users],
           ['Mundo TEA','Desafios do cotidiano, histórias interativas, personagens e conquistas','mundo-tea.html',ICONS.globe || ICONS.star],
           ['Minha Rotina','Rotina visual: atividades do dia em cartões, com horário, ícone e progresso','minha-rotina.html',ICONS.calendarClock || ICONS.clock],
+          ['Central de Conhecimento','15 temas sobre autismo em linguagem simples, com fontes confiáveis','conhecimento.html',ICONS.lightbulb],
+          ['Situações do cotidiano','Como agir com respeito: sobrecarga, escola, festas, consultas e mais','situacoes.html',ICONS.puzzlePiece || ICONS.compass],
+          ['Famílias e Educadores','Orientações para apoiar sem tirar a autonomia, inclusão na escola e perguntas frequentes','familias-educadores.html',ICONS.users],
+          ['Comunicador visual','Monte mensagens com cartões, ouça em voz alta e crie seus cartões','comunicador.html',ICONS.volumeUp || ICONS.messageSquare],
           ['Central de ferramentas','Respiração, foco, checklist, agenda e simulador','ferramentas.html',ICONS.timer || ICONS.wind],
           ['Explorar','Descubra conteúdos, ferramentas e jornadas','explorar.html',ICONS.compass || ICONS.search],
           ['Respiração guiada','Ferramenta de regulação','configuracoes-ferramentas.html?modo=respiracao',ICONS.wind],
@@ -220,12 +270,32 @@ function renderTopNav(user, activePage) {
           ['Cartões de comunicação','Frases para mostrar ou falar em voz alta','configuracoes-ferramentas.html?modo=comunicacao',ICONS.messageCircle],
           ['Agora e depois','Uma etapa de cada vez, na sua ordem','configuracoes-ferramentas.html?modo=agora',ICONS.clock],
           ['Modo foco','Disco de tempo para se concentrar','configuracoes-ferramentas.html?modo=foco',ICONS.timer],
-        ].filter(x => (x[0]+' '+x[1]).toLowerCase().includes(q.toLowerCase()));
+        ].filter(x => foldQ(x[0]+' '+x[1]).includes(foldQ(q)));
+        // temas da Central de Conhecimento e Situações do cotidiano (arquivos carregados só quando a busca é usada)
+        await carregarConteudosBusca();
+        const conteudos = [
+          ...(window.ConectConhecimento ? ConectConhecimento.buscar(q).slice(0, 4).map((t) => [t.titulo, t.resumo, 'conhecimento.html#tema/' + t.id, ICONS.lightbulb, 'tema']) : []),
+          ...(window.ConectSituacoes ? ConectSituacoes.buscar(q).slice(0, 4).map((s) => [s.titulo, s.resumo, 'situacoes.html#' + s.id, ICONS.puzzlePiece || ICONS.compass, 'situação']) : []),
+        ];
+        const conteudoHtml = conteudos.map(t => `<a class="global-result" href="${t[2]}"><span class="result-icon">${t[3]}</span><span><strong>${escapeHtml(t[0])}</strong><small>${escapeHtml(t[1])}</small></span><span class="result-kind">${t[4]}</span></a>`).join('');
         const resourceHtml = (data.resources || []).slice(0,8).map(r => `<a class="global-result" href="artigo.html?id=${r.id}"><span class="result-icon">${ICONS.bookOpen}</span><span><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.summary || 'Recurso da Biblioteca')}</small></span><span class="result-kind">${escapeHtml(r.type || 'recurso')}</span></a>`).join('');
         const pageHtml = pages.map(t => `<a class="global-result" href="${t[2]}"><span class="result-icon">${t[3]}</span><span><strong>${t[0]}</strong><small>${t[1]}</small></span><span class="result-kind">atalho</span></a>`).join('');
-        results.innerHTML = resourceHtml + pageHtml || '<div class="search-empty">Nenhum resultado encontrado.</div>';
+        if (input.value.trim() !== q) return;   // a pessoa já digitou outra coisa
+        results.innerHTML = conteudoHtml + resourceHtml + pageHtml || '<div class="search-empty">Nenhum resultado encontrado.</div>';
       } catch (e) { results.innerHTML = '<div class="search-empty">Não foi possível pesquisar agora.</div>'; }
     };
+  }
+
+  // Busca global: ignora acentos e maiúsculas.
+  function foldQ(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  // Carrega (uma vez) os conteúdos da Central e das Situações para a busca global, sem pesar nas outras páginas.
+  let promessaConteudos = null;
+  function carregarConteudosBusca() {
+    if (window.ConectConhecimento && window.ConectSituacoes) return Promise.resolve();
+    promessaConteudos ||= Promise.all(['js/conhecimento-dados.js?v=1', 'js/situacoes-dados.js?v=1'].map((src) => new Promise((ok) => {
+      const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = ok; document.head.appendChild(el);
+    })));
+    return promessaConteudos;
   }
 
   // Sugestão do dia (js/daily-notifications.js): uma por dia, de tipos diferentes, usando os temas do Meu plano e materiais reais da Biblioteca.

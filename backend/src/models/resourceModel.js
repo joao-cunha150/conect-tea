@@ -26,17 +26,21 @@ async function findById(id) {
   return rows[0] || null;
 }
 
-// Metadados da Biblioteca (migração 010). Antes dela as colunas não existem: grava sem eles (como antes).
-let metaColumns = { exists: null, checkedAt: 0 };
+// Metadados da Biblioteca (migração 010) e formato (migração 014). Antes delas as colunas não existem: grava sem elas.
+// nivel: 2 = meta_* e meta_format, 1 = só meta_* (010), 0 = sem metadados. Rechecado a cada minuto.
+let metaColumns = { nivel: 2, checkedAt: 0 };
 const BAD_FIELD = (e) => e && (e.code === 'ER_BAD_FIELD_ERROR' || e.errno === 1054);
 const META_COLS = { audiences: 'meta_audiences', ageRange: 'meta_age', schoolStage: 'meta_stage', institution: 'meta_institution', language: 'meta_language', freeAccess: 'meta_free' };
-const metaParams = (data) => Object.fromEntries(Object.keys(META_COLS).map((k) => [k, data[k] === undefined || data[k] === '' ? null : data[k]]));
-async function comMeta(fnComMeta, fnSemMeta) {
-  if (metaColumns.exists !== false || Date.now() - metaColumns.checkedAt > 60000) {
-    try { const r = await fnComMeta(); metaColumns = { exists: true, checkedAt: Date.now() }; return r; }
-    catch (e) { if (!BAD_FIELD(e)) throw e; metaColumns = { exists: false, checkedAt: Date.now() }; }
+const metaParams = (data) => Object.fromEntries([...Object.keys(META_COLS), 'format'].map((k) => [k, data[k] === undefined || data[k] === '' ? null : data[k]]));
+// fns = [comFormato, comMeta, semMeta]: tenta do nível mais completo que o banco aceita para baixo.
+async function comMeta(...fns) {
+  let n = Date.now() - metaColumns.checkedAt > 60000 ? 2 : metaColumns.nivel;
+  for (; n > 0; n--) {
+    try { const r = await fns[2 - n](); metaColumns = { nivel: n, checkedAt: Date.now() }; return r; }
+    catch (e) { if (!BAD_FIELD(e)) throw e; }
   }
-  return fnSemMeta();
+  metaColumns = { nivel: 0, checkedAt: Date.now() };
+  return fns[2]();
 }
 
 async function create(data) {
@@ -46,6 +50,11 @@ async function create(data) {
     readMinutes: data.readMinutes || 5, authorId: data.authorId, published: data.published === undefined ? 1 : data.published,
   };
   const [result] = await comMeta(
+    () => pool.execute(
+      `INSERT INTO resources (title, summary, content, type, category_id, cover_url, external_url, read_minutes, author_id, published,
+         meta_audiences, meta_age, meta_stage, meta_institution, meta_language, meta_free, meta_format)
+       VALUES (:title, :summary, :content, :type, :categoryId, :coverUrl, :externalUrl, :readMinutes, :authorId, :published,
+         :audiences, :ageRange, :schoolStage, :institution, :language, :freeAccess, :format)`, { ...base, ...metaParams(data) }),
     () => pool.execute(
       `INSERT INTO resources (title, summary, content, type, category_id, cover_url, external_url, read_minutes, author_id, published,
          meta_audiences, meta_age, meta_stage, meta_institution, meta_language, meta_free)
@@ -64,6 +73,11 @@ async function update(id, data) {
     readMinutes: data.readMinutes || 5, published: data.published === undefined ? 1 : data.published, id,
   };
   await comMeta(
+    () => pool.execute(
+      `UPDATE resources SET title = :title, summary = :summary, content = :content, type = :type, category_id = :categoryId,
+        cover_url = :coverUrl, external_url = :externalUrl, read_minutes = :readMinutes, published = :published,
+        meta_audiences = :audiences, meta_age = :ageRange, meta_stage = :schoolStage, meta_institution = :institution,
+        meta_language = :language, meta_free = :freeAccess, meta_format = :format WHERE id = :id`, { ...base, ...metaParams(data) }),
     () => pool.execute(
       `UPDATE resources SET title = :title, summary = :summary, content = :content, type = :type, category_id = :categoryId,
         cover_url = :coverUrl, external_url = :externalUrl, read_minutes = :readMinutes, published = :published,
@@ -97,12 +111,13 @@ async function countManage(filtros = {}) {
   const [rows] = await pool.query(`SELECT COUNT(*) AS total FROM resources r ${f.sql}`, f.values);
   return Number(rows[0].total);
 }
-// O banco já tem as colunas de metadados (migração 010)?
+// O banco já tem as colunas de metadados (migração 010)? Usa e atualiza o MESMO estado de comMeta (nivel 0–2).
 async function hasMetaColumns() {
-  if (metaColumns.exists !== null && Date.now() - metaColumns.checkedAt < 60000) return metaColumns.exists;
-  const [rows] = await pool.query("SHOW COLUMNS FROM resources LIKE 'meta_audiences'");
-  metaColumns = { exists: rows.length > 0, checkedAt: Date.now() };
-  return metaColumns.exists;
+  if (metaColumns.checkedAt && Date.now() - metaColumns.checkedAt < 60000) return metaColumns.nivel >= 1;
+  const [rows] = await pool.query("SHOW COLUMNS FROM resources WHERE Field IN ('meta_audiences', 'meta_format')");
+  const campos = rows.map((r) => r.Field);
+  metaColumns = { nivel: campos.includes('meta_format') && campos.includes('meta_audiences') ? 2 : campos.includes('meta_audiences') ? 1 : 0, checkedAt: Date.now() };
+  return metaColumns.nivel >= 1;
 }
 
 async function remove(id) { await pool.execute('DELETE FROM resources WHERE id = :id', { id }); }

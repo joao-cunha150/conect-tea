@@ -324,6 +324,7 @@
         <div class="mt-result-pts"><b>${r.pontos}<small>/${r.max} pts</small></b><span>${J.salvo ? (r.ganhou > 0 ? `+${r.ganhou} no seu total${r.recorde ? ' (nova melhor marca)' : ''}` : 'Seu total já contava com esta marca') : 'Não salvo'}</span></div>
         ${!J.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível salvar agora (${esc(J.erro || 'erro')}). Seus pontos não foram registrados.</span></p>` : ''}
         ${novasMedalhasHtml(J.res.novasMedalhas)}
+        <div class="mt-mat" data-mat="${esc(d.id)}"></div>
         ${d.link ? `<p class="mt-practice">${ic('lightbulb')} <span>Quer praticar? <a href="${esc(d.link.href)}">${esc(d.link.rotulo)}</a></span></p>` : ''}
         <div class="mt-actions">
           ${prox ? `<a class="btn btn-primary" href="#desafio/${prox.id}">Próximo desafio: ${esc(prox.titulo)}</a>` : ''}
@@ -333,6 +334,7 @@
       </section>
     </article>`;
     root.querySelector('[data-refazer]').onclick = () => iniciarDesafio(d.id);
+    materiais();
     focar(document.getElementById('mt-res-h'));
     announce(`Desafio concluído. ${r.pontos} de ${r.max} pontos.${J.res.novasMedalhas.length ? ` Nova medalha: ${J.res.novasMedalhas.map((m) => m.nome).join(', ')}.` : ''}`);
   }
@@ -407,6 +409,7 @@
         <div class="mt-result-pts"><b>${r.pontos}<small>/${r.max} pts</small></b><span>${H.salvo ? (r.ganhou > 0 ? `+${r.ganhou} no seu total` : 'Seu total já contava com esta marca') : 'Não salvo'}${achados !== null ? ` · ${achados} de ${total} finais descobertos` : ''}</span></div>
         ${!H.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível salvar agora (${esc(H.erro || 'erro')}). Seus pontos não foram registrados.</span></p>` : ''}
         ${novasMedalhasHtml(H.res.novasMedalhas)}
+        <div class="mt-mat" data-mat="${esc(h.id)}"></div>
         <div class="mt-actions">
           <button type="button" class="btn btn-primary" data-refazer>${ic('rotate')} Tentar outro caminho</button>
           <a class="btn" href="#historias">Outras histórias</a>
@@ -415,8 +418,22 @@
       </section>
     </article>`;
     root.querySelector('[data-refazer]').onclick = () => iniciarHistoria(h.id);
+    materiais();
     focar(document.getElementById('mt-end-h'));
     announce(`Final: ${f.titulo}. ${f.licao}`);
+  }
+
+  // "Para saber mais": materiais reais da Biblioteca ligados a esta atividade (M.materiais) + Situações do cotidiano.
+  // O catálogo é carregado só aqui; sem ele, a caixa mostra só o atalho para as Situações.
+  async function materiais() {
+    const box = root.querySelector('[data-mat]'); if (!box || typeof M.materiais !== 'function') return;
+    const id = box.dataset.mat;
+    let itens = [];
+    try { await ConectCatalogo.carregar(); const porId = new Map(CATALOG_RESOURCES.map((r) => [r.id, r])); itens = M.materiais(id).map((x) => porId.get(x)).filter((r) => r && /^https?:\/\//.test(r.url || '')); } catch (_) { /* sem catálogo: só o atalho */ }
+    if (!root.contains(box)) return;
+    box.innerHTML = `<h3>${ic('bookOpen')} Para saber mais</h3>
+      ${itens.length ? `<ul>${itens.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}<span class="sr-only"> (abre em nova aba)</span></a></li>`).join('')}</ul>` : ''}
+      <p><a href="situacoes.html">Situações do cotidiano: como agir com respeito</a> · <a href="biblioteca.html">Biblioteca</a></p>`;
   }
 
   // ---------- utilidades de interação ----------

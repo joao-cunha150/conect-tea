@@ -291,7 +291,8 @@ async function demoApiFetch(path, options = {}) {
       conta: demoPublicUser(u), preferencias: demoClone(data.settings[u.id] || {}), favoritos: demoClone(data.favorites[u.id] || []),
       historico_de_leitura: demoClone(data.history[u.id] || []), conversas_com_a_ia: conversas,
       lembretes: demoClone(data.reminders[u.id] || []), checklist: demoClone(data.checklist[u.id] || []),
-      mundo_tea_atividades: demoClone((data.mundo || {})[u.id] || []), minhas_rotinas: demoClone((data.rotinas || {})[u.id] || []) };
+      mundo_tea_atividades: demoClone((data.mundo || {})[u.id] || []), minhas_rotinas: demoClone((data.rotinas || {})[u.id] || []),
+      conteudos_favoritos_e_progresso: demoClone((data.conteudos || {})[u.id] || []), comunicador: demoClone((data.comunicador || {})[u.id] || null) };
   }
   if (cleanPath === '/users/me' && method === 'DELETE') {
     const u = demoRequireUser();
@@ -299,7 +300,7 @@ async function demoApiFetch(path, options = {}) {
     if (body.password !== u.password) return demoResponseError('Senha incorreta.', 401);
     if (u.role === 'admin' && data.users.filter((x) => x.role === 'admin').length <= 1) return demoResponseError('Você é o único administrador. Antes de excluir sua conta, dê o papel de administrador a outra pessoa.', 409);
     data.users = data.users.filter((x) => x.id !== u.id);
-    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders', 'mundo', 'rotinas']) if (data[k]) delete data[k][u.id];
+    for (const k of ['favorites', 'history', 'conversations', 'settings', 'checklist', 'reminders', 'mundo', 'rotinas', 'conteudos', 'comunicador']) if (data[k]) delete data[k][u.id];
     demoSave(data); return { deleted: true, message: 'Sua conta de demonstração foi excluída.' };
   }
   if (cleanPath === '/users/password' && method === 'PUT') { const u = demoRequireUser(); if (body.currentPassword !== u.password) return demoResponseError('Senha atual incorreta.', 401); { const p = demoPasswordProblem(body.newPassword, 'A nova senha'); if (p) return demoResponseError(p); } u.password = body.newPassword; demoSave(data); return { message: 'Senha alterada com sucesso.' }; }
@@ -348,6 +349,62 @@ async function demoApiFetch(path, options = {}) {
     if (a && ma[2] && method === 'PUT') { const c = (body || {}).concluida; if (typeof c !== 'boolean') return demoResponseError('Informe concluida: true ou false.'); a.concluida = c; a.concluidaEm = c ? agora() : null; return fim(r); }
     if (a && !ma[2] && method === 'PUT') { const v = MR.validarAtividade(body || {}, { parcial: true }); if (v.erro) return demoResponseError(v.erro); for (const k of Object.keys(v.valor)) a[k] = v.valor[k] || ''; return fim(r); }
     if (a && !ma[2] && method === 'DELETE') { r.atividades.splice(r.atividades.indexOf(a), 1); return fim(r); }
+    return demoResponseError('Rota não encontrada.', 404);
+  }
+
+  // Conteúdos (demonstração): favoritos, "já li" e histórico da Central de Conhecimento, Situações e Famílias e Educadores.
+  if (cleanPath === '/conteudos' || cleanPath.startsWith('/conteudos/')) {
+    const u = demoRequireUser();
+    const regs = ((data.conteudos ||= {})[u.id] ||= []);
+    const agora = () => new Date().toISOString();
+    if (cleanPath === '/conteudos/status') return { available: true };
+    if (cleanPath === '/conteudos' && method === 'GET') return { available: true, itens: demoClone([...regs].sort((a, b) => String(b.ultimoEm).localeCompare(String(a.ultimoEm)))) };
+    if (cleanPath === '/conteudos/historico' && method === 'DELETE') { data.conteudos[u.id] = regs.filter((x) => x.favorito).map((x) => ({ ...x, visitas: 0, concluido: false, concluidoEm: null })); demoSave(data); return null; }
+    const m = cleanPath.match(/^\/conteudos\/(conhecimento|situacao|apoio)\/([a-z0-9-]{2,60})(\/visita)?$/);
+    // ids válidos: os dos arquivos de conteúdo, quando a página os carregou (a API real sempre confere)
+    const fonte = m && { conhecimento: window.ConectConhecimento && ConectConhecimento.TEMAS, situacao: window.ConectSituacoes && ConectSituacoes.SITUACOES, apoio: window.ConectApoio && ConectApoio.SECOES }[m[1]];
+    if (!m || (fonte && !fonte.some((x) => x.id === m[2]))) return demoResponseError('Conteúdo não encontrado.', 404);
+    let r = regs.find((x) => x.tipo === m[1] && x.ref === m[2]);
+    const novo = () => { r = { tipo: m[1], ref: m[2], favorito: false, visitas: 0, concluido: false, primeiroEm: agora(), ultimoEm: agora(), concluidoEm: null }; regs.push(r); };
+    if (m[3] && method === 'POST') { if (!r) novo(); r.visitas = Math.min(r.visitas + 1, 65000); r.ultimoEm = agora(); demoSave(data); return demoClone(r); }
+    if (!m[3] && method === 'PUT') {
+      const b = body || {}, dados = {};
+      for (const k of ['favorito', 'concluido']) { if (b[k] === undefined) continue; if (typeof b[k] !== 'boolean') return demoResponseError(`Informe ${k}: true ou false.`); dados[k] = b[k]; }
+      if (!Object.keys(dados).length) return demoResponseError('Informe favorito e/ou concluido.');
+      if (!r) novo();
+      if (dados.favorito !== undefined) r.favorito = dados.favorito;
+      if (dados.concluido !== undefined) { r.concluidoEm = dados.concluido ? (r.concluidoEm || agora()) : null; r.concluido = dados.concluido; }
+      demoSave(data); return demoClone(r);
+    }
+    return demoResponseError('Rota não encontrada.', 404);
+  }
+
+  // Comunicador visual (demonstração): mesmas regras (js/comunicador-dados.js) e respostas da API real; dados só neste navegador.
+  if (cleanPath === '/comunicador' || cleanPath.startsWith('/comunicador/')) {
+    const u = demoRequireUser();
+    if (typeof ConectComunicador === 'undefined') return demoResponseError('Regras do Comunicador não carregadas nesta página.', 500);
+    const CC = ConectComunicador;
+    const st = ((data.comunicador ||= {})[u.id] ||= { cartoes: [], preferencias: { escondidos: [], frases: [], velocidade: 1 } });
+    const tudo = () => ({ available: true, limites: CC.LIMITES, cartoes: demoClone([...st.cartoes].sort((a, b) => a.categoria.localeCompare(b.categoria) || a.posicao - b.posicao)), preferencias: demoClone(st.preferencias) });
+    if (cleanPath === '/comunicador' && method === 'GET') return tudo();
+    if (cleanPath === '/comunicador/preferencias' && method === 'PUT') { const v = CC.validarPreferencias(body || {}, st.cartoes.map((c) => c.id)); if (v.erro) return demoResponseError(v.erro); Object.assign(st.preferencias, v.valor); demoSave(data); return tudo(); }
+    if (cleanPath === '/comunicador/cartoes/ordem' && method === 'PUT') {
+      const b = body || {}; if (!CC.categoria(b.categoria)) return demoResponseError('Categoria inválida.');
+      const atuais = st.cartoes.filter((c) => c.categoria === b.categoria).map((c) => c.id), ids = Array.isArray(b.ids) ? b.ids.map(String) : null;
+      if (!ids || ids.length !== atuais.length || new Set(ids).size !== ids.length || ids.some((id) => !atuais.includes(id))) return demoResponseError('Envie todos os cartões da categoria, uma vez cada.');
+      ids.forEach((id, i) => { st.cartoes.find((c) => c.id === id).posicao = i; }); demoSave(data); return tudo();
+    }
+    if (cleanPath === '/comunicador/cartoes' && method === 'POST') {
+      const v = CC.validarCartao(body || {}); if (v.erro) return demoResponseError(v.erro);
+      if (st.cartoes.length >= CC.LIMITES.cartoes) return demoResponseError(`Você pode ter até ${CC.LIMITES.cartoes} cartões próprios.`, 409);
+      const c = { id: String(demoId()), categoria: v.valor.categoria, texto: v.valor.texto, simbolo: v.valor.simbolo || '', imagem: v.valor.imagem || '', posicao: st.cartoes.filter((x) => x.categoria === v.valor.categoria).length, criadoEm: new Date().toISOString() };
+      st.cartoes.push(c); demoSave(data); return demoClone(c);
+    }
+    const mc = cleanPath.match(/^\/comunicador\/cartoes\/(\d+)$/);
+    const c = mc && st.cartoes.find((x) => x.id === mc[1]);
+    if (mc && !c) return demoResponseError('Cartão não encontrado.', 404);
+    if (c && method === 'PUT') { const v = CC.validarCartao(body || {}, { parcial: true }); if (v.erro) return demoResponseError(v.erro); for (const k of Object.keys(v.valor)) c[k] = v.valor[k] || ''; demoSave(data); return demoClone(c); }
+    if (c && method === 'DELETE') { st.cartoes.splice(st.cartoes.indexOf(c), 1); st.preferencias.frases = st.preferencias.frases.map((f) => f.filter((x) => x !== c.id)).filter((f) => f.length); demoSave(data); return null; }
     return demoResponseError('Rota não encontrada.', 404);
   }
 

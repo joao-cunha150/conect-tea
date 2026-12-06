@@ -4,7 +4,8 @@
 // URL da API:  TEST_API_URL (padrão http://localhost:3333/api)
 // Requer o banco criado com database/banco-completo.sql (contas de teste).
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { criarContaTemporaria, excluirConta } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
@@ -24,6 +25,11 @@ const firstArray = (d) => Object.values(d).find(Array.isArray) || [];
 
 let demo, admin, pro;                     // { token, user }
 const novoEmail = `aluno.${Date.now()}@teste.com`;
+// exclui no final a conta cadastrada pelo teste de cadastro (o banco de teste não acumula contas)
+after(async () => {
+  const s = (await call('POST', '/auth/login', { body: { email: novoEmail, password: 'alunoTeste9' } })).data;
+  if (s && s.token) assert.equal(await excluirConta(API, s.token, 'alunoTeste9'), 200);
+});
 
 before(async () => {
   demo = await login('demo@conecttea.local', '123456');
@@ -64,7 +70,11 @@ describe('Autenticação (RF01–RF03)', () => {
     assert.equal(r.status, 200); assert.equal(r.data.token.split('.').length, 3);
   });
   it('login com senha errada devolve 401', async () => {
-    const r = await call('POST', '/auth/login', { body: { email: 'demo@conecttea.local', password: 'errada' } }); assert.equal(r.status, 401);
+    // Conta temporária: cada senha errada conta no bloqueio POR CONTA (5 em 15 min); usar a conta demo a travaria ao repetir a bateria.
+    const temp = await criarContaTemporaria(API, 'senha-errada');
+    try {
+      const r = await call('POST', '/auth/login', { body: { email: temp.email, password: 'errada' } }); assert.equal(r.status, 401);
+    } finally { assert.ok([200, 204].includes(await temp.excluir()), 'exclusão da conta temporária'); }
   });
   it('/auth/me sem token devolve 401', async () => { assert.equal((await call('GET', '/auth/me')).status, 401); });
   it('/auth/me com token inválido devolve 401', async () => { assert.equal((await call('GET', '/auth/me', { token: 'abc.def.ghi' })).status, 401); });
@@ -177,8 +187,12 @@ describe('Perfil e preferências (RF11)', () => {
     const r = await call('PUT', '/users/profile', { token: demo.token, body: { name: 'João Demo', bio: 'Conta de teste' } }); assert.equal(r.status, 200);
   });
   it('troca de senha exige a senha atual correta', async () => {
-    const r = await call('PUT', '/users/password', { token: demo.token, body: { currentPassword: 'errada', newPassword: 'novasenha1' } });
-    assert.ok([400, 401, 403].includes(r.status));
+    // conta temporária: tentativas de troca de senha têm limite POR CONTA (10 em 15 min)
+    const temp = await criarContaTemporaria(API, 'troca-senha');
+    try {
+      const r = await call('PUT', '/users/password', { token: temp.token, body: { currentPassword: 'errada', newPassword: 'novasenha1' } });
+      assert.ok([400, 401, 403].includes(r.status));
+    } finally { assert.ok([200, 204].includes(await temp.excluir()), 'exclusão da conta temporária'); }
   });
 });
 

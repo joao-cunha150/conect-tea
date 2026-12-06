@@ -97,6 +97,10 @@
   let age = AGES[params.get('idade')] ? params.get('idade') : '';
   let stage = STAGES[params.get('etapa')] ? params.get('etapa') : '';
   let freeOnly = params.get('gratis') === '1';
+  // Formato detalhado (documentário, palestra, e-book…): js/biblioteca-formatos.js — o do administrador ou deduzido do título/link.
+  const FORMATS = window.ConectFormatos ? ConectFormatos.FORMATOS : {};
+  const fmtOf = (r) => (window.ConectFormatos ? ConectFormatos.formato(r) : '');
+  let format = FORMATS[params.get('formato')] ? params.get('formato') : '';
   let origin = ORIGINS[params.get('origem')] ? params.get('origem') : '';
   let lang = LANGS[params.get('idioma')] ? params.get('idioma') : '';
   let duration = DURATIONS.some((d) => d.value && d.value === params.get('duracao')) ? params.get('duracao') : '';
@@ -205,6 +209,7 @@
     if (skip !== 'age' && age) { const m = metaOf(r); if (m && m.age !== 'todas' && m.age !== age) return false; }
     if (skip !== 'stage' && stage) { const m = metaOf(r); if (!m || m.stage !== stage) return false; }
     if (freeOnly) { const m = metaOf(r); if (!m || !m.free) return false; }
+    if (skip !== 'format' && format && fmtOf(r) !== format) return false;
     if (skip !== 'origin' && origin && originOf(r) !== origin) return false;
     if (skip !== 'lang' && lang && langOf(r) !== lang) return false;
     return true;
@@ -232,24 +237,14 @@
     return tokens;
   }
 
-  // ---------- peça 3D de cada formato (decorativa) ----------
-  const SHAPES = {
-    artigo: { knobs: [[96, 42, 15]] },
-    video: { knobs: [[96, 42, 15]], notches: [[0, 42, 13]] },
-    livro: { knobs: [[42, -12, 13], [96, 42, 13]] },
-    podcast: { rx: 38, knobs: [[96, 42, 15]] },
-    pdf: { knobs: [[42, 96, 15]], notches: [[42, 0, 13]] },
-    cartilha: { notches: [[84, 42, 14]], knobs: [[42, 96, 14]] },
-  };
-  function piece(color, type) {
-    if (!window.Scene3D) return '';
-    const sh = SHAPES[type] || SHAPES.artigo;
-    const p = {
-      x: 0, y: 0, s: 84, rx: sh.rx || 16, knobs: sh.knobs, notches: sh.notches,
-      top: [Scene3D.mix(color, '#ffffff', 0.5), color], side: [Scene3D.mix(color, '#000000', 0.42), Scene3D.mix(color, '#000000', 0.8)],
-      depth: 11, lift: 14, rim: 0.5,
-    };
-    return `<svg viewBox="-70 -46 270 214" focusable="false" aria-hidden="true"><g transform="translate(40 26)">${Scene3D.shadow(p, p.lift, 0.35)}${Scene3D.block(p)}</g></svg>`;
+  // ---------- capa editorial (Fase 3): cor do tema + padrão do formato + ícone + tema + fonte ----------
+  // Substitui a peça 3D: todas as capas seguem o mesmo sistema; vídeos do YouTube continuam com a miniatura real.
+  function capaHtml(r, meta, src) {
+    return `<div class="bb-capa" data-padrao="${esc(r.type)}" aria-hidden="true">
+      <span class="bb-capa-ic">${meta.icon()}</span>
+      <span class="bb-capa-tema">${esc(r.category_name || 'Biblioteca')}</span>
+      ${src ? `<span class="bb-capa-src">${esc(src)}</span>` : ''}
+    </div>`;
   }
 
   // ---------- cartão da Biblioteca ----------
@@ -273,12 +268,14 @@
     const ctaHtml = cta.external
       ? `<a class="bb-cta bb-cta-ext" href="${esc(cta.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.cta)}: ${titleRaw} (abre a fonte em nova aba)">${meta.cta}${ICONS.externalLink}</a>`
       : `<span class="bb-cta" aria-hidden="true">${meta.cta}${ICONS.arrowRight}</span>`;
+    const thumb = window.ConectFormatos ? ConectFormatos.miniatura(r) : '';
+    const fmt = fmtOf(r), fmtLabel = fmt && FORMATS[fmt] && !['artigo', 'video', 'podcast', 'cartilha'].includes(fmt) ? FORMATS[fmt] : meta.label;
     return `
-    <article class="bb-card" data-resource-id="${r.id}" data-type="${esc(r.type)}" style="--c:${color};--tc:${meta.color}">
-      <div class="bb-cover">
-        <div class="bb-art" aria-hidden="true">${piece(color, r.type)}</div>
+    <article class="bb-card" data-resource-id="${r.id}" data-type="${esc(r.type)}" data-format="${esc(fmt)}" style="--c:${color};--tc:${meta.color}">
+      <div class="bb-cover${thumb ? ' has-thumb' : ''}">
+        ${thumb ? `<img class="bb-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">` : capaHtml(r, meta, src)}
         <div class="bb-cover-top">
-          <span class="bb-fmt">${meta.icon()}<span>${meta.label}</span></span>
+          <span class="bb-fmt">${meta.icon()}<span>${esc(fmtLabel)}</span></span>
           ${isRecent(r) ? '<span class="bb-new">Novo</span>' : ''}
         </div>
       </div>
@@ -332,6 +329,7 @@
     optList('age-filter', 'Todas as idades', AGES, age, 'age', (r, k) => { const m = metaOf(r); return !m || m.age === 'todas' || m.age === k; });
     optList('stage-filter', 'Todas as etapas', STAGES, stage, 'stage', (r, k) => { const m = metaOf(r); return !!m && m.stage === k; });
     $('free-filter').checked = freeOnly;
+    $('format-filter').innerHTML = '<option value="">Todos os formatos</option>' + Object.entries(FORMATS).map(([k, l]) => { const n = everything.filter((r) => baseFilter(r, 'format') && fmtOf(r) === k).length; return n || format === k ? `<option value="${k}"${format === k ? ' selected' : ''}>${l} (${n})</option>` : ''; }).join('');
     $('origin-filter').innerHTML = '<option value="">Todas as origens</option>' + Object.entries(ORIGINS).map(([k, l]) => `<option value="${k}"${origin === k ? ' selected' : ''}>${l} (${everything.filter((r) => baseFilter(r, 'origin') && originOf(r) === k).length})</option>`).join('');
     $('lang-filter').innerHTML = '<option value="">Todos os idiomas</option>' + Object.entries(LANGS).map(([k, l]) => { const n = everything.filter((r) => baseFilter(r, 'lang') && langOf(r) === k).length; return n || lang === k ? `<option value="${k}"${lang === k ? ' selected' : ''}>${l} (${n})</option>` : ''; }).join('');
 
@@ -349,6 +347,7 @@
     if (age) out.push({ k: 'Faixa etária', v: AGES[age], clear: () => { age = ''; } });
     if (stage) out.push({ k: 'Etapa', v: STAGES[stage], clear: () => { stage = ''; } });
     if (freeOnly) out.push({ k: 'Acesso', v: 'Gratuito', clear: () => { freeOnly = false; } });
+    if (format) out.push({ k: 'Formato detalhado', v: FORMATS[format], clear: () => { format = ''; } });
     if (origin) out.push({ k: 'Origem', v: ORIGINS[origin], clear: () => { origin = ''; } });
     if (lang) out.push({ k: 'Idioma', v: LANGS[lang], clear: () => { lang = ''; } });
     if (tokensOf(search).length) out.push({ k: 'Busca', v: `“${search.trim().slice(0, 40)}”`, clear: () => { search = ''; $('search-input').value = ''; } });
@@ -369,7 +368,7 @@
   function syncUrl() {
     const url = new URL(location.href);
     const set = (key, value, def = '') => (value && value !== def ? url.searchParams.set(key, value) : url.searchParams.delete(key));
-    set('categoria', categoria, 'todos'); set('tipo', tipo); set('busca', search.trim()); set('publico', audience); set('idade', age); set('etapa', stage); set('gratis', freeOnly ? '1' : ''); set('duracao', duration); set('origem', origin); set('idioma', lang);
+    set('categoria', categoria, 'todos'); set('tipo', tipo); set('busca', search.trim()); set('publico', audience); set('idade', age); set('etapa', stage); set('gratis', freeOnly ? '1' : ''); set('duracao', duration); set('formato', format); set('origem', origin); set('idioma', lang);
     const ordem = sortUser && (sortUser !== 'recent' || scoreMap) ? (sortUser === 'relevance' ? 'relevancia' : sortUser) : '';
     set('ordem', ordem);
     history.replaceState(null, '', url);
@@ -395,9 +394,9 @@
 
   // Quantos materiais apareceriam se este filtro fosse tirado (mantém os outros).
   function countIfDropped(active, i) {
-    const snap = { categoria, tipo, duration, audience, age, stage, freeOnly, origin, lang, search };
+    const snap = { categoria, tipo, duration, audience, age, stage, freeOnly, format, origin, lang, search };
     try { active[i].clear(); compute(); return current.length; }
-    finally { ({ categoria, tipo, duration, audience, age, stage, freeOnly, origin, lang, search } = snap); $('search-input').value = search; compute(); }
+    finally { ({ categoria, tipo, duration, audience, age, stage, freeOnly, format, origin, lang, search } = snap); $('search-input').value = search; compute(); }
   }
   function renderEmpty(active, tokens) {
     const empty = $('empty-state'), grid = $('resource-grid');
@@ -485,7 +484,7 @@
   }
 
   function clearFilters() {
-    categoria = 'todos'; tipo = ''; search = ''; audience = ''; age = ''; stage = ''; freeOnly = false; duration = ''; origin = ''; lang = ''; sortUser = null; notices.length = 0;
+    categoria = 'todos'; tipo = ''; search = ''; audience = ''; age = ''; stage = ''; freeOnly = false; duration = ''; format = ''; origin = ''; lang = ''; sortUser = null; notices.length = 0;
     $('search-input').value = ''; $('search-clear').hidden = true;
     refresh();
   }
@@ -544,6 +543,9 @@
   $('age-filter').addEventListener('change', (e) => { age = e.target.value; refresh(); });
   $('stage-filter').addEventListener('change', (e) => { stage = e.target.value; refresh(); });
   $('free-filter').addEventListener('change', (e) => { freeOnly = e.target.checked; refresh(); });
+  // miniatura que não carregou (vídeo removido, sem internet): some e fica o fundo colorido da capa
+  $('resource-grid').addEventListener('error', (e) => { if (e.target.classList && e.target.classList.contains('bb-thumb')) e.target.remove(); }, true);
+  $('format-filter').addEventListener('change', (e) => { format = e.target.value; refresh(); });
   $('origin-filter').addEventListener('change', (e) => { origin = e.target.value; refresh(); });
   $('lang-filter').addEventListener('change', (e) => { lang = e.target.value; refresh(); });
   $('sort-filter').addEventListener('change', (e) => { sortUser = e.target.value === 'relevance' ? 'relevance' : e.target.value; refresh(); });

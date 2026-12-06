@@ -41,9 +41,13 @@ function startGeminiSimulado(port = Number(process.env.GEMINI_SIMULADO_PORTA || 
       const firstForThisPrompt = requests.filter((r) => r.contents === contents || JSON.stringify(r.contents) === JSON.stringify(contents)).length === 1;
       if (lastText.includes('#sobrecarga') && firstForThisPrompt) return send(503, { error: { message: 'The model is overloaded.' } });
 
-      const materiais = (system.match(/MATERIAIS DA BIBLIOTECA[^\n]*\n([\s\S]*)$/) || [])[1] || '';
-      const titulos = [...materiais.matchAll(/- "([^"]+)"/g)].map((x) => x[1]);
-      const text = `Resposta simulada (${model}) para: ${lastText.slice(0, 80)}` + (titulos.length ? `\nVeja na Biblioteca: "${titulos[0]}".` : '');
+      const materiais = (system.match(/MATERIAIS DA BIBLIOTECA[^\n]*\n([\s\S]*?)(?:\n\nCONTEÚDOS DO CONECT TEA|$)/) || [])[1] || '';
+      const titulos = [...materiais.matchAll(/^- "([^"]+)"/gm)].map((x) => x[1]);
+      // conteúdos do próprio site (Fase 2): só cita quando a pergunta pede (#conteudo), para testar a citação honesta
+      const blocoConteudos = (system.match(/\n\nCONTEÚDOS DO CONECT TEA \(escritos[^\n]*\n([\s\S]*)$/) || [])[1] || '';
+      const temas = [...blocoConteudos.matchAll(/^- "([^"]+)"/gm)].map((x) => x[1]);
+      const text = `Resposta simulada (${model}) para: ${lastText.slice(0, 80)}` + (titulos.length ? `\nVeja na Biblioteca: "${titulos[0]}".` : '')
+        + (lastText.includes('#conteudo') && temas.length ? `\nNo Conect TEA, veja "${temas[0]}".` : '');
       send(200, { candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }] });
     });
   });

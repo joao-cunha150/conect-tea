@@ -60,6 +60,10 @@ async function exportUser(userId) {
     // Minha Rotina (migração 013): rotinas e atividades (a imagem, se a pessoa enviou uma, vem como data:image em base64)
     minhas_rotinas: await rows('SELECT id, title, period, created_at, updated_at FROM routines WHERE user_id = ? ORDER BY created_at, id', id),
     minhas_rotinas_atividades: await rows('SELECT routine_id, position, title, description, time_at, icon, image, done, done_at, created_at FROM routine_steps WHERE user_id = ? ORDER BY routine_id, position, id', id),
+    // Fase 2 (migração 014): favoritos/progresso nos conteúdos e o Comunicador visual
+    conteudos_favoritos_e_progresso: await rows('SELECT kind, ref, favorite, visits, done, first_at, last_at, done_at FROM user_content WHERE user_id = ? ORDER BY last_at', id),
+    comunicador_cartoes: await rows('SELECT category, text, symbol, image, position, created_at FROM communicator_cards WHERE user_id = ? ORDER BY category, position, id', id),
+    comunicador_preferencias: await rows('SELECT hidden, phrases, voice_rate, updated_at FROM communicator_prefs WHERE user_id = ?', id),
     materiais_que_publiquei:await rows('SELECT id, title, type, published, created_at FROM resources WHERE author_id = ? ORDER BY created_at', id),
   };
 }

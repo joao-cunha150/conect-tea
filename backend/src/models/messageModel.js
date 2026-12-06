@@ -1,12 +1,21 @@
 const { pool } = require('../config/db');
 
-// messages.sources (migração 009) guarda os ids dos materiais da Biblioteca citados na resposta da IA.
+// messages.sources (migração 009) guarda o que a resposta da IA citou: ids dos materiais da Biblioteca ("12") e, desde a
+// Fase 2, temas da Central de Conhecimento ("k:autonomia") e Situações do cotidiano ("s:sobrecarga-sensorial").
 // Antes da migração a coluna não existe: gravamos sem ela (os links aparecem só na resposta recém-gerada).
 let sourcesColumn = { exists: null, checkedAt: 0 };
 const BAD_FIELD = (e) => e && (e.code === 'ER_BAD_FIELD_ERROR' || e.errno === 1054);
 const podeTentarColuna = () => sourcesColumn.exists !== false || Date.now() - sourcesColumn.checkedAt > 60000;
 const semColuna = () => { sourcesColumn = { exists: false, checkedAt: Date.now() }; };
-const idsTexto = (ids) => (Array.isArray(ids) && ids.length ? ids.map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 10).join(',') : null);
+const REF_CONTEUDO = /^[ks]:[a-z0-9-]{1,60}$/;
+// Lista segura para a coluna VARCHAR(200): só ids positivos ou refs válidas, no máximo 10, sem passar de 200 caracteres.
+function idsTexto(ids) {
+  if (!Array.isArray(ids) || !ids.length) return null;
+  const ok = ids.map((x) => (typeof x === 'string' && REF_CONTEUDO.test(x) ? x : Number(x))).filter((x) => typeof x === 'string' || (Number.isInteger(x) && x > 0)).slice(0, 10);
+  let texto = '';
+  for (const x of ok) { const prox = texto ? `${texto},${x}` : String(x); if (prox.length > 200) break; texto = prox; }
+  return texto || null;
+}
 
 async function add(conversationId, role, content, sources) {
   const lista = idsTexto(sources);

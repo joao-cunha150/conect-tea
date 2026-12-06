@@ -4,7 +4,8 @@
 // O envio REAL de e-mail nunca é testado aqui: o aviso só é acionado quando o servidor está SEM provedor de e-mail configurado
 // (então responde 503 sem enviar nada). Com o Resend configurado, esse teste é ignorado para não mandar e-mail de verdade.
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { criarContaTemporaria } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
@@ -58,17 +59,23 @@ describe('Modo crise: pessoa de confiança', () => {
     assert.equal((await call('POST', '/crisis/alert', { token: pro.token, body: { confirm: true } })).status, 409);
     assert.equal((await call('POST', '/crisis/alert', { body: { confirm: true } })).status, 401);
   });
+  // Conta temporária: o limite anti-abuso (1 aviso a cada 10 min por conta) faria este teste ser pulado ao repetir a bateria.
+  let temp;
+  after(async () => { if (temp) assert.ok([200, 204].includes(await temp.excluir()), 'exclusão da conta temporária'); });
   it('sem provedor de e-mail configurado: erro claro, sent:false e nenhum e-mail enviado', async (t) => {
-    await call('PUT', '/crisis/contact', { token: pro.token, body: contato });
-    const cfg = (await call('GET', '/crisis/contact', { token: pro.token })).data;
-    if (cfg.emailConfigured) { await call('DELETE', '/crisis/contact', { token: pro.token }); return t.skip('provedor de e-mail configurado neste servidor: o envio real não é testado'); }
+    temp = await criarContaTemporaria(API, 'crise');
+    // destinatário único por execução: o limite de avisos POR DESTINATÁRIO em 24 h também conta tentativas
+    const destinatario = { ...contato, contactEmail: `marina.${Date.now()}.${Math.random().toString(36).slice(2, 8)}@exemplo.invalid` };
+    await call('PUT', '/crisis/contact', { token: temp.token, body: destinatario });
+    const cfg = (await call('GET', '/crisis/contact', { token: temp.token })).data;
+    if (cfg.emailConfigured) { await call('DELETE', '/crisis/contact', { token: temp.token }); return t.skip('provedor de e-mail configurado neste servidor: o envio real não é testado'); }
     try {
-      const r = await call('POST', '/crisis/alert', { token: pro.token, body: { confirm: true } });
+      const r = await call('POST', '/crisis/alert', { token: temp.token, body: { confirm: true } });
       // O limite anti-abuso (1 aviso a cada 10 min) vale também para tentativas: rodar os testes de novo logo em seguida dá 429.
       if (r.status === 429) return t.skip('aviso tentado há menos de 10 minutos nesta conta (limite anti-abuso funcionando)');
       assert.equal(r.status, 503); assert.equal(r.data.sent, false); assert.match(r.data.error, /Nenhum e-mail foi enviado/);
     } finally {
-      await call('DELETE', '/crisis/contact', { token: pro.token });   // nunca deixa o contato de teste para trás
+      await call('DELETE', '/crisis/contact', { token: temp.token });   // nunca deixa o contato de teste para trás
     }
   });
 });

@@ -43,6 +43,10 @@ Para quem já tem um banco criado com uma versão anterior. Rode **na ordem num�
 | 009 | `009-materiais-citados-ia.sql` | Coluna `messages.sources`: ids dos materiais da Biblioteca que cada resposta da Conect IA citou, para mostrá-los como links também depois de recarregar. Mensagens antigas ficam sem links. | `009-…-desfazer.sql` (remove só a lista de links) |
 | 010 | `010-metadados-biblioteca.sql` | Colunas opcionais `resources.meta_*` (público, faixa etária, etapa de ensino, instituição, idioma, acesso gratuito) e preenchimento dos 393 materiais do catálogo **só onde ainda estiver vazio** (rodar de novo não sobrescreve edições do admin). Gerada por `scripts/gerar-metadados-sql.js`. | `010-…-desfazer.sql` (remove as colunas; os metadados editados no admin se perdem, os materiais não) |
 | 011 | `011-avaliacao-respostas-ia.sql` | Tabela `ai_ratings`: avaliação 👍/👎 das respostas da Conect IA (nota, motivo de lista fechada e quantos materiais a resposta citou). **Não guarda texto** da conversa. Apagar a conversa mantém só a contagem anônima; excluir a conta apaga as avaliações. | `011-…-desfazer.sql` (apaga as avaliações; conversas intactas) |
+| 012 | `012-mundo-tea.sql` | Tabela `mundo_tea_progress`: atividades concluídas do Mundo TEA (pontos, medalhas e histórico). | `012-…-desfazer.sql` |
+| 013 | `013-minha-rotina.sql` | Tabelas `routines` e `routine_steps` (Minha Rotina). | `013-…-desfazer.sql` |
+| 014 | `014-fase2-conteudos-comunicador.sql` | Tabelas `user_content` (favoritos e progresso de temas, situações e Famílias e Educadores), `communicator_cards` e `communicator_prefs` (Comunicador) e coluna opcional `resources.meta_format`. | `014-…-desfazer.sql` |
+| — | `verificar-012-014.sql` | **Só leitura.** Mostra quais das migrações 012 a 014 já estão aplicadas (SIM/NAO) e confere o pré-requisito (`users.id` INT UNSIGNED). | — |
 | — | `verificar-007-011.sql` | **Só leitura.** Mostra quais das migrações 007 a 011 já estão aplicadas (SIM/NAO) e as contagens de usuários, materiais e mensagens, para comparar antes e depois. | não altera nada |
 | — | `verificar-collation.js` | Relatório de charset/collation das tabelas (`npm run db:collation`). Com `--sim` converte para `utf8mb4_unicode_ci` só as tabelas que já são utf8mb4 e imprime antes os comandos para voltar. | comandos impressos pelo próprio script |
 
@@ -79,6 +83,24 @@ Testado em 01/12/2026 numa cópia **isolada** do banco no estado da `main` anter
 5. **Se algo der errado:** restaure o backup (caminho mais seguro) ou rode os `-desfazer` na ordem **inversa** (011 → 007). O `-desfazer` da 010 apaga os metadados editados no admin; o da 011 apaga as avaliações 👍/👎.
 
 A API funciona antes, durante e depois desse processo (cada recurso novo só liga quando a sua migração existe), então não é preciso tirar o site do ar.
+
+## Roteiro: aplicar 012 a 014 no banco de produção (Mundo TEA, Minha Rotina e Fase 2)
+
+Pré-requisito: 007 a 011 já aplicadas (confira com `verificar-007-011.sql`). As três só **acrescentam** tabelas e uma coluna opcional; nenhuma linha existente é alterada ou apagada. Testadas em banco de teste: aplicadas duas vezes seguidas sem erro, com contagens preservadas.
+
+1. **Backup** completo (veja `docs/15-backup.md`).
+2. **Verificar** (só leitura): `mysql ... NOME_DO_BANCO < backend/database/migracoes/verificar-012-014.sql`. Guarde a saída e as contagens de `verificar-007-011.sql`.
+3. **Aplicar, nesta ordem**, as que aparecerem como `NAO`:
+   ```bash
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/012-mundo-tea.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/013-minha-rotina.sql
+   mysql -h HOST -P PORTA -u USUARIO -p NOME_DO_BANCO < backend/database/migracoes/014-fase2-conteudos-comunicador.sql
+   ```
+   No TiDB Cloud, a conexão já usa TLS com certificado público (acrescente `--ssl-mode=VERIFY_IDENTITY` se o cliente pedir).
+4. **Verificar de novo:** as três linhas devem mostrar `SIM`; as contagens de `verificar-007-011.sql` devem ser **iguais** às do passo 2.
+5. **Se algo der errado:** restaure o backup ou rode os `-desfazer` na ordem inversa (014 → 012). Os `-desfazer` apagam os dados dessas funções (progresso, rotinas, cartões).
+
+Antes dessas migrações o site já abre normalmente: Mundo TEA, Minha Rotina, Comunicador e o progresso dos conteúdos só não **salvam na conta** (as rotas de gravação respondem `503` com mensagem clara).
 
 ## Como as migrações são geradas
 

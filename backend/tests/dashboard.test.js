@@ -4,7 +4,8 @@
 // URL da API:  TEST_API_URL (padrão http://localhost:3333/api)
 // Cada execução cria dois usuários novos (nada do que já existe é alterado ou apagado).
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { excluirConta } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
@@ -27,6 +28,7 @@ const novoUsuario = async (nome) => {
 };
 
 let vazio, cheio, ids;   // tokens dos dois usuários e ids de materiais reais
+after(async () => { for (const t of [vazio, cheio]) if (t) assert.equal(await excluirConta(API, t, 'painelTeste9'), 200); });
 
 before(async () => {
   vazio = await novoUsuario('vazio');

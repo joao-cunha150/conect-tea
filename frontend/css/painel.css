@@ -201,3 +201,84 @@
   .pn-spectrum { flex-wrap: wrap; row-gap: 10px; }
   .pn-spectrum a { min-width: 44px; }
 }
+
+/* =====================================================================
+   Fase 3 — identidade "Acolhida": Início reorganizado
+   faixa de boas-vindas com ilustração → "Seu Conect TEA" (atalhos por módulo) → dia, continuidade e coluna lateral
+   ===================================================================== */
+.pn-head {
+  position: relative; isolation: isolate; overflow: hidden; align-items: center;
+  margin: 0 0 28px; padding: 40px 44px; border-radius: var(--r-xl);
+  background: linear-gradient(135deg, var(--brand-soft) 0%, color-mix(in srgb, var(--m-rotina-soft) 70%, var(--surface)) 100%);
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, var(--border));
+}
+.pn-head::after {
+  content: ''; position: absolute; z-index: -1; right: 28px; top: 50%; transform: translateY(-50%);
+  width: min(320px, 32%); aspect-ratio: 320 / 220; background: url('../assets/ilustracoes/inicio.svg') no-repeat center / contain; pointer-events: none;
+}
+.pn-hello { max-width: min(620px, 62%); }
+.pn-date { font: 650 12.5px/1.3 var(--font); letter-spacing: .07em; color: var(--brand-text); margin-bottom: 14px; }
+.pn-head h1 { font: 700 clamp(34px, 4vw, 52px)/1.05 var(--display); letter-spacing: -.035em; }
+.pn-head h1 em { background: none; -webkit-background-clip: border-box; background-clip: border-box; -webkit-text-fill-color: currentColor; color: var(--brand-text); }
+.pn-sum { font-size: 17.5px; margin-top: 12px; }
+.pn-cta { margin-top: 24px; width: 100%; }
+.pn-btn { min-height: 48px; font-weight: 600; background: var(--surface); }
+.pn-btn-primary { background: var(--brand); color: var(--on-brand); }
+
+/* atalhos por módulo */
+.pn-mods { margin: 0 0 32px; }
+.pn-mods-h { margin: 0 0 14px; font: 650 21px/1.25 var(--display); letter-spacing: -.02em; }
+.pn-mods ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.pn-mod {
+  position: relative; display: grid; align-content: start; gap: 4px; height: 100%; min-height: 150px; padding: 18px 16px 16px;
+  border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--sh-card);
+  color: var(--ink); text-decoration: none; transition: transform var(--t) var(--ease), box-shadow var(--t), border-color var(--t);
+}
+.pn-mod:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--sh-hover); border-color: color-mix(in srgb, var(--c) 40%, var(--border)); }
+.pn-mod[data-mod='rotina']    { --c: var(--m-rotina);    --cs: var(--m-rotina-soft); }
+.pn-mod[data-mod='comunica']  { --c: var(--m-comunica);  --cs: var(--m-comunica-soft); }
+.pn-mod[data-mod='saber']     { --c: var(--m-saber);     --cs: var(--m-saber-soft); }
+.pn-mod[data-mod='cotidiano'] { --c: var(--m-cotidiano); --cs: var(--m-cotidiano-soft); }
+.pn-mod[data-mod='brincar']   { --c: var(--m-brincar);   --cs: var(--m-brincar-soft); }
+.pn-mod-ic { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 12px; border-radius: 15px; background: var(--cs); color: var(--c); }
+.pn-mod-ic svg { width: 24px; height: 24px; }
+.pn-mod strong { font: 650 15.5px/1.3 var(--display); letter-spacing: -.01em; }
+.pn-mod small { font-size: 13.5px; line-height: 1.4; color: var(--ink-faint); }
+.pn-mod-go { position: absolute; top: 18px; right: 16px; color: var(--ink-faint); opacity: 0; transition: opacity var(--t), transform var(--t); }
+.pn-mod-go svg { width: 18px; height: 18px; }
+.pn-mod:hover .pn-mod-go, .pn-mod:focus-visible .pn-mod-go { opacity: 1; transform: translateX(2px); color: var(--c); }
+
+/* "Seu dia" livre */
+.pn-livre { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: center; }
+.pn-livre-art { width: 148px; aspect-ratio: 320 / 220; background: url('../assets/ilustracoes/rotina.svg') no-repeat center / contain; }
+.pn-livre strong { display: block; font: 650 18px/1.3 var(--display); margin-bottom: 6px; }
+.pn-livre p { margin: 0 0 14px; color: var(--ink-soft); line-height: 1.6; }
+.pn-livre-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* números do dia: menores e calmos */
+.pn-day-top b { font: 680 34px/1 var(--display); color: var(--ink); }
+.pn-day-top b small { font: 600 16px var(--font); }
+.pn-panel { padding: 26px 28px; }
+.pn-sec-head h2 { font: 650 20px/1.3 var(--display); letter-spacing: -.02em; }
+.pn-row-ic { border-radius: 14px; }
+.hm2-foot { margin-top: 40px; font-size: 13.5px; color: var(--ink-faint); max-width: 80ch; }
+
+@media (max-width: 1240px) { .pn-mods ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pn-mod { min-height: 0; } }
+@media (max-width: 860px) {
+  .pn-head { padding: 28px 22px; border-radius: 24px; }
+  .pn-head::after { display: none; }
+  .pn-hello { max-width: none; }
+  .pn-mods ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pn-mod { padding: 14px; border-radius: 18px; }
+  .pn-mod-ic { width: 42px; height: 42px; margin-bottom: 8px; }
+  .pn-livre { grid-template-columns: 1fr; }
+  .pn-livre-art { width: 120px; }
+  .pn-panel { padding: 20px; }
+}
+:root[data-comfort='minimal'] .pn-head::after, :root[data-comfort='minimal'] .pn-livre-art, html.high-contrast .pn-head::after, html.high-contrast .pn-livre-art { display: none; }
+:root[data-comfort='minimal'] .pn-head, html.high-contrast .pn-head { background: var(--surface); }
+html.reduce-motion .pn-mod:hover { transform: none; }
+.pn-av { display: none; }
+/* sem a ilustração (Mínimo, alto contraste, leitura simples), o texto ocupa a largura toda */
+:root[data-comfort='minimal'] .pn-livre, html.high-contrast .pn-livre, html.simple-reading .pn-livre { grid-template-columns: 1fr; }
+html.simple-reading .pn-livre-art { display: none; }

@@ -39,6 +39,12 @@
       <circle class="t2" cx="176" cy="65" r="9"/>
       <rect class="pill" x="22" y="88" width="48" height="22" rx="11"/><rect class="pill" x="76" y="88" width="48" height="22" rx="11"/><rect class="pill on" x="130" y="88" width="48" height="22" rx="11"/>
       <rect class="m" x="32" y="97" width="28" height="4" rx="2"/><rect class="m" x="86" y="97" width="28" height="4" rx="2"/><rect class="f" x="140" y="97" width="28" height="4" rx="2"/>`),
+    // Comunicador visual: três cartões com símbolo formando a mensagem e o alto-falante
+    comunicador: S(`<rect class="k" x="14" y="18" width="44" height="52" rx="10"/><circle class="f" cx="36" cy="38" r="9"/><rect class="m2" x="24" y="54" width="24" height="5" rx="2.5"/>
+      <rect class="k" x="64" y="18" width="44" height="52" rx="10"/><rect class="t" x="76" y="29" width="20" height="18" rx="5"/><rect class="m2" x="74" y="54" width="24" height="5" rx="2.5"/>
+      <rect class="k" x="114" y="18" width="44" height="52" rx="10"/><path class="s2" d="M126 44l6 6 12-14"/><rect class="m2" x="124" y="54" width="24" height="5" rx="2.5"/>
+      <rect class="k" x="14" y="80" width="144" height="24" rx="12"/><rect class="m" x="28" y="89" width="84" height="6" rx="3"/>
+      <circle class="f" cx="176" cy="92" r="14"/><path class="w" d="M170 88h3l4-4v16l-4-4h-3zM181 88q3 4 0 8"/>`),
     // Checklist: passos e progresso
     checklist: S(`<rect class="k" x="26" y="14" width="148" height="92" rx="16"/>
       <rect class="f" x="40" y="28" width="16" height="16" rx="5"/>${check(43.4, 36.4)}<rect class="m2" x="66" y="33" width="64" height="6" rx="3"/>

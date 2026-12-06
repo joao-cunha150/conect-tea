@@ -1,4 +1,4 @@
-const CACHE = 'conect-tea-shell-v44';
+const CACHE = 'conect-tea-shell-v48';
 const APP_SHELL = [
   './', './index.html', './chat.html', './biblioteca.html', './painel.html',
   './explorar.html', './meu-plano.html', './configuracoes-perfil.html',
@@ -10,7 +10,14 @@ const APP_SHELL = [
   './privacidade.html', './termos.html', './css/legal.css', './js/inline/legal.js',
   './publicacoes.html', './js/pages/publicacoes.js', './js/resource-form-modal.js',
   './mundo-tea.html', './css/mundo-tea.css', './js/mundo-tea-dados.js', './js/pages/mundo-tea.js',
-  './minha-rotina.html', './css/minha-rotina.css', './js/rotina-dados.js', './js/pages/minha-rotina.js'
+  './minha-rotina.html', './css/minha-rotina.css', './js/rotina-dados.js', './js/pages/minha-rotina.js',
+  './js/simbolos.js', './css/conteudos.css', './js/conteudos-comum.js', './js/biblioteca-formatos.js',
+  './conhecimento.html', './js/conhecimento-dados.js', './js/pages/conhecimento.js',
+  './situacoes.html', './js/situacoes-dados.js', './js/pages/situacoes.js',
+  './familias-educadores.html', './js/apoio-dados.js', './js/pages/familias-educadores.js',
+  './comunicador.html', './js/comunicador-dados.js', './js/pages/comunicador.js',
+  './css/identidade.css', './assets/ilustracoes/inicio.svg', './assets/ilustracoes/saber.svg', './assets/ilustracoes/cotidiano.svg',
+  './assets/ilustracoes/comunica.svg', './assets/ilustracoes/brincar.svg', './assets/ilustracoes/rotina.svg', './assets/ilustracoes/vazio.svg'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

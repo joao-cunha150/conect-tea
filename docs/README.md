@@ -22,6 +22,10 @@
 | [15 · Backup do banco](15-backup.md) | Rotina segura de backup: quando fazer, como guardar (criptografado), testar e restaurar. |
 | [16 · Mundo TEA](16-mundo-tea.md) | Desafios do cotidiano, histórias interativas, conquistas e personagens: conteúdo, API, migração 012 e testes. |
 | [17 · Minha Rotina](17-minha-rotina.md) | Rotina visual interativa: modelos, sequência, conclusão, progresso, API, migração 013, segurança e testes. |
+| [18 · Fase 2](18-fase2-conteudos-comunicador.md) | Central de Conhecimento, Situações do cotidiano, Famílias e Educadores, Comunicador visual, formatos da Biblioteca, Mundo TEA ampliado e conteúdos na Conect IA: API, migração 014 e testes. |
+| [19 · Identidade visual](19-identidade-visual.md) | Fase 3: identidade "Acolhida", cores por módulo, menu em grupos, capas da Biblioteca, chat, Comunicador e leitura editorial redesenhados, verificação visual. |
+| [20 · Auditoria final](20-auditoria-final.md) | Fase 4: funcionalidades, segurança, migrações 012–014, bateria de testes repetível (210/210), variáveis do Vercel/TiDB e checklist antes do deploy. |
+| [21 · Publicação](21-publicacao.md) | Fase 5: roteiro de publicação — commit, CI, backup do TiDB com teste de restauração, ordem das migrações, merge, rollback, variáveis e checklist pós-publicação. |
 
 ## Qualidade e histórico
 | Documento | Conteúdo |

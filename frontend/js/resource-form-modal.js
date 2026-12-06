@@ -109,6 +109,8 @@ async function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
               <div><label class="label" for="f-inst">Instituição ou autoria</label><input class="input" id="f-inst" maxlength="255" value="${escapeHtml(meta.inst)}" /></div>
             </div>
             <label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="f-free" ${meta.free ? 'checked' : ''}> Acesso gratuito confirmado</label>
+            ${window.ConectFormatos ? `<div><label class="label" for="f-format">Formato detalhado</label><select class="input" id="f-format" aria-describedby="f-format-dica">${opt(ConectFormatos.FORMATOS, (resource && resource.meta_format) || '', 'Deduzir pelo título e pelo link')}</select>
+              <small id="f-format-dica" class="help">Documentário, palestra, entrevista, e-book, guia… Deixe em “Deduzir” se não tiver certeza.</small></div>` : ''}
           </fieldset>
 
           <label style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="f-published" ${publicado ? 'checked' : ''} aria-describedby="f-published-hint"> Publicado na Biblioteca</label>
@@ -182,6 +184,7 @@ async function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
       language: document.getElementById('f-lang').value,
       institution: document.getElementById('f-inst').value,
       freeAccess: document.getElementById('f-free').checked,
+      ...(document.getElementById('f-format') ? { format: document.getElementById('f-format').value } : {}),
     });
     const saveBtn = document.getElementById('btn-save');
     saveBtn.disabled = true;

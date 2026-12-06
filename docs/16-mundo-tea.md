@@ -10,7 +10,9 @@ Seção educativa e interativa do Conect TEA (`frontend/mundo-tea.html`, item **
 |---|---|
 | **Desafios do cotidiano** | 8 desafios (2 por tema: Comunicação, Inclusão, Rotina, Acolhimento), cada um com 3 situações. Cada situação tem 3 alternativas, **uma atitude mais acolhedora**, explicação de todas as alternativas, um "Para entender" e uma dica. Alguns desafios levam a uma ferramenta ou à Biblioteca. |
 | **Histórias interativas** | 4 histórias com ramificações. A pessoa assume o papel de um personagem, escolhe, vê a consequência e chega a um de 3 ou 4 finais (14 no total). Todo final é "acolhedor" ou "de aprendizado", sempre com uma lição; nenhum é "fracasso". |
-| **Conquistas** | Pontos, 5 níveis, 11 medalhas (com a data em que foram conquistadas) e o histórico das atividades concluídas. |
+| **Conquistas** | Pontos, 5 níveis, 15 medalhas (com a data em que foram conquistadas) e o histórico das atividades concluídas. |
+
+> **Fase 2:** +4 desafios, +2 histórias, +4 medalhas e "Para saber mais" com materiais reais da Biblioteca no fim de cada atividade. As 11 medalhas originais valem para o conjunto original (8 desafios, 4 histórias, meio caminho = 240 pontos), para que ninguém perca uma medalha já conquistada. Detalhes em [18 · Fase 2](18-fase2-conteudos-comunicador.md).
 | **Personagens** | 7 personagens fictícios e diversos (idades, gêneros, tons de pele, jeitos de se comunicar, incluindo comunicação alternativa), com ilustrações em SVG feitas no próprio código. |
 
 ### Pontos

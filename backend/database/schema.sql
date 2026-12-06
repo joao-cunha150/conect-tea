@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS resources (
   meta_institution VARCHAR(255) NULL DEFAULT NULL,
   meta_language    VARCHAR(5)   NULL DEFAULT NULL,   -- pt | en | es
   meta_free        TINYINT(1)   NULL DEFAULT NULL,   -- 1 = acesso gratuito confirmado
+  meta_format      VARCHAR(20)  NULL DEFAULT NULL,   -- subformato (documentario, palestra, entrevista, ebook, guia...); vazio = deduzido
   views         INT UNSIGNED NOT NULL DEFAULT 0,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -328,6 +329,44 @@ CREATE TABLE IF NOT EXISTS routine_steps (
   KEY idx_steps_user (user_id),
   CONSTRAINT fk_steps_routine FOREIGN KEY (routine_id) REFERENCES routines(id) ON DELETE CASCADE,
   CONSTRAINT fk_steps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Fase 2 (migração 014): progresso nas páginas de conteúdo e Comunicador visual
+CREATE TABLE IF NOT EXISTS user_content (
+  user_id   INT UNSIGNED NOT NULL,
+  kind      ENUM('conhecimento','situacao','apoio') NOT NULL,
+  ref       VARCHAR(60)  NOT NULL,
+  favorite  TINYINT(1)   NOT NULL DEFAULT 0,
+  visits    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  done      TINYINT(1)   NOT NULL DEFAULT 0,
+  first_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  done_at   DATETIME     NULL DEFAULT NULL,
+  PRIMARY KEY (user_id, kind, ref),
+  KEY idx_user_content_last (user_id, last_at),
+  CONSTRAINT fk_user_content_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS communicator_cards (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  category   VARCHAR(20)  NOT NULL,
+  text       VARCHAR(80)  NOT NULL,
+  symbol     VARCHAR(20)  NULL DEFAULT NULL,
+  image      MEDIUMTEXT   NULL,
+  position   SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_comm_cards_user (user_id, category, position),
+  CONSTRAINT fk_comm_cards_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS communicator_prefs (
+  user_id     INT UNSIGNED PRIMARY KEY,
+  hidden      TEXT         NULL,           -- ids dos cartões prontos escondidos, separados por vírgula
+  phrases     TEXT         NULL,           -- frases salvas (JSON: lista de listas de ids de cartões)
+  voice_rate  DECIMAL(3,2) NOT NULL DEFAULT 1.00,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_comm_prefs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rate_limits (

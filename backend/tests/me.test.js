@@ -3,7 +3,8 @@
 // Como rodar:  1) banco criado com database/banco-completo.sql (contas de teste)  2) API no ar (npm start)  3) npm test
 // Cria 1 conta nova por execução (o limite de cadastros é 10 por hora por endereço). Use SEMPRE um banco de teste.
 // =====================================================================
-const { describe, it, before } = require('node:test');
+const { describe, it, before, after } = require('node:test');
+const { excluirConta } = require('./support/conta-temporaria');
 const assert = require('node:assert/strict');
 
 const API = process.env.TEST_API_URL || 'http://localhost:3333/api';
@@ -15,6 +16,7 @@ async function call(method, path, { token, body } = {}) {
 const login = async (email, password) => (await call('POST', '/auth/login', { body: { email, password } })).data;
 
 let novo, demo, pro, admin;
+after(async () => { if (novo && novo.token) assert.equal(await excluirConta(API, novo.token, 'senhaTeste123'), 200); });
 before(async () => {
   novo = (await call('POST', '/auth/register', { body: { name: 'Pessoa Nova', email: `me.${Date.now()}@teste.com`, password: 'senhaTeste123' } })).data;
   demo = await login('demo@conecttea.local', '123456'); pro = await login('profissional@conecttea.local', '123456'); admin = await login('admin@conecttea.local', 'admin123');

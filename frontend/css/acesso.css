@@ -165,3 +165,7 @@
   .ac-card { grid-column: 1; grid-row: 2; }
   .ac-gain { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 24px; padding-top: 36px; }
 }
+
+/* Fase 3: o painel lateral é sempre escuro, então o título fica claro em qualquer tema */
+.ac-aside h2 { color: #fff; }
+.ac-aside h2 em { color: #9FC0FF; }

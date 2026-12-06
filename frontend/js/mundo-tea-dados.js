@@ -341,6 +341,139 @@
           dica: 'A Biblioteca do Conect TEA reúne materiais com fonte original para começar.' },
       ],
     },
+    // ---------- Fase 2: novos desafios do cotidiano ----------
+    {
+      id: 'na-consulta', cat: 'comunicacao', titulo: 'Na consulta médica', minutos: 4, personagens: ['rafa'], novo: true,
+      resumo: 'O Rafa vai a uma consulta por causa de uma dor no ombro. Você trabalha na recepção e no atendimento da clínica.',
+      perguntas: [
+        { quem: 'rafa', situacao: 'O Rafa chega dez minutos antes. A sala de espera está cheia, com TV ligada e um bebê chorando. Ele pergunta se há outro lugar para esperar.',
+          pergunta: 'Como você responde?',
+          alternativas: [
+            { t: 'Explicar que todos esperam no mesmo lugar e pedir que ele se sente.', retorno: 'Regras iguais nem sempre são justas. Um ajuste simples pode tornar a espera possível para quem sente o ambiente de forma mais intensa.' },
+            { t: 'Oferecer um canto mais calmo ou avisar por mensagem quando for a vez dele.', melhor: true, retorno: 'Isso. Pequenas adaptações, como esperar em outro lugar, reduzem a sobrecarga antes mesmo da consulta começar.' },
+            { t: 'Diminuir o volume da TV sem dizer nada a ele.', retorno: 'Ajuda um pouco, mas o pedido dele era outro. Responder ao que a pessoa pediu mostra que ela foi ouvida.' },
+          ],
+          explicacao: 'Salas de espera reúnem barulho, luz forte e imprevisibilidade. Para muitas pessoas autistas, esperar em um lugar mais calmo faz diferença.',
+          dica: 'Perguntar “prefere esperar aqui ou em outro lugar?” custa pouco e evita sofrimento.' },
+        { quem: 'rafa', situacao: 'No consultório, o médico pergunta “de zero a dez, quanto dói?”. O Rafa fica em silêncio, pensando.',
+          pergunta: 'O que ajuda nesse momento?',
+          alternativas: [
+            { t: 'Dar tempo e oferecer outra forma de responder, como uma escala com figuras ou apontar onde dói.', melhor: true, retorno: 'Ótimo. Algumas pessoas têm dificuldade em transformar sensações em números. Outras formas de resposta ajudam a comunicar melhor.' },
+            { t: 'Concluir que não deve ser nada grave, já que ele não respondeu.', retorno: 'O silêncio não indica ausência de dor. Muitas pessoas autistas percebem ou expressam a dor de um jeito diferente.' },
+            { t: 'Repetir a pergunta mais alto.', retorno: 'Ele ouviu. Repetir mais alto aumenta a pressão e não ajuda a pensar.' },
+          ],
+          explicacao: 'A interocepção — perceber sinais internos como dor e fome — pode funcionar de forma diferente no autismo. Escalas visuais e perguntas concretas ajudam.',
+          dica: 'Perguntas como “dói mais quando você levanta o braço?” costumam ser mais fáceis do que números.' },
+        { quem: 'rafa', situacao: 'O médico vai examinar o ombro e já estende a mão.',
+          pergunta: 'Qual é a atitude mais respeitosa?',
+          alternativas: [
+            { t: 'Examinar rápido, para acabar logo.', retorno: 'Rapidez sem aviso pode assustar. Toques inesperados são especialmente difíceis para quem tem sensibilidade ao toque.' },
+            { t: 'Pedir para a pessoa que acompanha segurar o Rafa.', retorno: 'Conter alguém sem necessidade de segurança é desrespeitoso e pode ser traumático.' },
+            { t: 'Explicar o que vai fazer, mostrar onde vai tocar e perguntar se pode começar.', melhor: true, retorno: 'Exato. Avisar antes e pedir permissão dá previsibilidade e controle à pessoa.' },
+          ],
+          explicacao: 'Saber o que vai acontecer e poder dizer “espera” torna exames muito mais tranquilos.',
+          dica: 'Combine um sinal para pausa, como levantar a mão.' },
+      ],
+    },
+    {
+      id: 'festa-da-turma', cat: 'inclusao', titulo: 'A festa da turma', minutos: 4, personagens: ['lia', 'theo', 'helena'], novo: true,
+      resumo: 'A turma da Lia e do Theo vai organizar a festa de fim de ano. Você faz parte da comissão.',
+      perguntas: [
+        { quem: 'theo', situacao: 'A comissão sugere música bem alta e luzes piscando a festa toda. A Lia diz que talvez não consiga ficar.',
+          pergunta: 'O que a comissão pode fazer?',
+          alternativas: [
+            { t: 'Manter o plano: a maioria quer assim.', retorno: 'Quando a festa é da turma toda, pensar só na maioria deixa pessoas de fora.' },
+            { t: 'Combinar um volume moderado, avisar antes das luzes e reservar uma sala tranquila para pausas.', melhor: true, retorno: 'Isso. Ajustes simples permitem que mais gente participe e aproveite.' },
+            { t: 'Sugerir que a Lia venha só no começo.', retorno: 'Pode ser uma escolha dela, mas não deve ser a única opção oferecida.' },
+          ],
+          explicacao: 'Ambientes com menos estímulos (“sensory-friendly”) beneficiam pessoas autistas e muitas outras pessoas.',
+          dica: 'Pergunte a quem vai participar o que tornaria a festa melhor para cada um.' },
+        { quem: 'helena', situacao: 'A Profª Helena propõe divulgar um roteiro da festa com horários.',
+          pergunta: 'Por que isso ajuda?',
+          alternativas: [
+            { t: 'Porque dá previsibilidade: cada pessoa sabe o que vai acontecer e pode se planejar.', melhor: true, retorno: 'Exato. Saber o que vem a seguir reduz a ansiedade e ajuda a decidir como participar.' },
+            { t: 'Porque assim ninguém pode mudar nada.', retorno: 'O roteiro pode mudar; o importante é avisar quando mudar.' },
+            { t: 'Não ajuda; festa boa é festa de surpresa.', retorno: 'Surpresas podem ser divertidas para alguns e muito difíceis para outros. Dá para ter surpresas combinadas.' },
+          ],
+          explicacao: 'Programações visíveis permitem chegar depois, sair antes ou se preparar para os momentos mais barulhentos.',
+          dica: 'Um aviso do tipo “às 16h vai ter música alta por 20 minutos” já ajuda muito.' },
+        { quem: 'lia', situacao: 'No dia da festa, a Lia passa um tempo na sala tranquila. Um colega comenta: “Ela não está aproveitando”.',
+          pergunta: 'Como você responde?',
+          alternativas: [
+            { t: 'Concordar e chamar a Lia de volta para a pista.', retorno: 'Insistir pode tirar dela justamente o que a está ajudando a ficar na festa.' },
+            { t: 'Ignorar o comentário.', retorno: 'Às vezes basta, mas aqui havia uma chance de explicar com tranquilidade.' },
+            { t: 'Explicar que cada pessoa aproveita do seu jeito, e que a pausa ajuda a Lia a continuar na festa.', melhor: true, retorno: 'Isso. Participar não precisa ser igual para todo mundo.' },
+          ],
+          explicacao: 'Pausas são uma estratégia de regulação, não um sinal de que a pessoa está infeliz ou excluída.',
+          dica: 'Respeitar o jeito de participar de cada um é parte da inclusão.' },
+      ],
+    },
+    {
+      id: 'feriado-diferente', cat: 'rotina', titulo: 'Um feriado diferente', minutos: 4, personagens: ['davi', 'marina'], novo: true,
+      resumo: 'Amanhã é feriado e a família vai visitar a avó. O Davi gosta muito da rotina da escola. Você ajuda a Marina a preparar o dia.',
+      perguntas: [
+        { quem: 'marina', situacao: 'É véspera do feriado. A Marina pensa em contar sobre a viagem só na hora de sair, “para ele não ficar ansioso”.',
+          pergunta: 'O que você sugere?',
+          alternativas: [
+            { t: 'Contar na véspera, mostrando a sequência do dia com figuras.', melhor: true, retorno: 'Isso. Antecipar com apoio visual permite que o Davi se prepare e faça perguntas.' },
+            { t: 'Contar só na hora, como ela pensou.', retorno: 'A surpresa costuma causar mais ansiedade do que o aviso. Saber antes dá tempo para se preparar.' },
+            { t: 'Não contar e dizer que vão à escola.', retorno: 'Enganar quebra a confiança e torna a mudança ainda mais difícil.' },
+          ],
+          explicacao: 'Antecipar mudanças, dizendo o que muda e o que continua igual, é uma das estratégias que mais ajudam.',
+          dica: 'Ferramentas como a Minha Rotina e o Preparador de mudanças ajudam a montar a sequência.' },
+        { quem: 'davi', situacao: 'Na rotina visual, o Davi aponta para a figura da escola e balança a cabeça, preocupado.',
+          pergunta: 'Como continuar?',
+          alternativas: [
+            { t: 'Dizer que ele é grande e não precisa se preocupar.', retorno: 'A preocupação é real. Diminuí-la com palavras não ajuda a entender o que vai acontecer.' },
+            { t: 'Explicar que amanhã não tem escola, mostrar quando a escola volta e incluir algo de que ele gosta no dia.', melhor: true, retorno: 'Ótimo. Mostrar quando a rotina volta e incluir algo conhecido traz segurança.' },
+            { t: 'Tirar a rotina visual para ele esquecer a escola.', retorno: 'A rotina visual é o que ajuda o Davi a entender. Tirá-la deixa tudo mais confuso.' },
+          ],
+          explicacao: 'Saber que a rotina vai voltar e ter algo previsível no meio do novo diminui a insegurança.',
+          dica: 'Levar um objeto ou atividade conhecida para a viagem pode ajudar.' },
+        { quem: 'marina', situacao: 'Na casa da avó, os primos querem que o Davi brinque de pega-pega. Ele está sentado com o tablet.',
+          pergunta: 'O que a Marina pode fazer?',
+          alternativas: [
+            { t: 'Obrigar o Davi a brincar com os primos.', retorno: 'Obrigar costuma gerar desconforto. A participação pode acontecer de outros jeitos.' },
+            { t: 'Perguntar ao Davi como ele quer participar e sugerir aos primos uma brincadeira mais calma junto com ele.', melhor: true, retorno: 'Isso. Oferecer escolhas respeita o Davi e abre espaço para a convivência.' },
+            { t: 'Pedir que os primos deixem o Davi sozinho o tempo todo.', retorno: 'Ele pode precisar de tempo sozinho, mas talvez também queira participar de outro jeito.' },
+          ],
+          explicacao: 'Convivência não precisa seguir um único formato. Brincadeiras com regras claras e menos agitação podem ser boas para todos.',
+          dica: 'Combine pausas e um lugar tranquilo para o Davi na casa.' },
+      ],
+    },
+    {
+      id: 'pedir-espaco', cat: 'acolhimento', titulo: 'Quando alguém precisa de espaço', minutos: 4, personagens: ['bruna'], novo: true,
+      resumo: 'Você divide apartamento com a Bruna. Ela chega de um dia longo de trabalho.',
+      perguntas: [
+        { quem: 'bruna', situacao: 'A Bruna entra, diz “oi” baixinho e vai direto para o quarto com os fones de ouvido.',
+          pergunta: 'O que você faz?',
+          alternativas: [
+            { t: 'Bater na porta para perguntar se ela está brava com você.', retorno: 'Buscar espaço depois de um dia cheio é uma forma de descansar, não um sinal de raiva.' },
+            { t: 'Deixá-la descansar e combinar depois um jeito de ela avisar quando quiser conversar.', melhor: true, retorno: 'Isso. Respeitar o tempo de recuperação é cuidado.' },
+            { t: 'Ligar a TV bem alto para animar o ambiente.', retorno: 'Mais estímulo pode piorar o cansaço.' },
+          ],
+          explicacao: 'Interação, barulho e adaptação gastam energia. Um tempo sozinha ajuda muitas pessoas autistas a recuperar.',
+          dica: 'Um sinal combinado, como uma mensagem ou uma placa na porta, evita mal-entendidos.' },
+        { quem: 'bruna', situacao: 'Mais tarde, a Bruna conta que teve um dia difícil, com reuniões longas e barulho no escritório.',
+          pergunta: 'Qual resposta acolhe melhor?',
+          alternativas: [
+            { t: '“Todo mundo cansa no trabalho, é normal.”', retorno: 'Comparar pode soar como se o cansaço dela não importasse.' },
+            { t: '“Você precisa se acostumar.”', retorno: 'Adaptação constante tem um custo. Mudar o ambiente às vezes é mais justo do que exigir que a pessoa se acostume.' },
+            { t: '“Parece que foi muito cansativo. Quer conversar sobre isso ou prefere só descansar?”', melhor: true, retorno: 'Ótimo. Você reconhece o que ela sente e deixa a escolha com ela.' },
+          ],
+          explicacao: 'Validar a experiência da pessoa é diferente de concordar com tudo: é reconhecer que o que ela sente é real.',
+          dica: 'Oferecer opções (“conversar ou descansar?”) ajuda quando a energia está baixa.' },
+        { quem: 'bruna', situacao: 'A Bruna pensa em pedir à empresa para trabalhar num canto mais silencioso.',
+          pergunta: 'Como você pode apoiar?',
+          alternativas: [
+            { t: 'Ajudar a pensar em como fazer o pedido, se ela quiser, lembrando que a decisão é dela.', melhor: true, retorno: 'Isso. Apoio é estar disponível sem tomar a decisão pela pessoa.' },
+            { t: 'Ligar para a empresa e pedir por ela.', retorno: 'Fazer por ela, sem que peça, tira sua autonomia.' },
+            { t: 'Dizer que pedir ajustes pode prejudicar a carreira dela.', retorno: 'Ajustes razoáveis são um direito e costumam melhorar o trabalho de todos.' },
+          ],
+          explicacao: 'A Lei Brasileira de Inclusão prevê adaptações razoáveis no trabalho. Muitas são simples, como um lugar mais calmo ou instruções por escrito.',
+          dica: 'Fazer o pedido por escrito ajuda a deixar claro o que foi combinado.' },
+      ],
+    },
   ];
 
   // ---------- histórias interativas ----------
@@ -476,6 +609,66 @@
         f4: { titulo: 'Mensagens sem resposta', tipo: 'aprendizado', texto: 'A amizade esfria. Meses depois, a Júlia ainda pensa no "Ok." que ninguém perguntou o que significava.', licao: 'Supor o que o outro sente, em vez de perguntar, pode afastar pessoas. Volte e veja outro caminho.' },
       },
     },
+    // ---------- Fase 2: novas histórias ----------
+    {
+      id: 'onibus-lotado', cat: 'acolhimento', titulo: 'O ônibus lotado', minutos: 5, personagens: ['lia'], novo: true,
+      papel: 'Você é um passageiro', resumo: 'O ônibus está cheio e barulhento. Uma adolescente perto de você parece passar mal. Suas escolhas mudam a viagem.',
+      inicio: 'a',
+      nos: {
+        a: { cena: [['narrador', 'Seis da tarde. O ônibus freia, buzina e todo mundo se aperta. Perto da porta, a Lia cobre os ouvidos e fecha os olhos.'], ['lia', '…muito barulho… muito barulho…']],
+          pergunta: 'O que você faz?',
+          escolhas: [
+            { t: 'Perguntar com calma, de longe, se ela precisa de alguma coisa.', consequencia: 'A Lia abre um olho e balança a cabeça devagar. Ela aponta para o banco vazio do fundo, perto da janela.', prox: 'b' },
+            { t: 'Tocar no ombro dela para chamar sua atenção.', consequencia: 'A Lia leva um susto e se encolhe ainda mais. Algumas pessoas começam a olhar.', prox: 'c' },
+            { t: 'Comentar com outra pessoa que ela está fazendo drama.', consequencia: 'A pessoa ao lado ri. A Lia ouve e aperta mais as mãos contra os ouvidos.', prox: 'c' },
+          ] },
+        b: { cena: [['narrador', 'O banco do fundo está ao seu lado. Uma mulher ia se sentar nele.']],
+          pergunta: 'E agora?',
+          escolhas: [
+            { t: 'Pedir gentilmente se a Lia pode se sentar ali, porque ela não está bem.', consequencia: 'A mulher sorri e cede o lugar. A Lia se senta perto da janela, coloca o capuz e respira devagar.', prox: 'f1' },
+            { t: 'Deixar quieto; não é da sua conta.', consequencia: 'A mulher se senta. A Lia continua de pé, cada vez mais tensa, até descer no ponto seguinte, antes do dela.', prox: 'f2' },
+          ] },
+        c: { cena: [['narrador', 'A Lia está tremendo. As pessoas em volta continuam olhando e alguém pega o celular para filmar.']],
+          pergunta: 'O que você faz?',
+          escolhas: [
+            { t: 'Pedir para não filmarem e abrir espaço em volta dela.', consequencia: 'O rapaz guarda o celular. Com mais espaço, a Lia consegue se apoiar no ferro e respirar.', prox: 'b' },
+            { t: 'Filmar também; pode viralizar.', consequencia: 'A Lia percebe as câmeras, esconde o rosto e desce correndo no próximo ponto.', prox: 'f2' },
+          ] },
+      },
+      finais: {
+        f1: { titulo: 'Uma viagem possível', tipo: 'acolhedor', texto: 'Dois pontos depois, a Lia tira o capuz e diz baixinho: “Obrigada. Era barulho demais.” Ela desce no ponto certo, mais tranquila.', licao: 'Perguntar de forma calma, sem tocar, e diminuir estímulos — como um lugar mais afastado — pode transformar uma sobrecarga em algo suportável.' },
+        f2: { titulo: 'O ponto errado', tipo: 'aprendizado', texto: 'A Lia desce longe de casa e precisa ligar para alguém buscá-la. Você fica pensando no que poderia ter feito diferente.', licao: 'Sobrecarga não é drama. Filmar, comentar ou ignorar aumenta o sofrimento. Que tal voltar e tentar outro caminho?' },
+      },
+    },
+    {
+      id: 'colega-nova', cat: 'inclusao', titulo: 'A colega nova no trabalho', minutos: 5, personagens: ['bruna'], novo: true,
+      papel: 'Você trabalha na mesma equipe', resumo: 'A Bruna começa hoje na sua equipe. Suas escolhas podem facilitar — ou dificultar — a primeira semana dela.',
+      inicio: 'a',
+      nos: {
+        a: { cena: [['narrador', 'Segunda de manhã. O gestor apresenta a Bruna e sai para uma reunião. Ela está com o notebook novo e uma lista de tarefas sem explicação.'], ['bruna', 'Desculpa… o que significa “alinhar com o time até EOD”?']],
+          pergunta: 'Como você responde?',
+          escolhas: [
+            { t: 'Explicar de forma direta: “Até o fim do dia, combinar com a equipe o que você vai fazer. Posso te mostrar como.”', consequencia: 'A Bruna anota tudo. “Obrigada. Prefiro assim, bem explicado.”', prox: 'b' },
+            { t: 'Rir: “Logo você aprende o nosso dialeto.”', consequencia: 'A Bruna sorri sem graça e não pergunta mais nada pelo resto da manhã.', prox: 'c' },
+          ] },
+        b: { cena: [['narrador', 'À tarde, a equipe marca uma reunião de última hora numa sala pequena e barulhenta. A Bruna fica visivelmente desconfortável.']],
+          pergunta: 'O que você sugere?',
+          escolhas: [
+            { t: 'Propor uma pauta escrita e a opção de a Bruna mandar as contribuições por mensagem.', consequencia: 'A reunião fica mais curta e organizada. A Bruna manda três ideias por escrito — duas são adotadas.', prox: 'f1' },
+            { t: 'Não dizer nada; reunião é assim mesmo.', consequencia: 'A Bruna quase não fala. No fim, alguém comenta que ela parece desinteressada.', prox: 'f2' },
+          ] },
+        c: { cena: [['narrador', 'No fim do dia, a Bruna entrega uma tarefa diferente do que o gestor queria. Ela não tinha entendido o pedido.']],
+          pergunta: 'O que você faz?',
+          escolhas: [
+            { t: 'Ajudar a esclarecer o pedido e sugerir que as instruções venham por escrito.', consequencia: 'O gestor concorda em mandar as tarefas por escrito. No dia seguinte, a Bruna entrega tudo certo e antes do prazo.', prox: 'f1' },
+            { t: 'Comentar com a equipe que ela não está dando conta.', consequencia: 'O comentário se espalha. A Bruna percebe e passa a evitar a equipe.', prox: 'f2' },
+          ] },
+      },
+      finais: {
+        f1: { titulo: 'Uma equipe mais clara', tipo: 'acolhedor', texto: 'No fim da semana, a equipe adota pautas escritas e instruções claras para todo mundo. Até quem não é autista diz que ficou mais fácil trabalhar.', licao: 'Comunicação direta e por escrito, sem jargões, é um ajuste simples que ajuda colegas autistas — e a equipe inteira.' },
+        f2: { titulo: 'Uma semana difícil', tipo: 'aprendizado', texto: 'A Bruna termina a semana exausta e pensando se deve continuar. A equipe perde uma colega competente sem nem perceber por quê.', licao: 'Interpretar diferenças de comunicação como falta de interesse ou de capacidade exclui. Experimente voltar e fazer outra escolha.' },
+      },
+    },
   ];
 
   // ---------- pontos, níveis e medalhas ----------
@@ -489,7 +682,12 @@
     { n: 5, nome: 'Embaixada do acolhimento', min: 380 },
   ];
 
-  const porCat = (cat) => DESAFIOS.filter((d) => d.cat === cat).map((d) => d.id);
+  // Medalhas criadas antes da Fase 2 valem para o conjunto ORIGINAL de atividades: acrescentar conteúdo novo não pode
+  // tirar de ninguém uma medalha já conquistada. As atividades novas (novo: true) têm medalhas próprias.
+  const ORIGINAIS = (lista) => lista.filter((a) => !a.novo);
+  const porCat = (cat) => ORIGINAIS(DESAFIOS).filter((d) => d.cat === cat).map((d) => d.id);
+  const NOVAS = () => [...DESAFIOS, ...HISTORIAS].filter((a) => a.novo).map((a) => a.id);
+  const MEIO_CAMINHO = 240;   // metade dos 480 pontos do conjunto original
   // check(estado) recebe o resumo acumulado até aquele momento (veja resumo()).
   const MEDALHAS = [
     { id: 'primeira-peca', nome: 'Primeira peça', desc: 'Concluiu a primeira atividade do Mundo TEA.', icone: 'puzzlePiece', cor: '#1F5FE0', check: (s) => s.concluidas >= 1 },
@@ -498,14 +696,28 @@
     { id: 'dia-previsivel', nome: 'Dia previsível', desc: 'Concluiu todos os desafios de Rotina.', icone: 'calendarClock', cor: '#D99218', check: (s) => porCat('rotina').every((id) => s.feitas.has(id)) },
     { id: 'porto-seguro', nome: 'Porto seguro', desc: 'Concluiu todos os desafios de Acolhimento.', icone: 'heart', cor: '#E5604C', check: (s) => porCat('acolhimento').every((id) => s.feitas.has(id)) },
     { id: 'olhar-atento', nome: 'Olhar atento', desc: 'Escolheu a atitude mais acolhedora em todas as perguntas de um desafio.', icone: 'eye', cor: '#0B84A5', check: (s) => s.desafiosPerfeitos >= 1 },
-    { id: 'contadora-de-historias', nome: 'Contador(a) de histórias', desc: 'Chegou ao final de todas as histórias.', icone: 'bookOpen', cor: '#B0569A', check: (s) => HISTORIAS.every((h) => s.feitas.has(h.id)) },
+    { id: 'contadora-de-historias', nome: 'Contador(a) de histórias', desc: 'Chegou ao final de todas as histórias.', icone: 'bookOpen', cor: '#B0569A', check: (s) => ORIGINAIS(HISTORIAS).every((h) => s.feitas.has(h.id)) },
     { id: 'outros-caminhos', nome: 'Outros caminhos', desc: 'Descobriu dois finais diferentes na mesma história.', icone: 'compass', cor: '#6C7CF0', check: (s) => Object.values(s.finais).some((f) => f.size >= 2) },
     { id: 'tentar-de-novo', nome: 'Tentar de novo', desc: 'Refez uma atividade para ver o que mudava.', icone: 'rotate', cor: '#2E9B64', check: (s) => s.refeitas >= 1 },
-    { id: 'meio-caminho', nome: 'Meio do caminho', desc: 'Alcançou metade dos pontos do Mundo TEA.', icone: 'target', cor: '#D99218', check: (s) => s.pontos >= Math.ceil(pontosMaximos() / 2) },
-    { id: 'mundo-completo', nome: 'Mundo completo', desc: 'Concluiu todos os desafios e todas as histórias.', icone: 'star', cor: '#E5604C', check: (s) => [...DESAFIOS, ...HISTORIAS].every((a) => s.feitas.has(a.id)) },
+    { id: 'meio-caminho', nome: 'Meio do caminho', desc: 'Alcançou metade dos pontos do Mundo TEA.', icone: 'target', cor: '#D99218', check: (s) => s.pontos >= MEIO_CAMINHO },
+    { id: 'mundo-completo', nome: 'Mundo completo', desc: 'Concluiu os 8 primeiros desafios e as 4 primeiras histórias.', icone: 'star', cor: '#E5604C', check: (s) => [...ORIGINAIS(DESAFIOS), ...ORIGINAIS(HISTORIAS)].every((a) => s.feitas.has(a.id)) },
+    // Fase 2
+    { id: 'quatro-cantos', nome: 'Quatro cantos', desc: 'Concluiu pelo menos um desafio de cada categoria.', icone: 'compass', cor: '#0B84A5', check: (s) => CATEGORIAS.every((c) => DESAFIOS.some((d) => d.cat === c.id && s.feitas.has(d.id))) },
+    { id: 'cotidiano-em-cena', nome: 'Cotidiano em cena', desc: 'Concluiu os novos desafios: consulta, festa, feriado e pedir espaço.', icone: 'calendar', cor: '#2E9B8A', check: (s) => DESAFIOS.filter((d) => d.novo).every((d) => s.feitas.has(d.id)) },
+    { id: 'novas-historias', nome: 'Novas histórias', desc: 'Chegou ao final das histórias do ônibus e da colega nova.', icone: 'bookOpen', cor: '#6C7CF0', check: (s) => HISTORIAS.filter((h) => h.novo).every((h) => s.feitas.has(h.id)) },
+    { id: 'tudo-explorado', nome: 'Tudo explorado', desc: 'Concluiu todas as atividades do Mundo TEA, inclusive as novas.', icone: 'starFilled', cor: '#D99218', check: (s) => [...DESAFIOS, ...HISTORIAS].every((a) => s.feitas.has(a.id)) },
   ];
 
   // ---------- regras ----------
+  // Para saber mais: materiais REAIS da Biblioteca (ids de js/catalog*.js, com link conferido; testado em conteudos.test.js).
+  const MATERIAIS = {
+    'tempo-de-resposta': [313, 674], 'mensagem-clara': [344, 646], 'trabalho-em-grupo': [654, 630], 'lugar-para-todos': [645, 650],
+    'quando-o-plano-muda': [211, 323], 'manha-organizada': [205, 211], 'sobrecarga-no-mercado': [318, 206], 'contar-sobre-si': [527, 574],
+    'na-consulta': [135, 585], 'festa-da-turma': [650, 338], 'feriado-diferente': [208, 323], 'pedir-espaco': [615, 344],
+    'primeiro-dia': [338, 130], 'aniversario-do-davi': [317, 311], 'mudanca-no-restaurante': [616, 344], 'grupo-de-mensagens': [625, 624],
+    'onibus-lotado': [318, 218], 'colega-nova': [637, 512],
+  };
+  const materiais = (id) => MATERIAIS[id] || [];
   const desafio = (id) => DESAFIOS.find((d) => d.id === id) || null;
   const historia = (id) => HISTORIAS.find((h) => h.id === id) || null;
   const atividade = (id) => desafio(id) || historia(id);
@@ -629,5 +841,5 @@
   }
 
   return { CATEGORIAS, PERSONAGENS, DESAFIOS, HISTORIAS, PONTOS, NIVEIS, MEDALHAS, desafio, historia, atividade, tipoDe, personagem, categoria,
-    pontosMaximos, nivelDe, pontuarDesafio, percorrerHistoria, resumo, novasMedalhas, historico, progresso, respostaConclusao };
+    pontosMaximos, nivelDe, MATERIAIS, materiais, pontuarDesafio, percorrerHistoria, resumo, novasMedalhas, historico, progresso, respostaConclusao };
 });

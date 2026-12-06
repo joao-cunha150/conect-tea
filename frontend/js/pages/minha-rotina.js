@@ -20,30 +20,8 @@
   const periodoNome = (id) => (R.PERIODOS.find((p) => p.id === id) || {}).nome || 'Outro momento';
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-  // Desenhos dos ícones das atividades: traço simples, uma cor (a do texto), no mesmo estilo de js/icons.js.
-  const DESENHOS = {
-    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
-    banho: '<path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6v-2Z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="m7 20-1 2M17 20l1 2"/>',
-    dentes: '<path d="M7 3C5 3 3.5 4.6 3.5 7c0 3 1.5 5 2 8s1 6 2.5 6 1.5-4 4-4 2.5 4 4 4 2-3 2.5-6 2-5 2-8c0-2.4-1.5-4-3.5-4s-3 1-5 1-3-1-5-1Z"/>',
-    roupa: '<path d="M8 3 4 5.5 2.5 10 6 11v10h12V11l3.5-1L20 5.5 16 3a4 4 0 0 1-8 0Z"/>',
-    comer: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
-    copo: '<path d="M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1L6 3Z"/><path d="M6.6 9h10.8"/>',
-    mochila: '<path d="M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9Z"/><path d="M9 3.5h6"/><path d="M9 14h6v4H9z"/>',
-    escola: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/><circle cx="12" cy="10.5" r="1.5"/>',
-    livro: '<path d="M3 5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H3V5Z"/><path d="M21 5a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h7V5Z"/>',
-    lapis: '<path d="M16 3l5 5L8 21H3v-5L16 3Z"/><path d="M13.5 5.5l5 5"/>',
-    brincar: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3.5 9.5c5 1.5 12 1.5 17 0M3.5 14.5c5-1.5 12-1.5 17 0"/>',
-    musica: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
-    tela: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
-    passeio: '<path d="M12 2 6.5 10H9l-4 6h14l-4-6h2.5L12 2Z"/><path d="M12 16v6"/>',
-    onibus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 18v3M17 18v3"/><path d="M8 14.5h.01M16 14.5h.01"/>',
-    remedio: '<path d="m10.5 20.5-7-7a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7Z"/><path d="m7 10 7 7"/>',
-    pausa: '<path d="M4 18v-5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5"/><path d="M2.5 18h19M5 18v2M19 18v2"/><path d="M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/>',
-    casa: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
-    lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',
-    estrela: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
-  };
-  const desenho = (id, size = 24) => (DESENHOS[id] ? svgIcon(DESENHOS[id], size) : '');
+  // Desenhos dos ícones: módulo compartilhado js/simbolos.js (o mesmo do Comunicador visual).
+  const desenho = (id, size = 24) => ConectSimbolos.svg(id, size);
   // Figura da atividade: a imagem enviada pela pessoa, senão o ícone escolhido, senão um ícone neutro.
   const figura = (a, cls = '') => a.imagem
     ? `<span class="mr-fig mr-fig--img ${cls}" aria-hidden="true"><img src="${esc(a.imagem)}" alt="" loading="lazy" /></span>`

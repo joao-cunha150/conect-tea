@@ -88,6 +88,22 @@
   }
   function secaoDia(d, plano) {
     const r = d.reminders, c = d.checklist;
+    const atualPlano = plano && plano.pendentes[0];
+    if (!r.pending && !c.total && !atualPlano) {
+      return `<section class="pn-panel pn-day pn-day--livre" data-card="hoje" aria-labelledby="dash-dia-h">
+        ${cabeca('dash-dia-h', 'Seu dia', '<a class="pn-link" href="configuracoes-ferramentas.html?modo=agenda">Abrir agenda →</a>')}
+        <div class="pn-livre">
+          <span class="pn-livre-art" aria-hidden="true"></span>
+          <div><strong>Seu dia está livre por enquanto</strong>
+            <p>Organize o que vem pela frente do jeito que funciona para você: lembretes com horário, uma lista de passos ou uma rotina visual.</p>
+            <div class="pn-livre-acoes">
+              <a class="btn btn-sm" href="configuracoes-ferramentas.html?modo=agenda">${ic('bell')}<span>Criar um lembrete</span></a>
+              <a class="btn btn-sm" href="configuracoes-ferramentas.html?modo=checklist">${ic('listChecks')}<span>Montar um checklist</span></a>
+              <a class="btn btn-sm" href="minha-rotina.html">${ic('calendarClock')}<span>Abrir Minha Rotina</span></a>
+            </div></div>
+        </div>
+      </section>`;
+    }
     const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
     const atual = plano && plano.pendentes[0];
     return `<section class="pn-panel pn-day" data-card="hoje" aria-labelledby="dash-dia-h">
@@ -174,6 +190,24 @@
     </section>`;
   }
 
+  // ---------- "Seu Conect TEA": atalhos grandes para as áreas principais, cada um na cor do seu módulo ----------
+  function atalhosModulos() {
+    const A = [
+      ['minha-rotina.html', 'rotina', 'calendarClock', 'Minha Rotina', 'Seu dia em etapas visuais'],
+      ['comunicador.html', 'comunica', 'volumeUp', 'Comunicador', 'Monte e fale sua mensagem'],
+      ['conhecimento.html', 'saber', 'lightbulb', 'Central de Conhecimento', '15 temas explicados'],
+      ['situacoes.html', 'cotidiano', 'compass', 'Situações do cotidiano', 'Como agir com respeito'],
+      ['mundo-tea.html', 'brincar', 'star', 'Mundo TEA', 'Desafios e histórias'],
+      ['ferramentas.html', 'rotina', 'wind', 'Ferramentas', 'Respirar, focar, acalmar'],
+    ];
+    return `<section class="pn-mods" aria-labelledby="dash-mods-h">
+      <h2 id="dash-mods-h" class="pn-mods-h">Seu Conect TEA</h2>
+      <ul>${A.map(([href, mod, icone, nome, sub]) => `<li><a href="${href}" class="pn-mod" data-mod="${mod}">
+        <span class="pn-mod-ic" aria-hidden="true">${ic(icone)}</span><strong>${nome}</strong><small>${sub}</small>
+        <i class="pn-mod-go" aria-hidden="true">${ic('arrowRight')}</i></a></li>`).join('')}</ul>
+    </section>`;
+  }
+
   // ---------- "A Biblioteca em cores": uma faixa fina, cada trecho abre o tema ----------
   function faixaBiblioteca(lib) {
     const temas = typeof CATALOG_THEMES !== 'undefined' && typeof CATALOG_RESOURCES !== 'undefined'
@@ -219,7 +253,7 @@
     const plano = planoReal();
     $('dash-summary').textContent = resumoDoBanner(d, plano);
     contadoresDoMenu(d);
-    root.innerHTML = `<div class="pn-grid">
+    root.innerHTML = `${atalhosModulos()}<div class="pn-grid">
         <div class="pn-main">${secaoDia(d, plano)}${secaoHistorico(d.history)}${secaoFavoritos(d.favorites)}</div>
         <aside class="pn-side" aria-label="Atalhos">${cardIA(d.conversations)}${cardPlano(plano)}${cardFerramentas()}</aside>
       </div>${faixaBiblioteca(d.library)}`;

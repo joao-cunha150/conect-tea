@@ -3,7 +3,7 @@
 -- CONECT TEA — BANCO COMPLETO (MySQL 8 / MariaDB 10.5+ / TiDB)
 -- SOMENTE PARA USO LOCAL E TESTES: contém contas de teste com senhas públicas. Em servidor publicado use banco-completo-nuvem.sql.
 -- Rode este arquivo INTEIRO uma vez. Ele:
---   1) cria o banco conect_tea e as 24 tabelas;
+--   1) cria o banco conect_tea e as 27 tabelas;
 --   2) cadastra os temas e os materiais do site: 107 do catálogo original + 286 da Biblioteca ampliada;
 --   3) cria 3 contas de teste (senhas criptografadas):
 --        admin@conecttea.local / admin123
@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS resources (
   meta_institution VARCHAR(255) NULL DEFAULT NULL,
   meta_language    VARCHAR(5)   NULL DEFAULT NULL,   -- pt | en | es
   meta_free        TINYINT(1)   NULL DEFAULT NULL,   -- 1 = acesso gratuito confirmado
+  meta_format      VARCHAR(20)  NULL DEFAULT NULL,   -- subformato (documentario, palestra, entrevista, ebook, guia...); vazio = deduzido
   views         INT UNSIGNED NOT NULL DEFAULT 0,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -342,6 +343,44 @@ CREATE TABLE IF NOT EXISTS routine_steps (
   KEY idx_steps_user (user_id),
   CONSTRAINT fk_steps_routine FOREIGN KEY (routine_id) REFERENCES routines(id) ON DELETE CASCADE,
   CONSTRAINT fk_steps_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Fase 2 (migração 014): progresso nas páginas de conteúdo e Comunicador visual
+CREATE TABLE IF NOT EXISTS user_content (
+  user_id   INT UNSIGNED NOT NULL,
+  kind      ENUM('conhecimento','situacao','apoio') NOT NULL,
+  ref       VARCHAR(60)  NOT NULL,
+  favorite  TINYINT(1)   NOT NULL DEFAULT 0,
+  visits    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  done      TINYINT(1)   NOT NULL DEFAULT 0,
+  first_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  done_at   DATETIME     NULL DEFAULT NULL,
+  PRIMARY KEY (user_id, kind, ref),
+  KEY idx_user_content_last (user_id, last_at),
+  CONSTRAINT fk_user_content_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS communicator_cards (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  category   VARCHAR(20)  NOT NULL,
+  text       VARCHAR(80)  NOT NULL,
+  symbol     VARCHAR(20)  NULL DEFAULT NULL,
+  image      MEDIUMTEXT   NULL,
+  position   SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_comm_cards_user (user_id, category, position),
+  CONSTRAINT fk_comm_cards_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS communicator_prefs (
+  user_id     INT UNSIGNED PRIMARY KEY,
+  hidden      TEXT         NULL,           -- ids dos cartões prontos escondidos, separados por vírgula
+  phrases     TEXT         NULL,           -- frases salvas (JSON: lista de listas de ids de cartões)
+  voice_rate  DECIMAL(3,2) NOT NULL DEFAULT 1.00,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_comm_prefs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -2113,7 +2152,7 @@ UPDATE resources SET meta_audiences = 'familia,aprender,suspeita', meta_age = 't
 
 -- ---------- Contas de teste ----------
 INSERT INTO users (id, name, email, password_hash, role) VALUES
-(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$vqnOYR1hlGSbQnbQKoecXeSlvK741qzzyM1yZSGUW7s9aCFaL7sNO', 'admin'),
-(2, 'João Demo', 'demo@conecttea.local', '$2a$10$PJAFvFJhEOFODjj1osFU9evR1BYKjsuhQvt8HKrcaRYjyLxaK2UqK', 'user'),
-(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$R.c1d4IoltlKwQl1bccSFesC0qqdtu7B.mni6nBi2lwPUhdb8pW5q', 'professional');
+(1, 'Administrador Demo', 'admin@conecttea.local', '$2a$10$yYsDTqGEKuO8ASXqD/IzKeVPp5/LEeJQ6XLzcC8g0ZxNEmXj.QHlC', 'admin'),
+(2, 'João Demo', 'demo@conecttea.local', '$2a$10$/Uqu8CM1RTR7RZLqqMDj2.23EXo70F4HmNNXAoG/4CizdZPdfX9He', 'user'),
+(3, 'Profissional Demo', 'profissional@conecttea.local', '$2a$10$/xDYhCWgyMcUrLPRGwimIuZuivMzbfm1S/N8POM/JHZG5dyStF9Qq', 'professional');
 INSERT INTO user_settings (user_id) VALUES (1), (2), (3);

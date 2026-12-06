@@ -325,3 +325,13 @@ html.high-contrast .mt-alt, html.high-contrast .mt-card, html.high-contrast .mt-
   .mt-actions { flex-direction: column; align-items: stretch; width: 100%; }
   .mt-actions .btn { justify-content: center; }
 }
+
+/* Fase 2: "Para saber mais" (materiais da Biblioteca) no fim de desafios e histórias */
+.mt-mat:empty { display: none; }
+.mt-mat { margin: 18px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--surface-2); text-align: left; }
+.mt-mat h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 16px var(--display); color: var(--ink); }
+.mt-mat h3 svg { width: 18px; height: 18px; color: var(--brand-text); }
+.mt-mat ul { margin: 0 0 8px; padding-left: 1.2em; }
+.mt-mat li { margin: 0 0 6px; line-height: 1.5; }
+.mt-mat a { color: var(--brand-text); }
+.mt-mat p { margin: 0; font-size: 14px; }
