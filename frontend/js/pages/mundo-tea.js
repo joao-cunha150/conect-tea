@@ -209,8 +209,9 @@
         <div class="mt-stat"><b>${finaisAchados}<small>/${finaisTotal}</small></b><span>finais de histórias descobertos</span></div>
       </section>
       <section class="mt-sec" aria-labelledby="mt-medalhas-h">
-        <div class="mt-sec-head"><h2 id="mt-medalhas-h">Medalhas</h2></div>
-        <ul class="mt-medals" role="list">${P.medalhas.map((m) => `<li class="mt-medal-card ${m.conquistada ? '' : 'locked'}" style="--c:${m.cor}">
+        <div class="mt-sec-head"><h2 id="mt-medalhas-h">Medalhas</h2><span class="mt-sec-note">${conq} de ${P.medalhas.length} conquistadas</span></div>
+        <div class="mt-medal-prog" aria-hidden="true"><i style="width:${Math.round((conq / Math.max(1, P.medalhas.length)) * 100)}%"></i></div>
+        <ul class="mt-medals mt-medals--estante" role="list">${[...P.medalhas].sort((a, b) => Number(b.conquistada) - Number(a.conquistada)).map((m) => `<li class="mt-medal-card ${m.conquistada ? '' : 'locked'}" style="--c:${m.cor}">
           ${medalha(m, 'lg')}<div><strong>${esc(m.nome)}</strong><p>${esc(m.desc)}</p>
           <small>${m.conquistada ? `${ic('checkCircle')} Conquistada em ${esc(dataCurta(m.em))}` : `${ic('lock')} Ainda não conquistada`}</small></div></li>`).join('')}</ul>
       </section>
@@ -235,7 +236,7 @@
         <div class="mt-person-head">${avatar(p.id, 104, { rotulo: true })}<div><h2>${esc(p.nome)}</h2><small>${esc(p.idade)}${p.autista ? ' · pessoa autista' : ''}</small></div></div>
         <p>${esc(p.sobre)}</p>
         <dl><div><dt>${ic('messageCircle')} Como se comunica</dt><dd>${esc(p.comunica)}</dd></div><div><dt>${ic('heart')} O que ajuda</dt><dd>${esc(p.ajuda)}</dd></div></dl>
-        ${aparece(p.id).length ? `<p class="mt-person-in"><span>Aparece em:</span> ${aparece(p.id).map((a) => `<a href="#${M.tipoDe(a.id)}/${a.id}">${esc(a.titulo)}</a>`).join(' · ')}</p>` : ''}
+        ${aparece(p.id).length ? `<div class="mt-person-in"><span>Aparece em</span><ul class="mt-person-links" role="list">${aparece(p.id).map((a) => `<li><a href="#${M.tipoDe(a.id)}/${a.id}">${ic(M.tipoDe(a.id) === 'historia' ? 'bookOpen' : 'target')}<span>${esc(a.titulo)}</span></a></li>`).join('')}</ul></div>` : ''}
       </li>`).join('')}</ul>
       ${nota}`;
     if (foco) { const el = document.getElementById(`p-${foco}`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); return true; } }

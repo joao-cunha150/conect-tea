@@ -44,13 +44,16 @@
     const { t } = itens[0];
     return `<a class="cx-continuar" href="#tema/${t.id}">${ICONS.bookOpen}<span><small>Continuar de onde parou</small><b>${esc(t.titulo)}</b></span>${ICONS.arrowRight}</a>`;
   }
+  const ICONE_GRUPO = { entender: 'lightbulb', 'dia-a-dia': 'sun', inclusao: 'users', vida: 'heart' };
   function cartao(t) {
     const it = C.doItem('conhecimento', t.id) || {};
-    return `<li class="cx-card">
+    const n = K.TEMAS.indexOf(t) + 1;
+    return `<li class="cx-card cx-card--tema" data-grupo="${esc(t.grupo)}">
+      <div class="cx-card-top"><span class="cx-card-ic" aria-hidden="true">${ICONS[ICONE_GRUPO[t.grupo]] || ICONS.bookOpen}</span><span class="cx-card-n" aria-hidden="true">${String(n).padStart(2, '0')}</span></div>
       <p class="cx-card-grupo">${esc(grupoNome(t.grupo))}</p>
       <h3><a href="#tema/${t.id}">${esc(t.titulo)}</a></h3>
       <p>${esc(t.resumo)}</p>
-      <p class="cx-card-estado">${it.concluido ? `<span class="cx-tag cx-tag--ok">${ICONS.check} Lido</span>` : ''}${it.favorito ? `<span class="cx-tag">${ICONS.heartFilled} Favorito</span>` : ''}</p>
+      <p class="cx-card-estado">${it.concluido ? `<span class="cx-tag cx-tag--ok">${ICONS.check} Lido</span>` : ''}${it.favorito ? `<span class="cx-tag">${ICONS.heartFilled} Favorito</span>` : ''}<span class="cx-card-ler" aria-hidden="true">Ler tema ${ICONS.arrowRight}</span></p>
     </li>`;
   }
 
@@ -63,7 +66,7 @@
           <span class="eyebrow">Central de Conhecimento</span>
           <h1 tabindex="-1">Entender o autismo, <em>sem complicação</em></h1>
           <p>${K.TEMAS.length} temas em linguagem simples, com exemplos, orientações práticas e fontes confiáveis. Leia na ordem que quiser.</p>
-          <p class="cx-progresso-txt">${lidos} de ${K.TEMAS.length} temas marcados como lidos</p>
+          <div class="cx-progresso"><p class="cx-progresso-txt">${lidos} de ${K.TEMAS.length} temas marcados como lidos</p><span class="cx-progresso-bar" aria-hidden="true"><i style="width:${Math.round((lidos / K.TEMAS.length) * 100)}%"></i></span></div>
         </div>
       </header>
       ${continuarHtml()}

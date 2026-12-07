@@ -52,7 +52,7 @@
 .ct-sec-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
 .ct-sec-ic svg { width: 20px; height: 20px; }
 :root[data-theme='light'] .ct-sec-ic { color: color-mix(in srgb, var(--c) 62%, #0b1530); }
-.ct-sec-h h2 { margin: 0; font: 600 clamp(20px, 2vw, 24px)/1.2 var(--display); letter-spacing: -.02em; }
+.ct-sec-h :is(h2, h3) { margin: 0; font: 600 clamp(20px, 2vw, 24px)/1.2 var(--display); letter-spacing: -.02em; }
 .ct-sec-h p { margin: 3px 0 0; font-size: 14.5px; color: var(--ink-faint); }
 .ct-count { margin-left: auto; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
 .ct-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

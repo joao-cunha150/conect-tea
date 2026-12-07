@@ -1,4 +1,4 @@
-const CACHE = 'conect-tea-shell-v48';
+const CACHE = 'conect-tea-shell-v49';
 const APP_SHELL = [
   './', './index.html', './chat.html', './biblioteca.html', './painel.html',
   './explorar.html', './meu-plano.html', './configuracoes-perfil.html',
@@ -16,7 +16,7 @@ const APP_SHELL = [
   './situacoes.html', './js/situacoes-dados.js', './js/pages/situacoes.js',
   './familias-educadores.html', './js/apoio-dados.js', './js/pages/familias-educadores.js',
   './comunicador.html', './js/comunicador-dados.js', './js/pages/comunicador.js',
-  './css/identidade.css', './assets/ilustracoes/inicio.svg', './assets/ilustracoes/saber.svg', './assets/ilustracoes/cotidiano.svg',
+  './css/identidade.css', './css/redesign.css', './js/central-hub.js', './assets/ilustracoes/inicio.svg', './assets/ilustracoes/saber.svg', './assets/ilustracoes/cotidiano.svg',
   './assets/ilustracoes/comunica.svg', './assets/ilustracoes/brincar.svg', './assets/ilustracoes/rotina.svg', './assets/ilustracoes/vazio.svg'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting())));

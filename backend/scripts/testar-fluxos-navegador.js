@@ -414,7 +414,7 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   await preencher('#mr-a-titulo', 'Acordar devagar'); await clicar('#mr-form-ativ button[type="submit"]');
   ok(await esperar(`/Acordar devagar/.test(document.querySelector('.mr-edit').innerText)`), 'editar uma atividade salva o novo nome');
   await clicar(`[data-remover="${novaAtiv}"]`); await esperar(`document.querySelector('.confirm-modal')`);
-  ok(await js(`return document.activeElement && document.activeElement.classList.contains('cancel')`), 'excluir pede confirmação com o foco em "Cancelar"');
+  ok(await esperar(`document.activeElement && document.activeElement.classList.contains('cancel')`), 'excluir pede confirmação com o foco em "Cancelar"');
   await clicar('.confirm-modal-btn.confirm');
   ok(await esperar(`document.querySelectorAll('.mr-edit').length === 6`), 'a atividade é excluída depois de confirmar');
   // recomeçar e duplicar (reutilizar)

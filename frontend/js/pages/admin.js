@@ -50,7 +50,7 @@
           </select>
         </td>
         <td data-label="Criado em">${formatDate(u.created_at)}</td>
-        <td>${u.id !== user.id ? `<button type="button" class="admin-del" data-del-user="${u.id}" aria-label="Remover ${escapeHtml(u.name)}">${ICONS.trash}</button>` : ''}</td>
+        <td class="admin-acts-cell" data-label="Ações">${u.id !== user.id ? `<div class="admin-acts"><button type="button" class="admin-act admin-act--danger admin-del" data-del-user="${u.id}" aria-label="Excluir ${escapeHtml(u.name)}">${ICONS.trash}<span aria-hidden="true">Excluir</span></button></div>` : '<span class="admin-you">Você</span>'}</td>
       </tr>`).join('');
 
     document.querySelectorAll('[data-role]').forEach((sel) => {
@@ -119,12 +119,12 @@
     if (typeof DEMO_MODE !== 'undefined' && DEMO_MODE) { $('temas-sec').hidden = true; return; }
     let dados; try { dados = await api.get('/admin/categories'); } catch (err) { showAlert('temas-alert', 'error', err.message); return; }
     $('temas-lista').innerHTML = dados.categories.map((c) => `<tr>
-      <td data-label="Tema"><label class="sr-only" for="tc-${c.id}">Cor de ${escapeHtml(c.name)}</label><input type="color" id="tc-${c.id}" value="${/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : '#5A93E0'}" style="width:32px;height:28px;padding:0;border:0;background:none;vertical-align:middle">
-        <label class="sr-only" for="tn-${c.id}">Nome do tema</label><input class="input" id="tn-${c.id}" value="${escapeHtml(c.name)}" maxlength="100" style="display:inline-block;width:auto;min-width:160px"></td>
+      <td data-label="Tema"><div class="admin-tema"><label class="sr-only" for="tc-${c.id}">Cor de ${escapeHtml(c.name)}</label><input type="color" class="admin-cor" id="tc-${c.id}" value="${/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : '#5A93E0'}">
+        <label class="sr-only" for="tn-${c.id}">Nome do tema</label><input class="input" id="tn-${c.id}" value="${escapeHtml(c.name)}" maxlength="100"></div></td>
       <td data-label="Slug"><code>${escapeHtml(c.slug)}</code></td>
       <td data-label="Materiais">${c.publicados} publicados${c.total - c.publicados ? ` · ${c.total - c.publicados} rascunhos` : ''}</td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="vx-btn" data-tema-salvar="${c.id}">Salvar</button>
-        <button type="button" class="vx-btn" data-tema-remover="${c.id}" ${c.total ? `disabled title="Tem ${c.total} materiais: mude-os de tema antes"` : ''}>Remover</button></div></td>
+      <td class="admin-acts-cell" data-label="Ações"><div class="admin-acts"><button type="button" class="admin-act" data-tema-salvar="${c.id}" aria-label="Salvar o tema ${escapeHtml(c.name)}">Salvar</button>
+        <button type="button" class="admin-act admin-act--danger" data-tema-remover="${c.id}" aria-label="Remover o tema ${escapeHtml(c.name)}" ${c.total ? `disabled title="Tem ${c.total} materiais: mude-os de tema antes"` : ''}>Remover</button></div></td>
     </tr>`).join('');
     document.querySelectorAll('[data-tema-salvar]').forEach((b) => b.onclick = async () => {
       const id = b.dataset.temaSalvar;

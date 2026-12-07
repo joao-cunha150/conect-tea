@@ -253,7 +253,7 @@
     const plano = planoReal();
     $('dash-summary').textContent = resumoDoBanner(d, plano);
     contadoresDoMenu(d);
-    root.innerHTML = `${atalhosModulos()}<div class="pn-grid">
+    root.innerHTML = `${typeof CentralHub !== 'undefined' ? CentralHub.render({ id: 'central-de-ferramentas', compacto: true, subtitulo: 'Comunicação, rotina, aprendizagem e informação: escolha por onde começar.', link: { href: 'ferramentas.html', texto: 'Abrir a Central' } }) : atalhosModulos()}<div class="pn-grid">
         <div class="pn-main">${secaoDia(d, plano)}${secaoHistorico(d.history)}${secaoFavoritos(d.favorites)}</div>
         <aside class="pn-side" aria-label="Atalhos">${cardIA(d.conversations)}${cardPlano(plano)}${cardFerramentas()}</aside>
       </div>${faixaBiblioteca(d.library)}`;

@@ -62,13 +62,13 @@
     <header class="ct-head">
       <div>
         <span class="ct-eyebrow">Central de ferramentas</span>
-        <h1>Ferramentas para o <em class="pg-em">dia a dia</em></h1>
-        <p>Recursos para perceber como você está, dizer o que precisa, organizar a rotina e se preparar para o que vem. Cada ferramenta tem a sua própria experiência, e você usa só as que ajudam.</p>
+        <h1>Central de <em class="pg-em">Ferramentas</em></h1>
+        <p>Comunicar, organizar a rotina, aprender e se informar: tudo o que o Conect TEA oferece, reunido em um só lugar. Use só o que ajuda você.</p>
       </div>
       <div class="ct-stats" aria-label="Resumo">
         <div class="ct-stat"><b>${TOOLS.length}</b><span>ferramentas</span></div>
         <div class="ct-stat"><b>${nScen}</b><span>cenários</span></div>
-        <div class="ct-stat"><b>${CATS.length}</b><span>categorias</span></div>
+        <div class="ct-stat"><b>4</b><span>áreas</span></div>
       </div>
     </header>
 
@@ -82,6 +82,10 @@
       </div>
     </aside>
 
+    ${typeof CentralHub !== 'undefined' ? CentralHub.render({ id: 'areas', titulo: 'Escolha por objetivo', subtitulo: 'Quatro áreas, cada uma com a sua ferramenta principal e atalhos relacionados.' }) : ''}
+
+    <section class="ct-rapidas" id="ferramentas-rapidas" aria-labelledby="ct-rapidas-h">
+    <div class="ct-rapidas-h"><h2 id="ct-rapidas-h">Ferramentas do dia a dia</h2><p>${TOOLS.length} ferramentas rápidas para perceber como você está, regular, se organizar e pedir apoio.</p></div>
     <div class="ct-bar">
       <ul class="ct-chips" id="ct-chips" role="list" aria-label="Filtrar por categoria"></ul>
       <label class="ct-search"><span class="sr-only">Buscar ferramenta</span>${ic('search')}<input id="ct-q" type="search" placeholder="Buscar…" autocomplete="off" /></label>
@@ -91,11 +95,12 @@
     <div id="ct-secs">
       ${CATS.map((c) => `
       <section class="ct-sec" id="cat-${c.id}" data-cat="${c.id}" style="--cat:${c.c}" aria-labelledby="h-${c.id}">
-        <div class="ct-sec-h"><span class="ct-sec-ic" aria-hidden="true">${ic(c.icon)}</span><div><h2 id="h-${c.id}">${esc(c.name)}</h2><p>${esc(c.desc)}</p></div><span class="ct-count">${perCat(c.id).length} ${perCat(c.id).length === 1 ? 'ferramenta' : 'ferramentas'}</span></div>
+        <div class="ct-sec-h"><span class="ct-sec-ic" aria-hidden="true">${ic(c.icon)}</span><div><h3 id="h-${c.id}">${esc(c.name)}</h3><p>${esc(c.desc)}</p></div><span class="ct-count">${perCat(c.id).length} ${perCat(c.id).length === 1 ? 'ferramenta' : 'ferramentas'}</span></div>
         <div class="ct-grid">${perCat(c.id).map(card).join('')}</div>
       </section>`).join('')}
     </div>
     <div class="ct-empty" id="ct-empty" hidden><strong>Nenhuma ferramenta encontrada</strong>Tente outra palavra, como “respirar”, “tempo” ou “conversa”, ou escolha “Todas”.</div>
+    </section>
     <p class="ct-note">O Checklist e a Agenda são salvos na sua conta. As demais ferramentas guardam os dados somente neste navegador e nenhuma toca som sozinha.</p>`;
 
   // ---------- filtros ----------

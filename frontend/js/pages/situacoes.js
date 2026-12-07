@@ -57,11 +57,11 @@
     $('#cx-contagem').textContent = `${l.length} ${l.length === 1 ? 'situação' : 'situações'}`;
     $('#cx-grid').innerHTML = l.length ? l.map((s) => {
       const it = C.doItem('situacao', s.id) || {};
-      return `<li class="cx-card cx-card--sit">
+      return `<li class="cx-card cx-card--sit" data-lugar="${esc(s.lugar)}">
         <span class="cx-sit-ic" aria-hidden="true">${sym(s.simbolo, 30)}</span>
         <h3><a href="#${s.id}">${esc(s.titulo)}</a></h3>
         <p>${esc(s.resumo)}</p>
-        <p class="cx-card-estado"><span class="cx-tag cx-tag--neutro">${esc(lugarNome(s.lugar))}</span>${it.concluido ? `<span class="cx-tag cx-tag--ok">${ICONS.check} Lida</span>` : ''}${it.favorito ? `<span class="cx-tag">${ICONS.heartFilled} Favorita</span>` : ''}</p>
+        <p class="cx-card-estado"><span class="cx-tag cx-tag--neutro">${esc(lugarNome(s.lugar))}</span>${it.concluido ? `<span class="cx-tag cx-tag--ok">${ICONS.check} Lida</span>` : ''}${it.favorito ? `<span class="cx-tag">${ICONS.heartFilled} Favorita</span>` : ''}<span class="cx-card-ler" aria-hidden="true">Ver como agir ${ICONS.arrowRight}</span></p>
       </li>`;
     }).join('') : `<li class="cx-vazio"><p>Nenhuma situação encontrada. Tente outra palavra ou <a href="chat.html?novo=1">pergunte à Conect IA</a>.</p></li>`;
   }

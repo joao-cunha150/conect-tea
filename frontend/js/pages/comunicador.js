@@ -58,24 +58,27 @@
       </header>
       ${disponivel ? '' : `<p class="mr-notice" role="status">${ICONS.alertCircle}<span>O Comunicador ainda não pode salvar neste servidor. Os cartões prontos funcionam; cartões próprios e frases salvas ficam indisponíveis.</span></p>`}
       <section class="cm-msg" aria-labelledby="cm-msg-t">
-        <h2 id="cm-msg-t" class="sr-only">Mensagem</h2>
+        <div class="cm-msg-h"><h2 id="cm-msg-t" class="cm-msg-label">${ICONS.messageSquare}<span>Sua mensagem</span></h2><span class="cm-msg-n" id="cm-msg-n" aria-hidden="true"></span></div>
         <ol class="cm-faixa" id="cm-faixa" aria-label="Cartões da mensagem"></ol>
         <p class="cm-texto" id="cm-texto" aria-live="off"></p>
         <div class="cm-msg-acoes">
           <button type="button" class="btn btn-primary" id="cm-falar">${ICONS.volumeUp}<span>Ouvir</span></button>
           <button type="button" class="btn btn-ghost" id="cm-tela">${ICONS.eye}<span>Tela cheia</span></button>
           <button type="button" class="btn btn-ghost" id="cm-salvar-frase">${ICONS.starFilled}<span>Guardar frase</span></button>
-          <button type="button" class="btn btn-ghost" id="cm-limpar">${ICONS.x}<span>Limpar</span></button>
+          <span class="cm-msg-sep" aria-hidden="true"></span>
+          <button type="button" class="btn btn-ghost cm-limpar" id="cm-limpar">${ICONS.x}<span>Limpar</span></button>
         </div>
       </section>
-      <div class="cx-seg cm-cats" role="group" aria-label="Categorias">
-        ${CC.CATEGORIAS.map((c) => `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}" style="--c:${c.cor}">${esc(c.nome)}</button>`).join('')}
+      <h2 class="cm-step" id="cm-cats-t"><span aria-hidden="true">1</span>Escolha uma categoria</h2>
+      <div class="cx-seg cm-cats" role="group" aria-labelledby="cm-cats-t">
+        ${CC.CATEGORIAS.map((c) => { const p = CC.PRONTOS.find((x) => x.categoria === c.id); return `<button type="button" data-cat="${c.id}" aria-pressed="${c.id === cat}" style="--c:${c.cor}"><span class="cm-cat-fig" aria-hidden="true">${SB.svg((p && p.simbolo) || 'estrela', 22)}</span><span>${esc(c.nome)}</span></button>`; }).join('')}
       </div>
       <div class="cm-barra">
         <label class="cm-opt"><input type="checkbox" id="cm-toque" ${falarAoTocar ? 'checked' : ''}> Ler cada cartão ao tocar</label>
         <button type="button" class="btn btn-ghost btn-sm" id="cm-personalizar" aria-pressed="${personalizar}">${ICONS.pencil}<span>${personalizar ? 'Concluir personalização' : 'Personalizar'}</span></button>
       </div>
-      <ul class="cm-grade" id="cm-grade" aria-label="Cartões"></ul>
+      <h2 class="cm-step" id="cm-grade-t"><span aria-hidden="true">2</span><b id="cm-grade-nome"></b></h2>
+      <ul class="cm-grade" id="cm-grade" aria-labelledby="cm-grade-t"></ul>
       <div id="cm-editor"></div>
       <section class="cx-sec" aria-labelledby="cm-frases-t"><h2 id="cm-frases-t">Frases guardadas</h2><ul class="cm-frases" id="cm-frases"></ul></section>
       <aside class="cx-aviso">${ICONS.alertCircle}<p>Os cartões são sugestões. Use os que fazem sentido para você e do jeito que preferir — tocar, apontar, mostrar a tela ou ouvir. A leitura em voz alta usa a voz do seu aparelho e depende do navegador. Seus cartões ficam salvos na sua conta.</p></aside>
@@ -102,6 +105,7 @@
       </li>`).join('') : '<li class="cm-vazia">Sua mensagem aparece aqui. Toque nos cartões abaixo.</li>';
     $('#cm-texto').textContent = textoMensagem();
     for (const id of ['cm-falar', 'cm-tela', 'cm-limpar', 'cm-salvar-frase']) $('#' + id).disabled = !mensagem.length;
+    const nMsg = $('#cm-msg-n'); if (nMsg) nMsg.textContent = mensagem.length ? `${mensagem.length} ${mensagem.length === 1 ? 'cartão' : 'cartões'}` : '';
     if (!disponivel) $('#cm-salvar-frase').disabled = true;
     ol.querySelectorAll('[data-mover]').forEach((b) => {
       b.onclick = () => {
@@ -123,6 +127,7 @@
     const lista = daCategoria(cat);
     const g = $('#cm-grade');
     g.style.setProperty('--c', corDe(cat));
+    const gNome = $('#cm-grade-nome'); if (gNome) { gNome.textContent = `Toque nos cartões de ${(CC.categoria(cat) || {}).nome || ''}`; gNome.parentNode.style.setProperty('--c', corDe(cat)); }
     const proprios = lista.filter((c) => !c.pronto);
     g.innerHTML = lista.map((c) => {
       const esc0 = escondido(c);
