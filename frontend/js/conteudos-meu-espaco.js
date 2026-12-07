@@ -16,7 +16,7 @@
 
   function info(i) {
     if (i.tipo === 'conhecimento' && window.ConectConhecimento) { const t = ConectConhecimento.tema(i.ref); return t && { titulo: t.titulo, resumo: t.resumo, href: `conhecimento.html#tema/${t.id}`, ic: ICONS.lightbulb }; }
-    if (i.tipo === 'situacao' && window.ConectSituacoes) { const s = ConectSituacoes.situacao(i.ref); return s && { titulo: s.titulo, resumo: s.resumo, href: `situacoes.html#${s.id}`, ic: ICONS.puzzlePiece || ICONS.compass }; }
+    if (i.tipo === 'situacao' && window.ConectSituacoes) { const s = ConectSituacoes.situacao(i.ref); return s && { titulo: s.titulo, resumo: s.resumo, href: `conhecimento.html#guia/${s.id}`, ic: ICONS.puzzlePiece || ICONS.compass }; }
     if (i.tipo === 'apoio' && window.ConectApoio) { const s = ConectApoio.secao(i.ref); return s && { titulo: s.titulo, resumo: s.resumo, href: `familias-educadores.html#${s.publico}`, ic: ICONS.users }; }
     return null;
   }

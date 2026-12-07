@@ -173,3 +173,53 @@
 .ct-stat { background: var(--surface); border: 0; box-shadow: var(--sh-1); }
 @media (max-width: 860px) { .ct-head { padding: 26px 20px; border-radius: 24px; } }
 :root[data-comfort='minimal'] .ct-head, html.high-contrast .ct-head { background: var(--surface); }
+
+
+/* =====================================================================
+   Etapa 3 — todas as ferramentas visíveis em cartões iguais (ícone, nome, descrição curta, detalhe).
+   Substitui a grade com cartões grandes/largos e ilustrações (que deixava ferramentas longe do topo).
+   ===================================================================== */
+.ct .ct-rapidas { margin-top: 8px; }
+.ct .ct-rapidas-h h2 { margin: 0; font: 680 clamp(22px, 2.2vw, 28px)/1.15 var(--display); letter-spacing: -.025em; color: var(--ink); }
+.ct .ct-rapidas-h p { margin: 6px 0 0; font-size: 15.5px; color: var(--ink-soft); }
+.ct .ctf-sec { margin: 0 0 36px; }
+.ct .ctf-sec .ct-sec-h { margin-bottom: 14px; }
+.ctf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr)); gap: 14px; }
+.ctf-grid > li { display: flex; }
+.ctf-card { --c: var(--tool); position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; min-height: 100%; padding: 18px; border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--sh-card, 0 1px 2px rgba(15, 23, 42, .05)); color: var(--ink);
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.ctf-card:hover { text-decoration: none; border-color: color-mix(in srgb, var(--c) 55%, var(--border)); box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-2px); }
+.ctf-card:focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 3px rgba(59, 130, 246, .5)); }
+.ctf-ic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: color-mix(in srgb, var(--c) 78%, var(--ink)); }
+.ctf-ic svg { width: 24px; height: 24px; }
+.ctf-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; align-self: stretch; }
+.ctf-t { font: 650 16.5px/1.3 var(--display); letter-spacing: -.01em; color: var(--ink); }
+.ctf-d { font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+.ctf-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
+.ctf-meta { padding: 3px 9px; border-radius: 99px; background: var(--surface-2); font: 600 12px/1.4 var(--font); color: var(--ink-soft); }
+.ctf-go { display: inline-flex; align-items: center; gap: 4px; font: 650 13.5px var(--font); color: color-mix(in srgb, var(--c) 70%, var(--ink)); white-space: nowrap; }
+.ctf-go svg, .ctf-seta svg { width: 15px; height: 15px; }
+.ctf-card:hover .ctf-go svg { transform: translateX(2px); }
+.ctf-mais { margin: 12px 0 20px; padding-top: 28px; border-top: 1px solid var(--border); }
+.ctf-mais .ct-rapidas-h { margin-bottom: 16px; }
+.ctf-card--mais { align-items: center; padding: 14px 16px; box-shadow: none; }
+.ctf-card--mais .ctf-ic { width: 42px; height: 42px; border-radius: 12px; }
+.ctf-card--mais .ctf-ic svg { width: 21px; height: 21px; }
+.ctf-card--mais .ctf-t { font-size: 15.5px; }
+.ctf-card--mais .ctf-d { font-size: 13.5px; }
+.ctf-seta { flex: none; color: var(--ink-faint); }
+.ctf-card[hidden] { display: none; }
+@media (max-width: 640px) {
+  .ctf-grid { gap: 10px; }
+  .ctf-card { padding: 14px; gap: 12px; border-radius: 16px; }
+  .ctf-ic { width: 42px; height: 42px; border-radius: 12px; }
+  .ct .ct-stats { display: none; }
+  .ct .ct-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px 6px; }
+  .ct .ct-chip { flex: none; }
+  .ct .ct-search { max-width: none; flex-basis: 100%; }
+}
+:root[data-comfort='minimal'] .ctf-card, :root[data-comfort='calm'] .ctf-card { box-shadow: none; }
+:root[data-comfort='minimal'] .ctf-card:hover, html.reduce-motion .ctf-card:hover { transform: none; }
+html.high-contrast .ctf-card { border: 2px solid CanvasText; }

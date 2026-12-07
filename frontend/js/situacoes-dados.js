@@ -1,6 +1,6 @@
 // ============================================================
 // Situações do Cotidiano — "Como agir?" (arquivo único, usado no navegador E no servidor).
-//   · Navegador: variável global ConectSituacoes (situacoes.html, área Famílias e Educadores, busca global).
+//   · Navegador: variável global ConectSituacoes (guias "Como agir" da Central de Conhecimento, Famílias e Educadores, busca global).
 //   · Servidor: require() — a Conect IA usa as orientações para explicar situações; a API de progresso valida o id.
 // Cada situação tem 7 partes: o que pode estar acontecendo, como perceber sem presumir, como agir, o que evitar,
 // frases que podem ajudar, como adaptar o ambiente e quando buscar apoio profissional.
@@ -57,7 +57,7 @@
       ambiente: ['Deixar à mão uma prancha ou um aplicativo de comunicação.', 'Usar figuras para escolhas do dia a dia (comida, atividade, lugar).', 'Diminuir barulho e distrações na hora de conversar.'],
       profissional: 'Um fonoaudiólogo pode avaliar a comunicação e indicar recursos de Comunicação Alternativa e Aumentativa. Procure ajuda se a pessoa perder habilidades de fala que já tinha.',
       fontes: [313, 110, 586, 506],
-      relacionados: { conhecimento: ['comunicacao-e-interacao'], situacoes: ['interacao-com-outras-pessoas', 'consultas-medicas'], ferramentas: ['comunicador', 'precisando'] },
+      relacionados: { conhecimento: ['comunicacao-e-interacao'], situacoes: ['interacao-com-outras-pessoas', 'consultas-medicas'], ferramentas: ['comunicacao', 'precisando'] },
       palavras: 'não fala não verbal entender pedido comunicação alternativa caa figuras gesto',
     },
     {
@@ -132,7 +132,7 @@
       ambiente: ['Espera em sala separada ou no carro, com aviso por mensagem.', 'Luz mais baixa e menos barulho quando possível.', 'Tempo maior de consulta.'],
       profissional: 'Converse com a equipe de saúde sobre adaptações. Em situações de emergência, ligue para o SAMU (192). Mudanças súbitas de comportamento podem indicar dor ou problema de saúde e merecem avaliação.',
       fontes: [135, 411, 585, 332],
-      relacionados: { conhecimento: ['necessidades-de-apoio', 'comunicacao-e-interacao'], situacoes: ['dificuldade-de-comunicacao', 'mudancas-inesperadas'], ferramentas: ['mudanca', 'comunicador'] },
+      relacionados: { conhecimento: ['necessidades-de-apoio', 'comunicacao-e-interacao'], situacoes: ['dificuldade-de-comunicacao', 'mudancas-inesperadas'], ferramentas: ['mudanca', 'comunicacao'] },
       palavras: 'médico consulta dentista exame hospital vacina dor sus espera procedimento',
     },
     {
@@ -162,7 +162,7 @@
       ambiente: ['Ambiente de refeição calmo, com menos cheiros fortes.', 'Talheres e pratos de que a pessoa gosta.', 'Lugar à mesa mais afastado da cozinha.'],
       profissional: 'Procure avaliação se houver perda de peso, falta de energia, poucos alimentos aceitos (muito restrito) ou sofrimento grande nas refeições. Nutricionista, terapeuta ocupacional e fonoaudiólogo podem ajudar.',
       fontes: [103, 104, 322, 605],
-      relacionados: { conhecimento: ['sensibilidades-sensoriais'], situacoes: ['eventos-e-festas'], ferramentas: ['comunicador'] },
+      relacionados: { conhecimento: ['sensibilidades-sensoriais'], situacoes: ['eventos-e-festas'], ferramentas: ['comunicacao'] },
       palavras: 'comida alimentação seletividade textura cheiro refeição nutrição peso',
     },
     {
@@ -192,7 +192,7 @@
       ambiente: ['Um canto ou cômodo de pausa em casa, na escola e no trabalho.', 'Sinal combinado (um cartão, uma cor, uma mensagem) para pedir espaço.'],
       profissional: 'Isolamento total e prolongado, perda de interesse em tudo ou mudanças bruscas de humor podem indicar sofrimento emocional: procure apoio psicológico. Em risco imediato, ligue 192 ou 188 (CVV).',
       fontes: [615, 327, 644, 318],
-      relacionados: { conhecimento: ['comportamentos-e-interesses', 'diversidade'], situacoes: ['sobrecarga-sensorial'], ferramentas: ['precisando', 'comunicador'] },
+      relacionados: { conhecimento: ['comportamentos-e-interesses', 'diversidade'], situacoes: ['sobrecarga-sensorial'], ferramentas: ['precisando', 'comunicacao'] },
       palavras: 'espaço sozinho silêncio pausa isolar recuperar energia cansaço social burnout',
     },
     {

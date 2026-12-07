@@ -1,9 +1,10 @@
 // ============================================================
-// Mundo TEA — desafios do cotidiano, histórias interativas, conquistas e personagens.
-// Conteúdo e regras: js/mundo-tea-dados.js (o mesmo arquivo que o servidor usa para calcular os pontos).
-// Telas por endereço (#): #inicio · #desafios · #desafio/<id> · #historias · #historia/<id> · #conquistas · #personagens
+// Mundo TEA — histórias interativas sobre autismo e inclusão, e os personagens que aparecem nelas.
+// Conteúdo e regras: js/mundo-tea-dados.js (o mesmo arquivo que o servidor usa para validar as leituras).
+// Sem pontos, níveis, medalhas ou competição: só marca quais histórias a pessoa já leu.
+// Telas por endereço (#): #inicio · #historias · #historia/<id> · #personagens (os endereços antigos são redirecionados).
 // Progresso: API real (/api/mundo/*, salvo na conta) ou modo demonstração (salvo neste navegador).
-// Educativo: as atividades NÃO avaliam, NÃO diagnosticam e NÃO classificam ninguém.
+// Educativo: as histórias NÃO avaliam, NÃO diagnosticam e NÃO classificam ninguém.
 // ============================================================
 (async function () {
   const user = await requireAuth();
@@ -24,10 +25,10 @@
   // ---------- progresso ----------
   let P = null, avisoCarga = '';
   async function carregar() {
-    try { P = await api.get('/mundo/progresso'); avisoCarga = P.persisted ? '' : 'O progresso ainda não pode ser salvo nesta conta. As atividades funcionam normalmente, mas pontos e medalhas não ficam guardados.'; }
-    catch (e) { P = M.progresso([], false); avisoCarga = 'Não foi possível carregar seu progresso agora. As atividades funcionam normalmente; tente recarregar a página mais tarde.'; }
+    try { P = await api.get('/mundo/progresso'); avisoCarga = P.persisted ? '' : 'As histórias funcionam normalmente, mas nesta conta ainda não dá para lembrar quais você já leu.'; }
+    catch (e) { P = M.progresso([], false); avisoCarga = 'Não foi possível carregar quais histórias você já leu. As histórias funcionam normalmente; tente recarregar a página mais tarde.'; }
   }
-  const prog = (id) => (P && P.atividades[id]) || { concluida: false, vezes: 0, melhor: 0, max: 0, finais: [], totalFinais: 0 };
+  const prog = (id) => (P && P.atividades[id]) || { concluida: false, vezes: 0, finais: [], totalFinais: 0 };
 
   // ---------- ilustrações dos personagens (SVG feito aqui, sem imagens externas) ----------
   let avSeq = 0;
@@ -79,92 +80,56 @@
   }
 
   // ---------- peças comuns ----------
-  const ABAS = [['inicio', 'Início', 'home'], ['desafios', 'Desafios', 'target'], ['historias', 'Histórias', 'bookOpen'], ['conquistas', 'Conquistas', 'star'], ['personagens', 'Personagens', 'users']];
+  const ABAS = [['inicio', 'Início', 'home'], ['historias', 'Histórias', 'bookOpen'], ['personagens', 'Personagens', 'users']];
   function abas(atual) {
     return `<nav class="mt-tabs" aria-label="Seções do Mundo TEA">${ABAS.map(([id, nome, icone]) =>
       `<a href="#${id}" class="mt-tab"${id === atual ? ' aria-current="page"' : ''}>${ic(icone)}<span>${nome}</span></a>`).join('')}</nav>`;
   }
-  function barraNivel(compacta = false) {
-    const n = P.nivel, prox = n.proximo;
-    const pct = prox ? Math.round(((P.pontos - n.min) / (prox.min - n.min)) * 100) : 100;
-    return `<div class="mt-level${compacta ? ' mt-level--sm' : ''}">
-      <div class="mt-level-top"><span class="mt-level-n" aria-hidden="true">${n.n}</span><div><small>Nível ${n.n}</small><strong>${esc(n.nome)}</strong></div><b class="mt-points">${P.pontos}<small> pts</small></b></div>
-      <span class="mt-bar" role="progressbar" aria-label="Progresso até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span>
-      <p class="mt-level-next">${prox ? `Faltam <b>${prox.faltam}</b> pontos para o nível ${prox.n}: ${esc(prox.nome)}` : 'Você chegou ao último nível. Que jornada!'}</p>
-    </div>`;
-  }
   const aviso = () => (avisoCarga ? `<p class="mt-notice" role="note">${ic('alertCircle')}<span>${esc(avisoCarga)}</span></p>` : '');
-  const nota = `<p class="mt-disclaimer">${ic('shield')}<span>O Mundo TEA é educativo. As atividades não avaliam, não diagnosticam e não classificam ninguém: pontos e medalhas mostram só o que você explorou. Os personagens são fictícios, e cada pessoa autista é única.</span></p>`;
-  function cabecalho(atual, titulo, texto, { nivel = true } = {}) {
+  const nota = `<p class="mt-disclaimer">${ic('shield')}<span>O Mundo TEA é educativo: as histórias não avaliam, não diagnosticam e não classificam ninguém. Os personagens são fictícios, e cada pessoa autista é única.</span></p>`;
+  function cabecalho(atual, titulo, texto) {
     return `<header class="pg-hero pg-hero--compact mt-hero">
         <div class="pg-copy"><span class="eyebrow">Aprender junto</span><h1 tabindex="-1">${titulo}</h1><p>${texto}</p></div>
-        ${nivel ? `<div class="pg-side">${barraNivel(true)}</div>` : ''}
       </header>${abas(atual)}${aviso()}`;
   }
-  const medalha = (m, size = '') => `<span class="mt-medal ${m.conquistada ? 'on' : ''} ${size}" style="--c:${m.cor}" aria-hidden="true"><span>${ic(m.icone)}</span></span>`;
+  const formatoDe = (a) => (M.desafio(a.id) ? 'cenas' : 'finais');
   function statusCard(id) {
-    const g = prog(id);
-    if (!g.concluida) return '<span class="mt-status">Novo</span>';
-    return `<span class="mt-status ok">${ic('checkCircle')} Concluído${g.vezes > 1 ? ` · ${g.vezes}×` : ''}</span>`;
+    return prog(id).concluida ? `<span class="mt-status ok">${ic('checkCircle')} Lida</span>` : '';
   }
-
-  function cardDesafio(d) {
-    const c = M.categoria(d.cat), g = prog(d.id), pct = g.max ? Math.round((g.melhor / g.max) * 100) : 0;
-    return `<li><a class="mt-card" href="#desafio/${d.id}" style="--c:${c.cor}">
-      <span class="mt-card-top"><span class="mt-chip">${ic(c.icone)} ${esc(c.nome)}</span>${statusCard(d.id)}</span>
-      <span class="mt-card-art">${grupo(d.personagens, 52)}</span>
-      <strong class="mt-card-t">${esc(d.titulo)}</strong>
-      <span class="mt-card-d">${esc(d.resumo)}</span>
-      <span class="mt-card-meta"><span>${d.perguntas.length} situações</span><span>~${d.minutos} min</span>${g.concluida ? `<span>${g.melhor}/${g.max} pts</span>` : ''}</span>
-      ${g.concluida ? `<span class="mt-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}
-      <span class="mt-card-go">${g.concluida ? 'Fazer de novo' : 'Começar'} ${ic('arrowRight') || '→'}</span>
-    </a></li>`;
-  }
-  function cardHistoria(h) {
-    const c = M.categoria(h.cat), g = prog(h.id), total = Object.keys(h.finais).length, achados = (g.finais || []).length;
-    return `<li><a class="mt-card mt-card--story" href="#historia/${h.id}" style="--c:${c.cor}">
-      <span class="mt-card-top"><span class="mt-chip">${ic('bookOpen')} ${esc(c.nome)}</span>${statusCard(h.id)}</span>
-      <span class="mt-card-art">${grupo(h.personagens, 60)}</span>
-      <span class="mt-card-role">${esc(h.papel)}</span>
-      <strong class="mt-card-t">${esc(h.titulo)}</strong>
-      <span class="mt-card-d">${esc(h.resumo)}</span>
-      <span class="mt-card-meta"><span>~${h.minutos} min</span><span>${achados} de ${total} finais descobertos</span></span>
-      <span class="mt-finais" aria-hidden="true">${Object.keys(h.finais).map((f) => `<i class="${(g.finais || []).includes(f) ? 'on' : ''}"></i>`).join('')}</span>
-      <span class="mt-card-go">${g.concluida ? 'Descobrir outro final' : 'Ler e escolher'} ${ic('arrowRight') || '→'}</span>
+  // Cartão único para os dois formatos de história.
+  function cardHistoria(a) {
+    const c = M.categoria(a.cat), g = prog(a.id), cenas = formatoDe(a) === 'cenas';
+    const total = cenas ? a.perguntas.length : Object.keys(a.finais).length;
+    return `<li><a class="mt-card mt-card--story" href="#historia/${a.id}" style="--c:${c.cor}">
+      <span class="mt-card-top"><span class="mt-chip">${ic(c.icone)} ${esc(c.nome)}</span>${statusCard(a.id)}</span>
+      <span class="mt-card-art">${grupo(a.personagens, 56)}</span>
+      ${a.papel ? `<span class="mt-card-role">${esc(a.papel)}</span>` : ''}
+      <strong class="mt-card-t">${esc(a.titulo)}</strong>
+      <span class="mt-card-d">${esc(a.resumo)}</span>
+      <span class="mt-card-meta"><span class="mt-formato">${ic(cenas ? 'listChecks' : 'compass')} ${cenas ? `${total} cenas com explicação` : `${total} finais possíveis`}</span><span>~${a.minutos} min</span></span>
+      <span class="mt-card-go">${g.concluida ? 'Ler de novo' : 'Ler e escolher'} ${ic('arrowRight') || '→'}</span>
     </a></li>`;
   }
 
   // ================= TELAS =================
   function telaInicio() {
-    const proxD = M.DESAFIOS.find((d) => !prog(d.id).concluida);
-    const proxH = M.HISTORIAS.find((h) => !prog(h.id).concluida);
-    const feitosD = M.DESAFIOS.filter((d) => prog(d.id).concluida).length, feitosH = M.HISTORIAS.filter((h) => prog(h.id).concluida).length;
-    const conquistadas = P.medalhas.filter((m) => m.conquistada);
-    const vitrine = [...conquistadas.slice().sort((a, b) => String(b.em).localeCompare(String(a.em))), ...P.medalhas.filter((m) => !m.conquistada)].slice(0, 5);
+    const todas = M.todas();
+    const proxima = todas.find((a) => !prog(a.id).concluida);
+    const sugestoes = proxima ? [proxima, ...todas.filter((a) => a.id !== proxima.id && !prog(a.id).concluida && formatoDe(a) !== formatoDe(proxima)).slice(0, 1)] : todas.slice(0, 2);
     root.innerHTML = `
-      ${cabecalho('inicio', 'Mundo <em>TEA</em>', 'Um lugar para aprender sobre comunicação, inclusão, rotina e acolhimento com situações do dia a dia, histórias em que você escolhe o caminho e personagens que mostram que cada pessoa é única.')}
-      <section class="mt-doors" aria-label="Atividades">
-        <a class="mt-door" href="#desafios" style="--c:#3F72E0">
-          <span class="mt-door-art">${grupo(['davi', 'rafa', 'lia'], 64)}</span>
-          <span class="mt-door-k">${ic('target')} Desafios do cotidiano</span>
-          <strong>Situações reais, alternativas e explicações</strong>
-          <span>Em cada situação, escolha uma atitude e descubra o que ela pode causar. Todas as alternativas vêm com explicação.</span>
-          <span class="mt-door-meta">${feitosD} de ${M.DESAFIOS.length} concluídos <span class="mt-bar" aria-hidden="true"><i style="width:${Math.round((feitosD / M.DESAFIOS.length) * 100)}%"></i></span></span>
-        </a>
-        <a class="mt-door" href="#historias" style="--c:#B0569A">
-          <span class="mt-door-art">${grupo(['bruna', 'theo', 'marina'], 64)}</span>
-          <span class="mt-door-k">${ic('bookOpen')} Histórias interativas</span>
-          <strong>Você escolhe, a história responde</strong>
-          <span>Viva o papel de um personagem, faça escolhas e veja as consequências. Cada final traz um aprendizado.</span>
-          <span class="mt-door-meta">${feitosH} de ${M.HISTORIAS.length} concluídas <span class="mt-bar" aria-hidden="true"><i style="width:${Math.round((feitosH / M.HISTORIAS.length) * 100)}%"></i></span></span>
-        </a>
+      ${cabecalho('inicio', 'Mundo <em>TEA</em>', 'Histórias interativas para compreender o autismo e a inclusão. Você acompanha situações do dia a dia, decide o que fazer e entende, com explicações, o que cada atitude pode causar.')}
+      <section class="mt-como" aria-labelledby="mt-como-h">
+        <h2 id="mt-como-h" class="sr-only">Como funciona</h2>
+        <ol class="mt-passos" role="list">
+          <li><span class="mt-passo-ic" aria-hidden="true">${ic('bookOpen')}</span><div><strong>Escolha uma história</strong><p>Na escola, em casa, no trabalho ou na rua, com personagens diferentes.</p></div></li>
+          <li><span class="mt-passo-ic" aria-hidden="true">${ic('compass')}</span><div><strong>Decida o que fazer</strong><p>Não há escolha proibida: cada caminho mostra uma consequência possível.</p></div></li>
+          <li><span class="mt-passo-ic" aria-hidden="true">${ic('lightbulb')}</span><div><strong>Entenda o porquê</strong><p>Toda escolha vem com explicação, para levar o aprendizado para a vida real.</p></div></li>
+        </ol>
       </section>
-      ${proxD || proxH ? `<section class="mt-sec" aria-labelledby="mt-cont-h"><div class="mt-sec-head"><h2 id="mt-cont-h">${P.concluidas ? 'Continue de onde parou' : 'Comece por aqui'}</h2></div>
-        <ul class="mt-grid mt-grid--2" role="list">${proxD ? cardDesafio(proxD) : ''}${proxH ? cardHistoria(proxH) : ''}</ul></section>` : `<section class="mt-sec"><p class="mt-done">${ic('star')} Você concluiu todas as atividades do Mundo TEA. Refaça as que quiser para descobrir outros caminhos.</p></section>`}
-      <section class="mt-sec" aria-labelledby="mt-med-h">
-        <div class="mt-sec-head"><h2 id="mt-med-h">Medalhas</h2><a class="pg-more" href="#conquistas">Ver conquistas →</a></div>
-        <ul class="mt-shelf" role="list">${vitrine.map((m) => `<li class="${m.conquistada ? '' : 'locked'}">${medalha(m)}<strong>${esc(m.nome)}</strong><small>${m.conquistada ? `Conquistada em ${dataCurta(m.em)}` : 'Ainda não conquistada'}</small></li>`).join('')}</ul>
-        <p class="mt-shelf-sum">${conquistadas.length} de ${P.medalhas.length} medalhas · ${P.concluidas} de ${P.totalAtividades} atividades concluídas</p>
+      <section class="mt-sec" aria-labelledby="mt-cont-h">
+        <div class="mt-sec-head"><h2 id="mt-cont-h">${P.concluidas ? 'Para continuar' : 'Comece por aqui'}</h2><a class="pg-more" href="#historias">Ver as ${todas.length} histórias →</a></div>
+        <ul class="mt-grid mt-grid--2" role="list">${sugestoes.map(cardHistoria).join('')}</ul>
+        ${P.concluidas ? `<p class="mt-sec-note">Você já leu ${plural(P.concluidas, 'história', 'histórias')} de ${todas.length}.</p>` : ''}
       </section>
       <section class="mt-sec" aria-labelledby="mt-per-h">
         <div class="mt-sec-head"><h2 id="mt-per-h">Quem você vai conhecer</h2><a class="pg-more" href="#personagens">Ver personagens →</a></div>
@@ -174,101 +139,82 @@
   }
 
   let filtroCat = 'todos';
-  function telaDesafios() {
-    const lista = M.DESAFIOS.filter((d) => filtroCat === 'todos' || d.cat === filtroCat);
+  function telaHistorias() {
+    const todas = M.todas();
+    const lista = todas.filter((a) => filtroCat === 'todos' || a.cat === filtroCat);
+    const finais = lista.filter((a) => formatoDe(a) === 'finais'), cenas = lista.filter((a) => formatoDe(a) === 'cenas');
     root.innerHTML = `
-      ${cabecalho('desafios', 'Desafios do <em>cotidiano</em>', 'Situações de comunicação, inclusão, rotina e acolhimento. Em cada uma existe uma atitude mais acolhedora, e todas as alternativas vêm com explicação para você entender o porquê.')}
-      <div class="mt-filter" role="group" aria-label="Filtrar desafios por tema">
-        <button type="button" class="mt-fchip" data-cat="todos" aria-pressed="${filtroCat === 'todos'}">Todos <small>${M.DESAFIOS.length}</small></button>
-        ${M.CATEGORIAS.map((c) => `<button type="button" class="mt-fchip" data-cat="${c.id}" style="--c:${c.cor}" aria-pressed="${filtroCat === c.id}">${ic(c.icone)} ${esc(c.nome)} <small>${M.DESAFIOS.filter((d) => d.cat === c.id).length}</small></button>`).join('')}
+      ${cabecalho('historias', 'Histórias <em>interativas</em>', 'Em algumas, você assume o papel de um personagem e a história muda conforme as suas escolhas. Em outras, você passa por algumas cenas e, em cada uma, descobre qual atitude acolhe mais e por quê.')}
+      <div class="mt-filter" role="group" aria-label="Filtrar histórias por tema">
+        <button type="button" class="mt-fchip" data-cat="todos" aria-pressed="${filtroCat === 'todos'}">Todas <small>${todas.length}</small></button>
+        ${M.CATEGORIAS.map((c) => `<button type="button" class="mt-fchip" data-cat="${c.id}" style="--c:${c.cor}" aria-pressed="${filtroCat === c.id}">${ic(c.icone)} ${esc(c.nome)} <small>${todas.filter((a) => a.cat === c.id).length}</small></button>`).join('')}
       </div>
       ${filtroCat !== 'todos' ? `<p class="mt-catdesc">${esc(M.categoria(filtroCat).desc)}</p>` : ''}
-      <ul class="mt-grid" role="list">${lista.map(cardDesafio).join('')}</ul>
+      ${finais.length ? `<section class="mt-sec mt-sec--first" aria-labelledby="mt-hf-h"><div class="mt-sec-head"><h2 id="mt-hf-h">${ic('compass')} Você escolhe o caminho</h2><span class="mt-sec-note">Cada escolha muda a história e leva a um final diferente.</span></div>
+        <ul class="mt-grid" role="list">${finais.map(cardHistoria).join('')}</ul></section>` : ''}
+      ${cenas.length ? `<section class="mt-sec" aria-labelledby="mt-hc-h"><div class="mt-sec-head"><h2 id="mt-hc-h">${ic('listChecks')} Histórias em cenas</h2><span class="mt-sec-note">Algumas cenas curtas, cada uma com uma escolha e a explicação de todas as alternativas.</span></div>
+        <ul class="mt-grid" role="list">${cenas.map(cardHistoria).join('')}</ul></section>` : ''}
       ${nota}`;
-    root.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { filtroCat = b.dataset.cat; telaDesafios(); const f = root.querySelector(`[data-cat="${filtroCat}"]`); if (f) f.focus(); const n = M.DESAFIOS.filter((d) => filtroCat === 'todos' || d.cat === filtroCat).length; announce(`${plural(n, 'desafio', 'desafios')}${filtroCat === 'todos' ? '' : ` de ${M.categoria(filtroCat).nome}`}.`); }; });
-  }
-
-  function telaHistorias() {
-    root.innerHTML = `
-      ${cabecalho('historias', 'Histórias <em>interativas</em>', 'Você assume o papel de um personagem e decide o que fazer. Cada escolha muda o rumo da história, e todo final traz algo para pensar.')}
-      <ul class="mt-grid" role="list">${M.HISTORIAS.map(cardHistoria).join('')}</ul>
-      ${nota}`;
-  }
-
-  function telaConquistas() {
-    const conq = P.medalhas.filter((m) => m.conquistada).length;
-    const finaisTotal = M.HISTORIAS.reduce((n, h) => n + Object.keys(h.finais).length, 0);
-    const finaisAchados = M.HISTORIAS.reduce((n, h) => n + (prog(h.id).finais || []).length, 0);
-    const hist = P.historico || [];
-    root.innerHTML = `
-      ${cabecalho('conquistas', 'Minhas <em>conquistas</em>', 'Seus pontos, medalhas e o histórico das atividades concluídas. Em cada atividade vale a sua melhor conclusão, então refazer é sempre um jeito de aprender, nunca de perder pontos.', { nivel: false })}
-      <section class="mt-stats" aria-label="Resumo">
-        <div class="mt-stat mt-stat--level">${barraNivel()}</div>
-        <div class="mt-stat"><b>${P.concluidas}<small>/${P.totalAtividades}</small></b><span>atividades concluídas</span></div>
-        <div class="mt-stat"><b>${conq}<small>/${P.medalhas.length}</small></b><span>medalhas</span></div>
-        <div class="mt-stat"><b>${finaisAchados}<small>/${finaisTotal}</small></b><span>finais de histórias descobertos</span></div>
-      </section>
-      <section class="mt-sec" aria-labelledby="mt-medalhas-h">
-        <div class="mt-sec-head"><h2 id="mt-medalhas-h">Medalhas</h2><span class="mt-sec-note">${conq} de ${P.medalhas.length} conquistadas</span></div>
-        <div class="mt-medal-prog" aria-hidden="true"><i style="width:${Math.round((conq / Math.max(1, P.medalhas.length)) * 100)}%"></i></div>
-        <ul class="mt-medals mt-medals--estante" role="list">${[...P.medalhas].sort((a, b) => Number(b.conquistada) - Number(a.conquistada)).map((m) => `<li class="mt-medal-card ${m.conquistada ? '' : 'locked'}" style="--c:${m.cor}">
-          ${medalha(m, 'lg')}<div><strong>${esc(m.nome)}</strong><p>${esc(m.desc)}</p>
-          <small>${m.conquistada ? `${ic('checkCircle')} Conquistada em ${esc(dataCurta(m.em))}` : `${ic('lock')} Ainda não conquistada`}</small></div></li>`).join('')}</ul>
-      </section>
-      <section class="mt-sec" aria-labelledby="mt-hist-h">
-        <div class="mt-sec-head"><h2 id="mt-hist-h">Histórico de atividades</h2>${hist.length ? `<span class="mt-sec-note">${plural(hist.length, 'registro', 'registros')}${hist.length >= 50 ? ' (os 50 mais recentes)' : ''}</span>` : ''}</div>
-        ${hist.length ? `<ol class="mt-hist" role="list">${hist.map((r) => `<li>
-          <span class="mt-hist-ic" aria-hidden="true">${ic(r.tipo === 'desafio' ? 'target' : 'bookOpen')}</span>
-          <div><strong><a href="#${r.tipo}/${esc(r.ref)}">${esc(r.titulo)}</a></strong>
-          <small>${r.tipo === 'desafio' ? `Desafio · ${r.acolhedoras} de ${r.perguntas} escolhas acolhedoras` : `História · final: ${esc(r.final ? r.final.titulo : '—')}`}</small></div>
-          <span class="mt-hist-pts">${r.pontos} pts</span><time datetime="${esc(r.em)}">${esc(dataCurta(r.em))}</time></li>`).join('')}</ol>`
-        : `<div class="empty-state">${ic('star')}<p>Quando você concluir um desafio ou uma história, ela aparece aqui com a data e os pontos.</p><a class="btn btn-primary" href="#desafios">Fazer o primeiro desafio</a></div>`}
-        ${P.persisted ? `<p class="mt-sec-note">${DEMO_MODE ? 'Modo demonstração: o progresso fica salvo só neste navegador.' : 'O progresso fica salvo na sua conta e aparece em "Meus dados", nas Configurações.'}</p>` : ''}
-      </section>
-      ${nota}`;
+    root.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => {
+      filtroCat = b.dataset.cat; telaHistorias();
+      const f = root.querySelector(`[data-cat="${filtroCat}"]`); if (f) f.focus();
+      const n = todas.filter((a) => filtroCat === 'todos' || a.cat === filtroCat).length;
+      announce(`${plural(n, 'história', 'histórias')}${filtroCat === 'todos' ? '' : ` de ${M.categoria(filtroCat).nome}`}.`);
+    }; });
   }
 
   function telaPersonagens(foco) {
-    const aparece = (id) => [...M.DESAFIOS, ...M.HISTORIAS].filter((a) => a.personagens.includes(id));
+    const aparece = (id) => M.todas().filter((a) => a.personagens.includes(id));
     root.innerHTML = `
       ${cabecalho('personagens', 'Os <em>personagens</em>', 'Pessoas fictícias, com idades, interesses e jeitos de se comunicar diferentes. Elas mostram algumas experiências possíveis, nunca um modelo de como pessoas autistas são.')}
       <ul class="mt-people" role="list">${M.PERSONAGENS.map((p) => `<li id="p-${p.id}" class="mt-person" style="--c:${p.cor}" tabindex="-1">
         <div class="mt-person-head">${avatar(p.id, 104, { rotulo: true })}<div><h2>${esc(p.nome)}</h2><small>${esc(p.idade)}${p.autista ? ' · pessoa autista' : ''}</small></div></div>
         <p>${esc(p.sobre)}</p>
         <dl><div><dt>${ic('messageCircle')} Como se comunica</dt><dd>${esc(p.comunica)}</dd></div><div><dt>${ic('heart')} O que ajuda</dt><dd>${esc(p.ajuda)}</dd></div></dl>
-        ${aparece(p.id).length ? `<div class="mt-person-in"><span>Aparece em</span><ul class="mt-person-links" role="list">${aparece(p.id).map((a) => `<li><a href="#${M.tipoDe(a.id)}/${a.id}">${ic(M.tipoDe(a.id) === 'historia' ? 'bookOpen' : 'target')}<span>${esc(a.titulo)}</span></a></li>`).join('')}</ul></div>` : ''}
+        ${aparece(p.id).length ? `<div class="mt-person-in"><span>Aparece em</span><ul class="mt-person-links" role="list">${aparece(p.id).map((a) => `<li><a href="#historia/${a.id}">${ic('bookOpen')}<span>${esc(a.titulo)}</span></a></li>`).join('')}</ul></div>` : ''}
       </li>`).join('')}</ul>
       ${nota}`;
     if (foco) { const el = document.getElementById(`p-${foco}`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); return true; } }
     return false;
   }
 
-  // ---------- jogar um desafio ----------
-  let J = null;   // { d, i, escolhas: [], fase: 'pergunta' | 'retorno' | 'fim', res }
+  // "Para pensar mais": explicações de situações parecidas (vindas dos antigos desafios que repetiam esta história).
+  function paraPensarHtml(a) {
+    if (!a.paraPensar || !a.paraPensar.length) return '';
+    return `<details class="mt-pensar"><summary>${ic('lightbulb')} Para pensar mais <small>${plural(a.paraPensar.length, 'situação parecida', 'situações parecidas')}</small></summary>
+      <ul role="list">${a.paraPensar.map((x) => `<li><p class="mt-pensar-sit">${esc(x.situacao)}</p><p>${esc(x.texto)}</p>${x.dica ? `<p class="mt-tip"><b>Dica:</b> ${esc(x.dica)}</p>` : ''}</li>`).join('')}</ul></details>`;
+  }
+  function proximaDe(a) {
+    const todas = M.todas(), i = todas.findIndex((x) => x.id === a.id);
+    return todas.slice(i + 1).concat(todas.slice(0, i)).find((x) => !prog(x.id).concluida) || null;
+  }
+
+  // ---------- história em cenas ----------
+  let J = null;   // { d, i, escolhas: [], fase: 'pergunta' | 'retorno' | 'fim' }
   function barraTopo(voltar, rotulo, titulo, extra = '') {
     return `<div class="mt-top"><a class="mt-back" href="#${voltar}">${ic('arrowLeft')}<span>${rotulo}</span></a>
       <div class="mt-top-t"><span class="mt-top-k">${extra}</span><h1 tabindex="-1">${esc(titulo)}</h1></div></div>`;
   }
-  function iniciarDesafio(id) {
+  function iniciarCenas(id) {
     const d = M.desafio(id);
-    if (!d) { location.hash = '#desafios'; return; }
-    J = { d, i: 0, escolhas: [], fase: 'pergunta', res: null };
-    desenharDesafio(true);
+    if (!d) { location.hash = '#historias'; return; }
+    J = { d, i: 0, escolhas: [], fase: 'pergunta' };
+    desenharCenas(true);
   }
-  function desenharDesafio(focarTitulo) {
+  function desenharCenas(focarTitulo) {
     const { d, i } = J, c = M.categoria(d.cat), q = d.perguntas[i], quem = M.personagem(q.quem);
-    if (J.fase === 'fim') return desenharFimDesafio();
+    if (J.fase === 'fim') return desenharFimCenas();
     const escolha = J.escolhas[i], respondida = J.fase === 'retorno';
     const ord = ordem(`${d.id}:${i}`, q.alternativas.length);
     const melhorIdx = q.alternativas.findIndex((a) => a.melhor);
     const acertou = respondida && q.alternativas[escolha].melhor;
     root.innerHTML = `<article class="mt-play" style="--c:${c.cor}">
-      ${barraTopo('desafios', 'Desafios', d.titulo, `${ic(c.icone)} ${esc(c.nome)} · Situação ${i + 1} de ${d.perguntas.length}`)}
-      <span class="mt-bar mt-bar-lg" role="progressbar" aria-label="Situações respondidas" aria-valuemin="0" aria-valuemax="${d.perguntas.length}" aria-valuenow="${i + (respondida ? 1 : 0)}"><i style="width:${Math.round(((i + (respondida ? 1 : 0)) / d.perguntas.length) * 100)}%"></i></span>
+      ${barraTopo('historias', 'Histórias', d.titulo, `${ic(c.icone)} ${esc(c.nome)} · Cena ${i + 1} de ${d.perguntas.length}`)}
+      <span class="mt-bar mt-bar-lg" role="progressbar" aria-label="Cenas lidas" aria-valuemin="0" aria-valuemax="${d.perguntas.length}" aria-valuenow="${i + (respondida ? 1 : 0)}"><i style="width:${Math.round(((i + (respondida ? 1 : 0)) / d.perguntas.length) * 100)}%"></i></span>
       <div class="mt-scene">
         ${quem ? `<div class="mt-scene-who">${avatar(quem.id, 84, { rotulo: true })}<span><strong>${esc(quem.nome)}</strong><small>${esc(quem.idade)}</small></span></div>` : ''}
         <div class="mt-scene-body"><p class="mt-situacao">${esc(q.situacao)}</p><h2 class="mt-pergunta" id="mt-q">${esc(q.pergunta)}</h2>
-        ${'speechSynthesis' in window ? `<button type="button" class="mt-listen" data-ouvir>${ic('volumeUp') || ic('volume')} Ouvir a situação</button>` : ''}</div>
+        ${'speechSynthesis' in window ? `<button type="button" class="mt-listen" data-ouvir>${ic('volumeUp') || ic('volume')} Ouvir a cena</button>` : ''}</div>
       </div>
       <div class="mt-alts" role="group" aria-labelledby="mt-q">
         ${ord.map((k, pos) => { const a = q.alternativas[k];
@@ -279,77 +225,64 @@
           </button>`; }).join('')}
       </div>
       ${respondida ? `<section class="mt-feedback ${acertou ? 'good' : 'learn'}" aria-labelledby="mt-fb-h">
-        <h3 id="mt-fb-h" tabindex="-1">${acertou ? `${ic('heart')} Atitude mais acolhedora` : `${ic('lightbulb')} Existe um caminho mais acolhedor`}</h3>
+        <h3 id="mt-fb-h" tabindex="-1">${acertou ? `${ic('heart')} Uma atitude acolhedora` : `${ic('lightbulb')} Existe um caminho mais acolhedor`}</h3>
         <p>${esc(q.alternativas[escolha].retorno)}</p>
-        ${!acertou ? `<p class="mt-fb-best"><b>A atitude mais acolhedora aqui:</b> ${esc(q.alternativas[melhorIdx].t)} <span>${esc(q.alternativas[melhorIdx].retorno)}</span></p>` : ''}
+        ${!acertou ? `<p class="mt-fb-best"><b>O que mais acolhe aqui:</b> ${esc(q.alternativas[melhorIdx].t)} <span>${esc(q.alternativas[melhorIdx].retorno)}</span></p>` : ''}
         <div class="mt-why"><h4>${ic('bookOpen')} Para entender</h4><p>${esc(q.explicacao)}</p><p class="mt-tip"><b>Dica:</b> ${esc(q.dica)}</p></div>
         <details class="mt-all"><summary>Ver o que cada alternativa pode causar</summary><ul>${ord.map((k, pos) => `<li class="${q.alternativas[k].melhor ? 'best' : ''}"><b>${letras[pos]}.</b> ${esc(q.alternativas[k].t)}<span>${esc(q.alternativas[k].retorno)}</span></li>`).join('')}</ul></details>
-        <div class="mt-actions"><button type="button" class="btn btn-primary" data-prox>${i + 1 < d.perguntas.length ? 'Próxima situação' : 'Ver resultado'} ${ic('arrowRight') || '→'}</button></div>
-      </section>` : '<p class="mt-hint">Escolha a alternativa que você acha mais adequada. Depois, você vê a explicação de todas.</p>'}
+        <div class="mt-actions"><button type="button" class="btn btn-primary" data-prox>${i + 1 < d.perguntas.length ? 'Próxima cena' : 'Terminar a história'} ${ic('arrowRight') || '→'}</button></div>
+      </section>` : '<p class="mt-hint">Escolha o que você faria. Depois, você vê a explicação de todas as alternativas.</p>'}
     </article>`;
     root.querySelectorAll('[data-alt]').forEach((b) => { b.onclick = () => {
       if (J.fase !== 'pergunta') return;
       J.escolhas[i] = Number(b.dataset.alt); J.fase = 'retorno';
-      desenharDesafio(false);
+      desenharCenas(false);
       const h = document.getElementById('mt-fb-h'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: reduzir() ? 'auto' : 'smooth' }); }
-      announce(q.alternativas[J.escolhas[i]].melhor ? 'Atitude mais acolhedora.' : 'Existe um caminho mais acolhedor. Veja a explicação.');
+      announce(q.alternativas[J.escolhas[i]].melhor ? 'Uma atitude acolhedora.' : 'Existe um caminho mais acolhedor. Veja a explicação.');
     }; });
     const prox = root.querySelector('[data-prox]');
-    if (prox) prox.onclick = () => { if (J.i + 1 < d.perguntas.length) { J.i++; J.fase = 'pergunta'; desenharDesafio(true); } else concluirDesafio(); };
+    if (prox) prox.onclick = () => { if (J.i + 1 < d.perguntas.length) { J.i++; J.fase = 'pergunta'; desenharCenas(true); } else concluirCenas(); };
     const ouvir = root.querySelector('[data-ouvir]');
     if (ouvir) ouvir.onclick = () => falar(`${q.situacao} ${q.pergunta} ${ord.map((k, pos) => `Alternativa ${letras[pos]}: ${q.alternativas[k].t}`).join('. ')}`);
     if (focarTitulo) focar(root.querySelector('.mt-top h1'));
   }
-  async function concluirDesafio() {
-    J.fase = 'fim'; J.salvando = true; desenharFimDesafio();
-    try {
-      const r = await api.post(`/mundo/desafios/${J.d.id}/concluir`, { respostas: J.escolhas });
-      P = r.progresso; J.res = r; J.salvo = true;
-    } catch (e) {
-      const local = M.pontuarDesafio(J.d.id, J.escolhas);
-      J.res = { resultado: { pontos: local.points, max: local.max, acolhedoras: local.score, perguntas: local.total, ganhou: 0 }, novasMedalhas: [] };
-      J.salvo = false; J.erro = e.message;
-    }
-    J.salvando = false; desenharFimDesafio(); celebrar();
+  async function concluirCenas() {
+    J.fase = 'fim';
+    try { const r = await api.post(`/mundo/desafios/${J.d.id}/concluir`, { respostas: J.escolhas }); P = r.progresso; J.salvo = true; }
+    catch (e) { J.salvo = false; J.erro = e.message; }
+    desenharFimCenas();
   }
-  function desenharFimDesafio() {
-    const { d } = J, c = M.categoria(d.cat);
-    if (J.salvando) { root.innerHTML = `<article class="mt-play" style="--c:${c.cor}">${barraTopo('desafios', 'Desafios', d.titulo, 'Concluindo…')}<div class="mt-loading" role="status">Salvando seu progresso…</div></article>`; return; }
-    const r = J.res.resultado, idx = M.DESAFIOS.indexOf(d), prox = M.DESAFIOS.slice(idx + 1).concat(M.DESAFIOS.slice(0, idx)).find((x) => !prog(x.id).concluida);
+  function desenharFimCenas() {
+    const { d } = J, c = M.categoria(d.cat), prox = proximaDe(d);
     root.innerHTML = `<article class="mt-play" style="--c:${c.cor}">
-      ${barraTopo('desafios', 'Desafios', d.titulo, `${ic(c.icone)} ${esc(c.nome)} · Concluído`)}
+      ${barraTopo('historias', 'Histórias', d.titulo, `${ic(c.icone)} ${esc(c.nome)} · Fim da história`)}
       <section class="mt-result" aria-labelledby="mt-res-h">
         <div class="mt-result-art">${grupo(d.personagens, 76)}</div>
-        <h2 id="mt-res-h" tabindex="-1">Desafio concluído!</h2>
-        <p>Você refletiu sobre ${plural(d.perguntas.length, 'situação', 'situações')} e escolheu a atitude mais acolhedora em <b>${r.acolhedoras} de ${r.perguntas}</b>.</p>
-        <div class="mt-result-pts"><b>${r.pontos}<small>/${r.max} pts</small></b><span>${J.salvo ? (r.ganhou > 0 ? `+${r.ganhou} no seu total${r.recorde ? ' (nova melhor marca)' : ''}` : 'Seu total já contava com esta marca') : 'Não salvo'}</span></div>
-        ${!J.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível salvar agora (${esc(J.erro || 'erro')}). Seus pontos não foram registrados.</span></p>` : ''}
-        ${novasMedalhasHtml(J.res.novasMedalhas)}
+        <h2 id="mt-res-h" tabindex="-1">Fim da história</h2>
+        <div class="mt-why"><h3>${ic('bookOpen')} Para levar com você</h3><ul class="mt-levar">${d.perguntas.map((q) => `<li>${esc(q.dica)}</li>`).join('')}</ul></div>
+        ${!J.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível registrar a leitura agora (${esc(J.erro || 'erro')}). A história continua disponível.</span></p>` : ''}
+        ${paraPensarHtml(d)}
         <div class="mt-mat" data-mat="${esc(d.id)}"></div>
         ${d.link ? `<p class="mt-practice">${ic('lightbulb')} <span>Quer praticar? <a href="${esc(d.link.href)}">${esc(d.link.rotulo)}</a></span></p>` : ''}
         <div class="mt-actions">
-          ${prox ? `<a class="btn btn-primary" href="#desafio/${prox.id}">Próximo desafio: ${esc(prox.titulo)}</a>` : ''}
-          <button type="button" class="btn" data-refazer>${ic('rotate')} Refazer este desafio</button>
-          <a class="btn btn-ghost" href="#desafios">Ver todos os desafios</a>
+          ${prox ? `<a class="btn btn-primary" href="#historia/${prox.id}">Próxima: ${esc(prox.titulo)}</a>` : ''}
+          <button type="button" class="btn" data-refazer>${ic('rotate')} Ler de novo</button>
+          <a class="btn btn-ghost" href="#historias">Todas as histórias</a>
         </div>
       </section>
     </article>`;
-    root.querySelector('[data-refazer]').onclick = () => iniciarDesafio(d.id);
+    root.querySelector('[data-refazer]').onclick = () => iniciarCenas(d.id);
     materiais();
     focar(document.getElementById('mt-res-h'));
-    announce(`Desafio concluído. ${r.pontos} de ${r.max} pontos.${J.res.novasMedalhas.length ? ` Nova medalha: ${J.res.novasMedalhas.map((m) => m.nome).join(', ')}.` : ''}`);
-  }
-  function novasMedalhasHtml(lista) {
-    if (!lista || !lista.length) return '';
-    return `<div class="mt-new-medals" role="status"><h3>${lista.length > 1 ? 'Novas medalhas!' : 'Nova medalha!'}</h3><ul role="list">${lista.map((m) => `<li style="--c:${m.cor}">${medalha({ ...m, conquistada: true }, 'lg pop')}<div><strong>${esc(m.nome)}</strong><p>${esc(m.desc)}</p></div></li>`).join('')}</ul></div>`;
+    announce('Fim da história.');
   }
 
-  // ---------- jogar uma história ----------
-  let H = null;   // { h, no, caminho: [], consequencia: null | { texto, de }, final: null, res }
+  // ---------- história de vários finais ----------
+  let H = null;   // { h, no, caminho: [], consequencia: null | { texto, de }, final: null }
   function iniciarHistoria(id) {
     const h = M.historia(id);
     if (!h) { location.hash = '#historias'; return; }
-    H = { h, no: h.inicio, caminho: [], consequencia: null, final: null, res: null };
+    H = { h, no: h.inicio, caminho: [], consequencia: null, final: null };
     desenharHistoria(true);
   }
   const fala = (h, [quem, texto]) => {
@@ -388,33 +321,30 @@
     if (focarTitulo) focar(root.querySelector('.mt-top h1'));
   }
   async function concluirHistoria() {
-    H.salvando = true; desenharFimHistoria();
-    try { const r = await api.post(`/mundo/historias/${H.h.id}/concluir`, { caminho: H.caminho }); P = r.progresso; H.res = r; H.salvo = true; }
-    catch (e) { const l = M.percorrerHistoria(H.h.id, H.caminho); H.res = { resultado: { pontos: l.points || 0, max: l.max || 0, ganhou: 0 }, novasMedalhas: [] }; H.salvo = false; H.erro = e.message; }
-    H.salvando = false; desenharFimHistoria(); celebrar();
+    try { const r = await api.post(`/mundo/historias/${H.h.id}/concluir`, { caminho: H.caminho }); P = r.progresso; H.salvo = true; }
+    catch (e) { H.salvo = false; H.erro = e.message; }
+    desenharFimHistoria();
   }
   function desenharFimHistoria() {
     const { h } = H, c = M.categoria(h.cat), f = h.finais[H.final];
-    if (H.salvando) { root.innerHTML = `<article class="mt-play mt-story" style="--c:${c.cor}">${barraTopo('historias', 'Histórias', h.titulo, 'Final')}<div class="mt-loading" role="status">Salvando seu progresso…</div></article>`; return; }
-    const r = H.res.resultado, g = prog(h.id), total = Object.keys(h.finais).length, achados = H.salvo ? (g.finais || []).length : null;
+    const total = Object.keys(h.finais).length, vistos = new Set([...(prog(h.id).finais || []), H.final]).size, faltam = total - vistos;
     const acolhedor = f.tipo === 'acolhedor';
     root.innerHTML = `<article class="mt-play mt-story" style="--c:${c.cor}">
       ${barraTopo('historias', 'Histórias', h.titulo, `${ic('bookOpen')} ${esc(h.papel)} · Final`)}
       <section class="mt-conseq"><p class="mt-conseq-choice">Você escolheu: <b>${esc(H.consequencia.de)}</b></p><p>${esc(H.consequencia.texto)}</p></section>
       <section class="mt-ending ${acolhedor ? 'good' : 'learn'}" aria-labelledby="mt-end-h">
-        <span class="mt-ending-k">${acolhedor ? `${ic('heart')} Final acolhedor` : `${ic('lightbulb')} Final de aprendizado`}</span>
+        <span class="mt-ending-k">${acolhedor ? `${ic('heart')} Um final acolhedor` : `${ic('lightbulb')} Um final para refletir`}</span>
         <h2 id="mt-end-h" tabindex="-1">${esc(f.titulo)}</h2>
         <div class="mt-result-art">${grupo(h.personagens, 76)}</div>
         <p class="mt-ending-t">${esc(f.texto)}</p>
         <div class="mt-why"><h3>${ic('bookOpen')} O que esta história ensina</h3><p>${esc(f.licao)}</p></div>
-        <div class="mt-result-pts"><b>${r.pontos}<small>/${r.max} pts</small></b><span>${H.salvo ? (r.ganhou > 0 ? `+${r.ganhou} no seu total` : 'Seu total já contava com esta marca') : 'Não salvo'}${achados !== null ? ` · ${achados} de ${total} finais descobertos` : ''}</span></div>
-        ${!H.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível salvar agora (${esc(H.erro || 'erro')}). Seus pontos não foram registrados.</span></p>` : ''}
-        ${novasMedalhasHtml(H.res.novasMedalhas)}
+        ${faltam > 0 ? `<p class="mt-outros">${ic('compass')} <span>Esta história tem ${plural(total, 'final', 'finais')}. Outras escolhas mostram ${faltam === 1 ? 'outro jeito' : 'outros jeitos'} de a situação acontecer.</span></p>` : ''}
+        ${!H.salvo ? `<p class="mt-notice" role="alert">${ic('alertCircle')}<span>Não foi possível registrar a leitura agora (${esc(H.erro || 'erro')}). A história continua disponível.</span></p>` : ''}
+        ${paraPensarHtml(h)}
         <div class="mt-mat" data-mat="${esc(h.id)}"></div>
         <div class="mt-actions">
           <button type="button" class="btn btn-primary" data-refazer>${ic('rotate')} Tentar outro caminho</button>
           <a class="btn" href="#historias">Outras histórias</a>
-          <a class="btn btn-ghost" href="#conquistas">Ver conquistas</a>
         </div>
       </section>
     </article>`;
@@ -424,23 +354,21 @@
     announce(`Final: ${f.titulo}. ${f.licao}`);
   }
 
-  // "Para saber mais": materiais reais da Biblioteca ligados a esta atividade (M.materiais) + Situações do cotidiano.
-  // O catálogo é carregado só aqui; sem ele, a caixa mostra só o atalho para as Situações.
+  // "Para saber mais": materiais reais da Biblioteca ligados a esta história (M.materiais) e a Central de Conhecimento.
   async function materiais() {
     const box = root.querySelector('[data-mat]'); if (!box || typeof M.materiais !== 'function') return;
     const id = box.dataset.mat;
     let itens = [];
-    try { await ConectCatalogo.carregar(); const porId = new Map(CATALOG_RESOURCES.map((r) => [r.id, r])); itens = M.materiais(id).map((x) => porId.get(x)).filter((r) => r && /^https?:\/\//.test(r.url || '')); } catch (_) { /* sem catálogo: só o atalho */ }
+    try { await ConectCatalogo.carregar(); const porId = new Map(CATALOG_RESOURCES.map((r) => [r.id, r])); itens = M.materiais(id).map((x) => porId.get(x)).filter((r) => r && /^https?:\/\//.test(r.url || '')); } catch (_) { /* sem catálogo: só os atalhos */ }
     if (!root.contains(box)) return;
     box.innerHTML = `<h3>${ic('bookOpen')} Para saber mais</h3>
       ${itens.length ? `<ul>${itens.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}<span class="sr-only"> (abre em nova aba)</span></a></li>`).join('')}</ul>` : ''}
-      <p><a href="situacoes.html">Situações do cotidiano: como agir com respeito</a> · <a href="biblioteca.html">Biblioteca</a></p>`;
+      <p><a href="conhecimento.html">Central de Conhecimento</a> · <a href="biblioteca.html">Biblioteca</a></p>`;
   }
 
   // ---------- utilidades de interação ----------
   const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion') || ['calm', 'minimal'].includes(document.documentElement.getAttribute('data-comfort'));
   function focar(el) { if (!el) return; if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start', behavior: 'auto' }); window.scrollBy(0, -80); }
-  function celebrar() { if (reduzir()) return; root.querySelectorAll('.mt-medal.pop').forEach((m, i) => { m.style.animationDelay = `${i * 120}ms`; }); }
   function falar(texto) {
     try {
       speechSynthesis.cancel();
@@ -452,20 +380,26 @@
   }
 
   // ---------- rotas ----------
+  // Endereços antigos continuam funcionando: #desafios → #historias; #desafio/<id> → a história equivalente; #conquistas → início.
   let primeira = true;
   function rota() {
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (_) { /* ok */ }
     const h = decodeURIComponent(location.hash.replace(/^#/, ''));
     const [tela, id] = h.split('/');
+    if (tela === 'desafios') { location.replace('#historias'); return; }
+    if (tela === 'conquistas') { location.replace('#inicio'); return; }
+    if (tela === 'desafio' && id) { const alvo = M.desafio(id) ? id : M.destinoDe(id); location.replace(alvo ? `#historia/${alvo}` : '#historias'); return; }
     let focou = false;
-    if (tela === 'desafio' && id) { iniciarDesafio(id); focou = true; }
-    else if (tela === 'historia' && id) { iniciarHistoria(id); focou = true; }
-    else if (tela === 'desafios') telaDesafios();
+    if (tela === 'historia' && id) {
+      if (M.desafio(id)) iniciarCenas(id);
+      else if (M.historia(id)) iniciarHistoria(id);
+      else { const alvo = M.destinoDe(id); location.replace(alvo ? `#historia/${alvo}` : '#historias'); return; }
+      focou = true;
+    }
     else if (tela === 'historias') telaHistorias();
-    else if (tela === 'conquistas') telaConquistas();
     else if (tela === 'personagens') focou = telaPersonagens(id);
     else telaInicio();
-    document.title = `${{ desafios: 'Desafios', historias: 'Histórias', conquistas: 'Conquistas', personagens: 'Personagens', desafio: (M.desafio(id) || {}).titulo, historia: (M.historia(id) || {}).titulo }[tela] || 'Início'} · Mundo TEA — Conect TEA`;
+    document.title = `${{ historias: 'Histórias', personagens: 'Personagens', historia: (M.atividade(id) || {}).titulo }[tela] || 'Início'} · Mundo TEA — Conect TEA`;
     if (!focou && !primeira) focar(root.querySelector('h1'));
     if (!focou && primeira) window.scrollTo(0, 0);
     primeira = false;

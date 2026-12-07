@@ -53,12 +53,28 @@ function resourceHref(r) {
   return { href: `artigo.html?id=${r.id}`, external: false };
 }
 
+// Imagem do material no cartão compacto: capa guardada no site (migração 015), capa cadastrada pela equipe (https)
+// ou miniatura oficial do YouTube. Sem imagem confiável, fica o ícone do formato (que também é o "plano B" se ela falhar).
+function resourceThumb(r) {
+  const capa = String((r && r.cover_url) || '');
+  if (/^assets\/capas\/[0-9a-f]{14}-[dqf]\.webp$/.test(capa) || /^https:\/\/[^\s"'<>]+$/i.test(capa)) return capa;
+  const yt = String((r && r.external_url) || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return yt ? `https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg` : '';
+}
+// imagem que não carregou (ou vídeo removido do YouTube, que devolve um quadro cinza de 120 px): volta o ícone
+if (typeof document !== 'undefined') {
+  const semThumb = (img) => { const box = img.closest('.rc-icon'); img.remove(); if (box) box.classList.remove('has-thumb'); };
+  document.addEventListener('error', (e) => { if (e.target && e.target.classList && e.target.classList.contains('rc-thumb')) semThumb(e.target); }, true);
+  document.addEventListener('load', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('rc-thumb') && /ytimg/.test(t.src) && t.naturalWidth <= 120) semThumb(t); }, true);
+}
+
 function resourceCardHtml(r, { favorited, showFavoriteBtn, showEditBtn } = {}) {
   const meta = TYPE_META[r.type] || TYPE_META.artigo;
   const themeColor = r.category_color || '#5A93E0';
   const cta = resourceHref(r);
   const src = sourceName(r.external_url);
   const heart = favorited ? ICONS.heartFilled.replace('currentColor', 'var(--pillar-coral)') : ICONS.heart;
+  const thumb = resourceThumb(r);
 
   return `
     <article class="rc" data-resource-id="${r.id}" data-type="${r.type}" style="--rc-type:${meta.color};--rc-theme:${themeColor}">
@@ -73,7 +89,7 @@ function resourceCardHtml(r, { favorited, showFavoriteBtn, showEditBtn } = {}) {
         </div>
       </div>
       <a class="rc-body" href="artigo.html?id=${r.id}">
-        <span class="rc-icon">${meta.icon()}${isRecent(r) ? '<em class="rc-new">novo</em>' : ''}</span>
+        <span class="rc-icon${thumb ? ' has-thumb' : ''}">${meta.icon()}${thumb ? `<img class="rc-thumb${/-[dq]\.webp$/.test(thumb) ? ' rc-thumb--doc' : ''}" src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">` : ''}${isRecent(r) ? '<em class="rc-new">novo</em>' : ''}</span>
         <h4 role="heading" aria-level="3">${escapeHtml(r.title)}</h4>
         <p>${escapeHtml(r.summary || '')}</p>
       </a>

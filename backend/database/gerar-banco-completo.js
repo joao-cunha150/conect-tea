@@ -9,8 +9,8 @@ const { R, T } = ctx;
 
 const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');   // schema.sql já usa external_url VARCHAR(600)
 // Biblioteca ampliada: as migrações de dados (idempotentes) entram no instalador, para o banco novo já nascer com todos os materiais.
-// (a 010 entra por último: preenche os metadados de todos os materiais inseridos antes; as colunas já vêm do schema.sql)
-const MIGRACOES_BIBLIOTECA = ['002-biblioteca-ampliada.sql', '003-biblioteca-ampliada-2.sql', '004-biblioteca-ampliada-3.sql', '010-metadados-biblioteca.sql'];
+// (a 010 preenche os metadados e a 015 as capas de todos os materiais inseridos antes; as colunas já vêm do schema.sql)
+const MIGRACOES_BIBLIOTECA = ['002-biblioteca-ampliada.sql', '003-biblioteca-ampliada-2.sql', '004-biblioteca-ampliada-3.sql', '010-metadados-biblioteca.sql', '015-capas-biblioteca.sql'];
 const ampliada = MIGRACOES_BIBLIOTECA.map((f) => `\n-- ---------- Biblioteca ampliada (migracoes/${f}) ----------\n` + fs.readFileSync(path.join(__dirname, 'migracoes', f), 'utf8')).join('');
 const totalAmpliada = (ampliada.match(/INSERT INTO resources/g) || []).length;
 const nTabelas = (schema.match(/CREATE TABLE IF NOT EXISTS/g) || []).length;

@@ -12,15 +12,6 @@
 .mt-hero .pg-side { min-width: min(100%, 320px); }
 
 /* ---------- nível e barra ---------- */
-.mt-level { display: grid; gap: 10px; padding: 18px 20px; border-radius: 22px; background: var(--glass-solid, var(--surface)); border: 1px solid var(--glass-border, var(--border)); }
-.mt-level-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.mt-level-n { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; font: 650 20px var(--display); color: var(--on-brand); background: linear-gradient(140deg, var(--brand-vivid), var(--accent)); }
-.mt-level-top small { display: block; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
-.mt-level-top strong { display: block; font: 600 16px/1.2 var(--display); color: var(--ink); }
-.mt-points { font: 650 26px/1 var(--display); letter-spacing: -.03em; color: var(--ink); white-space: nowrap; }
-.mt-points small { font: 500 12px var(--mono); color: var(--ink-faint); letter-spacing: 0; }
-.mt-level-next { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
-.mt-level--sm { padding: 14px 16px; }
 .mt-bar { display: block; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
 .mt-bar i { display: block; height: 100%; min-width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--c, var(--brand-vivid))); transition: width .5s var(--ease); }
 .mt-bar-lg { height: 8px; margin: 0 0 var(--sp-6); }
@@ -46,22 +37,11 @@
 .mt-sec-head h2 { font-size: 22px; }
 .mt-sec-note { font: 500 12.5px var(--mono); color: var(--ink-faint); margin: var(--sp-4) 0 0; }
 .mt-sec-head .mt-sec-note { margin: 0; }
-.mt-done { display: flex; gap: 10px; align-items: center; padding: 18px 20px; border-radius: var(--r-md); background: var(--ok-soft); color: var(--ink); }
-.mt-done svg { width: 20px; height: 20px; color: var(--ok); }
 
 /* ---------- portas (início) ---------- */
-.mt-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-grid); }
 .mt-door { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 28px; min-height: 280px; overflow: hidden; border-radius: 28px; color: var(--ink); text-decoration: none;
   background: radial-gradient(420px 220px at 100% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%), var(--glass-solid, var(--surface));
   border: 1px solid color-mix(in srgb, var(--c) 30%, var(--glass-border, var(--border))); transition: transform .3s var(--ease), border-color .25s; }
-.mt-door:hover { text-decoration: none; transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 65%, transparent); }
-.mt-door:focus-visible { outline: none; box-shadow: var(--ring); }
-.mt-door-art { position: absolute; right: 22px; top: 22px; }
-.mt-door-k { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 62%, var(--ink)); }
-.mt-door-k svg { width: 16px; height: 16px; }
-.mt-door strong { max-width: 18ch; margin-top: 64px; font: 600 26px/1.15 var(--display); letter-spacing: -.025em; word-spacing: .08em; text-wrap: balance; }
-.mt-door > span:not([class]) { max-width: 46ch; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
-.mt-door-meta { display: grid; gap: 8px; margin-top: auto; padding-top: 10px; font: 500 12.5px var(--mono); color: var(--ink-faint); }
 
 /* ---------- grupos de avatares ---------- */
 .mt-av { display: block; flex: none; border-radius: 50%; }
@@ -91,9 +71,6 @@
 .mt-card-go { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font: 600 14.5px var(--font); color: var(--brand-text); }
 .mt-card-go svg { width: 16px; height: 16px; transition: transform .25s var(--ease); }
 .mt-card:hover .mt-card-go svg { transform: translateX(4px); }
-.mt-finais { display: flex; gap: 6px; }
-.mt-finais i { width: 22px; height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
-.mt-finais i.on { background: var(--c); }
 
 /* ---------- filtro ---------- */
 .mt-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--sp-4); }
@@ -106,12 +83,6 @@
 .mt-catdesc { margin: 0 0 var(--sp-5); color: var(--ink-soft); }
 
 /* ---------- vitrine de medalhas e elenco ---------- */
-.mt-shelf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); }
-.mt-shelf li { display: grid; justify-items: center; gap: 6px; padding: 20px 12px; text-align: center; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
-.mt-shelf strong { font: 600 14.5px/1.25 var(--display); }
-.mt-shelf small { font: 400 11.5px var(--mono); color: var(--ink-faint); }
-.mt-shelf li.locked strong { color: var(--ink-soft); }
-.mt-shelf-sum { margin: var(--sp-4) 0 0; font: 500 12.5px var(--mono); color: var(--ink-faint); }
 .mt-cast { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--sp-4); }
 .mt-cast a { display: grid; justify-items: center; gap: 6px; padding: 16px 8px; border-radius: 20px; color: var(--ink); text-decoration: none; transition: background .2s; }
 .mt-cast a:hover { background: var(--surface-2); text-decoration: none; }
@@ -121,42 +92,14 @@
 /* ---------- medalha ---------- */
 .mt-medal { --s: 56px; position: relative; width: var(--s); height: var(--s); display: grid; place-items: center; flex: none; border-radius: 50%;
   background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-faint); border: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent); }
-.mt-medal span { display: grid; place-items: center; }
-.mt-medal svg { width: calc(var(--s) * .42); height: calc(var(--s) * .42); }
 .mt-medal.on { border: 0; color: #fff; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--c) 55%, #fff), var(--c) 62%, color-mix(in srgb, var(--c) 70%, #000));
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--c) 80%, transparent); }
-.mt-medal.lg { --s: 68px; }
 @media (prefers-reduced-motion: no-preference) {
-  .mt-medal.pop { animation: mt-pop .6s var(--ease) both; }
 }
 @keyframes mt-pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 
 /* ---------- conquistas ---------- */
-.mt-stats { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
-.mt-stat { display: grid; align-content: center; gap: 4px; padding: 20px 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); }
-.mt-stat b { font: 650 34px/1 var(--display); letter-spacing: -.03em; }
-.mt-stat b small { font-size: .5em; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
-.mt-stat > span { font-size: 13.5px; color: var(--ink-soft); }
-.mt-stat--level { padding: 0; background: none; border: 0; }
-.mt-stat--level .mt-level { height: 100%; }
 .mt-medals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-4); }
-.mt-medal-card { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
-.mt-medal-card strong { font: 600 16px/1.25 var(--display); }
-.mt-medal-card p { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
-.mt-medal-card small { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--mono); color: var(--ok); }
-.mt-medal-card small svg { width: 14px; height: 14px; }
-.mt-medal-card.locked small { color: var(--ink-faint); }
-.mt-medal-card:not(.locked) { border-color: color-mix(in srgb, var(--c) 40%, var(--border)); }
-.mt-hist { list-style: none; margin: 0; padding: 0; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
-.mt-hist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px 18px; }
-.mt-hist li + li { border-top: 1px solid var(--border); }
-.mt-hist-ic { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); color: var(--ink-soft); }
-.mt-hist-ic svg { width: 18px; height: 18px; }
-.mt-hist strong { display: block; font: 600 15px/1.3 var(--display); }
-.mt-hist strong a { color: var(--ink); }
-.mt-hist small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-faint); }
-.mt-hist-pts { font: 600 14px var(--mono); color: var(--ink); white-space: nowrap; }
-.mt-hist time { font: 400 12.5px var(--mono); color: var(--ink-faint); white-space: nowrap; min-width: 52px; text-align: right; }
 
 /* ---------- personagens ---------- */
 .mt-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap-grid); }
@@ -241,10 +184,6 @@
   background: radial-gradient(520px 260px at 50% 0%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%), var(--surface); }
 .mt-result h2, .mt-ending h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.03em; }
 .mt-result > p, .mt-ending-t { max-width: 56ch; font-size: 16.5px; line-height: 1.65; }
-.mt-result-pts { display: grid; gap: 4px; justify-items: center; }
-.mt-result-pts b { font: 650 44px/1 var(--display); letter-spacing: -.04em; }
-.mt-result-pts b small { font-size: .42em; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
-.mt-result-pts span { font: 500 12.5px var(--mono); color: var(--ink-faint); }
 .mt-result .mt-actions, .mt-ending .mt-actions { justify-content: center; }
 .mt-result .mt-notice, .mt-ending .mt-notice { text-align: left; margin: 0; }
 .mt-ending .mt-why { text-align: left; max-width: 60ch; width: 100%; }
@@ -254,12 +193,6 @@
 .mt-ending.learn .mt-ending-k { background: var(--warn-soft); color: var(--warn); }
 .mt-practice { display: flex; gap: 8px; align-items: center; font-size: 15px; }
 .mt-practice svg { width: 18px; height: 18px; color: var(--warn); }
-.mt-new-medals { width: 100%; max-width: 560px; padding: 18px; border-radius: 20px; background: color-mix(in srgb, var(--amber) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border)); }
-.mt-new-medals h3 { font-size: 17px; margin-bottom: 12px; }
-.mt-new-medals ul { list-style: none; display: grid; gap: 12px; }
-.mt-new-medals li { display: flex; align-items: center; gap: 14px; text-align: left; }
-.mt-new-medals strong { font: 600 16px var(--display); }
-.mt-new-medals p { font-size: 14px; }
 
 /* história */
 .mt-conseq { margin-bottom: var(--sp-5); padding: 18px 22px; border-left: 4px solid var(--c); border-radius: 0 18px 18px 0; background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
@@ -287,41 +220,26 @@ html.reduce-motion .mt-card:hover, html.reduce-motion .mt-door:hover, html.reduc
 html.high-contrast .mt-alt, html.high-contrast .mt-card, html.high-contrast .mt-scene { border-width: 2px; }
 @media (forced-colors: active) {
   .mt-alt.is-best { border: 3px solid Highlight; }
-  .mt-medal.on { forced-color-adjust: none; }
   .mt-bar i { background: Highlight; }
 }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 1100px) {
-  .mt-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .mt-stat--level { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
   .mt-hero { grid-template-columns: minmax(0, 1fr); }
   .mt-hero .pg-side { min-width: 0; }
-  .mt-doors { grid-template-columns: minmax(0, 1fr); }
-  .mt-door { min-height: 0; }
 }
 @media (max-width: 640px) {
   .mt-tabs { width: 100%; flex-wrap: wrap; justify-content: center; border-radius: 22px; overflow: visible; }
   .mt-tab { padding: 0 12px; flex: 1 1 auto; justify-content: center; }
   .mt-tab span { font-size: 13.5px; }
-  .mt-door { padding: 22px; border-radius: 22px; }
-  .mt-door-art .mt-av { width: 48px; height: 48px; }
-  .mt-door strong { margin-top: 48px; font-size: 22px; }
   .mt-scene { flex-direction: column; padding: 18px; }
   .mt-scene-who { flex-direction: row; display: flex; width: auto; text-align: left; gap: 12px; }
   .mt-scene-who .mt-av { width: 56px; height: 56px; }
   .mt-alt { padding: 12px 14px; font-size: 15.5px; }
   .mt-feedback, .mt-result, .mt-ending { padding: 20px 16px; }
-  .mt-stats { grid-template-columns: minmax(0, 1fr); }
-  .mt-stat { grid-template-columns: auto 1fr; align-items: baseline; gap: 12px; padding: 16px 18px; }
-  .mt-stat--level { display: block; }
-  .mt-hist li { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .mt-hist time { grid-column: 2; text-align: left; }
-  .mt-hist-pts { grid-row: 1; grid-column: 3; }
   .mt-say p, .mt-narr, .mt-situacao { font-size: 16px; }
-  .mt-result-pts b { font-size: 36px; }
   .mt-actions { flex-direction: column; align-items: stretch; width: 100%; }
   .mt-actions .btn { justify-content: center; }
 }

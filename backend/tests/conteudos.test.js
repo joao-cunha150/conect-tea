@@ -116,20 +116,27 @@ describe('Fase 2 — formatos da Biblioteca', () => {
   });
 });
 
-describe('Fase 2 — Mundo TEA ampliado', () => {
-  it('novas atividades têm 1 resposta mais acolhedora por pergunta e histórias sem caminho quebrado', () => {
-    assert.ok(M.DESAFIOS.filter((d) => d.novo).length >= 4);
-    assert.ok(M.HISTORIAS.filter((h) => h.novo).length >= 2);
+describe('Mundo TEA — histórias, sem gamificação', () => {
+  it('cada cena tem 1 atitude mais acolhedora e nenhuma história tem caminho quebrado', () => {
+    assert.ok(M.DESAFIOS.length >= 5 && M.HISTORIAS.length >= 6);
     for (const d of M.DESAFIOS) for (const q of d.perguntas) assert.equal(q.alternativas.filter((a) => a.melhor).length, 1, d.id);
     for (const h of M.HISTORIAS) for (const n of Object.values(h.nos)) for (const e of n.escolhas) assert.ok(h.nos[e.prox] || h.finais[e.prox], `${h.id} → ${e.prox}`);
   });
-  it('quem já tinha concluído o conjunto original NÃO perde medalhas com o conteúdo novo', () => {
-    const originais = [...M.DESAFIOS, ...M.HISTORIAS].filter((a) => !a.novo);
-    const regs = originais.map((a, i) => ({ id: i + 1, kind: M.tipoDe(a.id), ref: a.id, outcome: M.tipoDe(a.id) === 'historia' ? Object.keys(a.finais).find((f) => a.finais[f].tipo === 'acolhedor') : null,
-      points: M.tipoDe(a.id) === 'desafio' ? M.pontuarDesafio(a.id, a.perguntas.map((q) => q.alternativas.findIndex((x) => x.melhor))).points : 40, score: 0, total: 0, created_at: new Date(2026, 0, 1 + i).toISOString() }));
-    const ganhas = new Set(M.resumo(regs).medalhas.filter((m) => m.conquistada).map((m) => m.id));
-    for (const id of ['primeira-peca', 'contadora-de-historias', 'meio-caminho', 'mundo-completo']) assert.ok(ganhas.has(id), id);
-    assert.ok(!ganhas.has('tudo-explorado'), 'medalha nova exige as atividades novas');
+  it('não há mais pontos, níveis nem medalhas nas regras', () => {
+    for (const k of ['PONTOS', 'NIVEIS', 'MEDALHAS', 'pontosMaximos', 'novasMedalhas', 'historico', 'pontuarDesafio']) assert.ok(!(k in M), k);
+    assert.equal(M.concluirCenas(M.DESAFIOS[0].id, M.DESAFIOS[0].perguntas.map(() => 0)).points, 0);
+  });
+  it('os desafios que repetiam histórias foram incorporados sem perder conteúdo educativo', () => {
+    const ids = Object.keys(M.INCORPORADOS);
+    assert.equal(ids.length, 7);
+    for (const id of ids) { assert.equal(M.desafio(id), null, id); assert.ok(M.atividade(M.destinoDe(id)), id); }
+    const pensar = [...M.DESAFIOS, ...M.HISTORIAS].flatMap((a) => a.paraPensar || []);
+    assert.equal(pensar.length, 21, 'as 21 explicações (7 desafios × 3 situações) continuam disponíveis');
+    assert.ok(pensar.every((x) => x.situacao && x.texto && x.dica));
+  });
+  it('leituras antigas de desafios incorporados não quebram o progresso (são ignoradas, não apagadas)', () => {
+    const p = M.progresso([{ id: 1, kind: 'desafio', ref: 'festa-da-turma', points: 40, created_at: '2026-01-01' }, { id: 2, kind: 'desafio', ref: M.DESAFIOS[0].id, points: 40, created_at: '2026-01-02' }]);
+    assert.equal(p.concluidas, 1); assert.ok(p.atividades[M.DESAFIOS[0].id].concluida);
   });
   it('cada atividade recomenda materiais reais da Biblioteca', () => {
     for (const a of [...M.DESAFIOS, ...M.HISTORIAS]) {
@@ -159,7 +166,9 @@ describe('Fase 2 — Conect IA: conteúdos do site e citação honesta', () => {
     const { SYSTEM_PROMPT, buildSystem } = require('../src/services/aiService');
     assert.match(SYSTEM_PROMPT, /Nunca diga que consultou/);
     assert.match(SYSTEM_PROMPT, /não substitui profissionais/);
-    assert.match(SYSTEM_PROMPT, /Comunicador visual/);
+    assert.match(SYSTEM_PROMPT, /Cartões de comunicação/);
+    assert.match(SYSTEM_PROMPT, /não tem mais um comunicador visual próprio/);
+    assert.ok(!/pontos, níveis|medalhas para/.test(SYSTEM_PROMPT.replace(/sem pontos, medalhas ou competição/, '')));
     const sys = buildSystem([], Ctx.sugerir('crise no shopping barulho'));
     assert.match(sys, /CONTEÚDOS DO CONECT TEA \(escritos/);
     assert.ok(!/CONTEÚDOS DO CONECT TEA \(escritos/.test(buildSystem([], [])));

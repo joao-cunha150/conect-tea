@@ -90,6 +90,11 @@ async function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
               <p class="field-hint" id="f-url-hint"></p>
             </div>
           </div>
+          <div>
+            <label class="label" for="f-capa">Capa oficial (opcional)</label>
+            <input class="input" id="f-capa" type="url" inputmode="url" maxlength="255" aria-describedby="f-capa-hint" value="${escapeHtml(resource?.cover_url || '')}" placeholder="https://… (imagem da capa do livro ou do material)" />
+            <p class="field-hint" id="f-capa-hint">Link https da capa oficial do livro ou da imagem oficial do material, com permissão de uso. Sem capa, o cartão mostra uma ilustração do tema; vídeos do YouTube usam a miniatura do próprio vídeo.</p>
+          </div>
 
           <fieldset class="rf-meta" id="rf-meta" style="border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0;display:grid;gap:12px">
             <legend class="label" style="padding:0 6px">Filtros da Biblioteca</legend>
@@ -175,6 +180,7 @@ async function openResourceFormModal(resource, { onSaved, isAdmin } = {}) {
       type: document.getElementById('f-type').value,
       readMinutes: Number(document.getElementById('f-minutes').value),
       externalUrl: document.getElementById('f-url').value,
+      coverUrl: document.getElementById('f-capa').value.trim(),
       published: document.getElementById('f-published').checked ? 1 : 0,
     };
     if (opcoes.available) Object.assign(payload, {

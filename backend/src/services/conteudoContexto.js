@@ -1,4 +1,4 @@
-// conteudoContexto.js — conteúdos do próprio Conect TEA (Central de Conhecimento e Situações do cotidiano)
+// conteudoContexto.js — conteúdos do próprio Conect TEA (Central de Conhecimento: temas e guias "Como agir")
 // entregues à Conect IA como base para a resposta, e conferência honesta do que a resposta citou.
 //   · sugerir(texto): escolhe até 3 temas/situações que combinam com a pergunta (por palavras do título, das
 //     palavras-chave e do texto). A IA recebe o resumo e os pontos principais de cada um.
@@ -20,8 +20,8 @@ function itens() {
     ...Conhecimento.TEMAS.map((t) => ({ ref: `k:${t.id}`, tipo: 'conhecimento', id: t.id, titulo: t.titulo, href: `conhecimento.html#tema/${t.id}`,
       onde: 'Central de Conhecimento', resumo: t.resumo, pontos: t.orientacoes.slice(0, 3),
       chave: ' ' + fold(`${t.titulo} ${t.palavras}`).replace(/[^a-z0-9]+/g, ' '), corpo: ' ' + Conhecimento.textoBusca(t).replace(/[^a-z0-9]+/g, ' ') })),
-    ...Situacoes.SITUACOES.map((s) => ({ ref: `s:${s.id}`, tipo: 'situacao', id: s.id, titulo: s.titulo, href: `situacoes.html#${s.id}`,
-      onde: 'Situações do cotidiano', resumo: s.resumo, pontos: [...s.agir.slice(0, 2), `Evitar: ${s.evitar[0]}`],
+    ...Situacoes.SITUACOES.map((s) => ({ ref: `s:${s.id}`, tipo: 'situacao', id: s.id, titulo: s.titulo, href: `conhecimento.html#guia/${s.id}`,
+      onde: 'Central de Conhecimento · Como agir', resumo: s.resumo, pontos: [...s.agir.slice(0, 2), `Evitar: ${s.evitar[0]}`],
       chave: ' ' + fold(`${s.titulo} ${s.palavras}`).replace(/[^a-z0-9]+/g, ' '), corpo: ' ' + Situacoes.textoBusca(s).replace(/[^a-z0-9]+/g, ' ') })),
   ];
 }

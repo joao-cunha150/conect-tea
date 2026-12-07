@@ -1,4 +1,4 @@
-const CACHE = 'conect-tea-shell-v49';
+const CACHE = 'conect-tea-shell-v53';
 const APP_SHELL = [
   './', './index.html', './chat.html', './biblioteca.html', './painel.html',
   './explorar.html', './meu-plano.html', './configuracoes-perfil.html',
@@ -13,10 +13,10 @@ const APP_SHELL = [
   './minha-rotina.html', './css/minha-rotina.css', './js/rotina-dados.js', './js/pages/minha-rotina.js',
   './js/simbolos.js', './css/conteudos.css', './js/conteudos-comum.js', './js/biblioteca-formatos.js',
   './conhecimento.html', './js/conhecimento-dados.js', './js/pages/conhecimento.js',
-  './situacoes.html', './js/situacoes-dados.js', './js/pages/situacoes.js',
+  './situacoes.html', './js/situacoes-dados.js',
   './familias-educadores.html', './js/apoio-dados.js', './js/pages/familias-educadores.js',
-  './comunicador.html', './js/comunicador-dados.js', './js/pages/comunicador.js',
-  './css/identidade.css', './css/redesign.css', './js/central-hub.js', './assets/ilustracoes/inicio.svg', './assets/ilustracoes/saber.svg', './assets/ilustracoes/cotidiano.svg',
+  './comunicador.html', './js/redirecionar-antigo.js',
+  './css/identidade.css', './css/ui.css', './js/central-hub.js', './assets/ilustracoes/inicio.svg', './assets/ilustracoes/saber.svg', './assets/ilustracoes/cotidiano.svg',
   './assets/ilustracoes/comunica.svg', './assets/ilustracoes/brincar.svg', './assets/ilustracoes/rotina.svg', './assets/ilustracoes/vazio.svg'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)).then(() => self.skipWaiting())));
@@ -29,5 +29,7 @@ self.addEventListener('fetch', event => {
     // Só guarda respostas de sucesso: um 404/500 nunca pode virar a "versão offline" de uma página.
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+  // sem internet: o que já foi visto sai do cache; só a NAVEGAÇÃO (abrir uma página) cai no início — imagem ou script
+  // que falta devolve erro (o cartão da Biblioteca mostra a ilustração do tema no lugar), nunca o HTML do início.
+  }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });

@@ -126,7 +126,7 @@
     renderFavBtn();
     document.getElementById('btn-fav').onclick = async () => { const d = await api.post(`/resources/${id}/favorite`); favorited = d.favorited; renderFavBtn(); };
   } catch (err) {
-    content.innerHTML = `<div class="ax"><button type="button" class="vx-btn ax-back" id="btn-back-missing">${ICONS.arrowLeft} Voltar</button><p>Material não encontrado.</p></div>`;
+    content.innerHTML = `<div class="ax"><button type="button" class="vx-btn ax-back" id="btn-back-missing">${ICONS.arrowLeft} Voltar</button><h1 class="ax-missing-title" style="font-size:22px;margin:16px 0 8px">Material não encontrado</h1><p>O endereço pode estar incompleto ou o material saiu da Biblioteca. <a href="biblioteca.html">Ver a Biblioteca</a>.</p></div>`;
     document.getElementById('btn-back-missing').addEventListener('click', () => history.back());
   }
 })();

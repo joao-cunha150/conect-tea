@@ -51,9 +51,9 @@
         <td data-label="Tema">${escapeHtml(r.category_name || '—')}</td>
         ${isAdmin ? `<td data-label="Cadastrado por">${escapeHtml(r.author_name || (r.author_id ? '—' : 'Catálogo do site'))}</td>` : ''}
         <td data-label="Atualizado">${formatDate(r.updated_at)}</td>
-        <td>${podeEditar ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="vx-btn" data-editar="${Number(r.id)}" aria-label="Editar: ${escapeHtml(r.title)}">Editar</button>
-          <button type="button" class="vx-btn" data-publicar="${Number(r.id)}" data-valor="${pub ? 0 : 1}" aria-label="${pub ? 'Voltar para rascunho' : 'Publicar'}: ${escapeHtml(r.title)}">${pub ? 'Voltar para rascunho' : 'Publicar'}</button>
+        <td class="admin-acts-cell" data-label="Ações">${podeEditar ? `<div class="admin-acts">
+          <button type="button" class="admin-act" data-editar="${Number(r.id)}" aria-label="Editar: ${escapeHtml(r.title)}">${ICONS.pencil}<span>Editar</span></button>
+          <button type="button" class="admin-act" data-publicar="${Number(r.id)}" data-valor="${pub ? 0 : 1}" aria-label="${pub ? 'Voltar para rascunho' : 'Publicar'}: ${escapeHtml(r.title)}">${pub ? ICONS.rotate : ICONS.checkCircle}<span>${pub ? 'Voltar para rascunho' : 'Publicar'}</span></button>
         </div>` : ''}</td>
       </tr>`;
     }).join('');

@@ -228,13 +228,13 @@ async function demoApiFetch(path, options = {}) {
   if (cleanPath === '/resources' && method === 'POST') {
     const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403);
     if (!body.title) return demoResponseError('Título é obrigatório.');
-    const id = demoId(); const r = { id, title: body.title, summary: body.summary || '', content: body.content || '', category_id: Number(body.categoryId || 1), type: body.type || 'artigo', read_minutes: Number(body.readMinutes || 5), views: 0, external_url: body.externalUrl || '', created_at: new Date().toISOString(), author_id: u.id, published: Number(body.published) === 0 ? 0 : 1 };
+    const id = demoId(); const r = { id, title: body.title, summary: body.summary || '', content: body.content || '', category_id: Number(body.categoryId || 1), type: body.type || 'artigo', read_minutes: Number(body.readMinutes || 5), views: 0, external_url: body.externalUrl || '', cover_url: body.coverUrl || null, created_at: new Date().toISOString(), author_id: u.id, published: Number(body.published) === 0 ? 0 : 1 };
     data.resources.unshift(r); demoSave(data); return { resource: demoResource(r) };
   }
   if (cleanPath.match(/^\/resources\/\d+$/) && method === 'PUT') {
     const u = demoRequireUser(); if (!['admin', 'professional'].includes(u.role)) return demoResponseError('Permissão insuficiente.', 403);
     const id = Number(cleanPath.split('/')[2]); const r = data.resources.find((x) => x.id === id); if (!r) return demoResponseError('Recurso não encontrado.', 404);
-    Object.assign(r, { title: body.title ?? r.title, summary: body.summary ?? r.summary, content: body.content ?? r.content, category_id: Number(body.categoryId ?? r.category_id), type: body.type ?? r.type, read_minutes: Number(body.readMinutes ?? r.read_minutes), external_url: body.externalUrl ?? r.external_url, published: body.published === undefined ? (r.published ?? 1) : (Number(body.published) === 0 ? 0 : 1), updated_at: new Date().toISOString() });
+    Object.assign(r, { title: body.title ?? r.title, summary: body.summary ?? r.summary, content: body.content ?? r.content, category_id: Number(body.categoryId ?? r.category_id), type: body.type ?? r.type, read_minutes: Number(body.readMinutes ?? r.read_minutes), external_url: body.externalUrl ?? r.external_url, cover_url: body.coverUrl === undefined ? (r.cover_url ?? null) : (body.coverUrl || null), published: body.published === undefined ? (r.published ?? 1) : (Number(body.published) === 0 ? 0 : 1), updated_at: new Date().toISOString() });
     demoSave(data); return { resource: demoResource(r) };
   }
   if (cleanPath.match(/^\/resources\/\d+$/) && method === 'DELETE') {
@@ -416,7 +416,7 @@ async function demoApiFetch(path, options = {}) {
     if (cleanPath === '/mundo/progresso' && method === 'GET') return MundoTEA.progresso(regs, true);
     const m = cleanPath.match(/^\/mundo\/(desafios|historias)\/([a-z0-9-]{2,60})\/concluir$/);
     if (m && method === 'POST') {
-      const r = m[1] === 'desafios' ? MundoTEA.pontuarDesafio(m[2], body.respostas) : MundoTEA.percorrerHistoria(m[2], body.caminho);
+      const r = m[1] === 'desafios' ? MundoTEA.concluirCenas(m[2], body.respostas) : MundoTEA.percorrerHistoria(m[2], body.caminho);
       if (r.erro) return demoResponseError(r.erro, r.status);
       const antes = demoClone(regs);
       regs.push({ id: demoId(), kind: r.kind, ref: r.ref, points: r.points, score: r.score, total: r.total, outcome: r.outcome, created_at: new Date().toISOString() });

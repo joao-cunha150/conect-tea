@@ -4,6 +4,7 @@ const cors = require('cors');
 
 const { notFound, errorHandler } = require('./src/middlewares/error');
 const { API_CSP, COMMON_HEADERS, corsOptions } = require('./src/config/security');
+const { travaDeAmbiente, ambienteImplantacao } = require('./src/config/ambiente');
 
 const authRoutes = require('./src/routes/authRoutes');
 const userRoutes = require('./src/routes/userRoutes');
@@ -42,11 +43,18 @@ app.use((req, res, next) => {
 app.use('/api', cors(corsOptions()));
 app.use(express.json({ limit: '2mb' }));
 
+// Trava de ambiente (src/config/ambiente.js): um Preview do Vercel só usa banco marcado como de TESTES, e a produção
+// nunca usa esse banco. Vem antes de TODAS as rotas /api (inclusive health e limites de tentativa, que gravam no banco).
+app.use('/api', travaDeAmbiente());
+
 // Saúde da API E do banco. 200 = tudo certo; 503 = a API está no ar, mas o banco não respondeu em 3 s
 // (útil para monitores gratuitos como o UptimeRobot). Nunca devolve detalhes internos (host, mensagem do erro, versão):
 // a causa fica só no log do servidor.
 app.get('/api/health', async (req, res) => {
   const base = { service: 'Conect TEA API', time: new Date().toISOString() };
+  // Em Preview, a trava já confirmou que o banco é o de testes: informa isso (ajuda a conferir o deploy de teste).
+  const amb = ambienteImplantacao();
+  if (amb === 'preview' || amb === 'development') Object.assign(base, { ambiente: amb, banco: 'teste' });
   let timer;
   try {
     const { pool } = require('./src/config/db');

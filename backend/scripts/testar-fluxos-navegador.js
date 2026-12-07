@@ -60,7 +60,7 @@ async function entrarComo(conta) {
   await js(`localStorage.clear(); localStorage.setItem('conectTea:token', ${JSON.stringify(conta.token)}); localStorage.setItem('conectTea:user', ${JSON.stringify(JSON.stringify(conta.user))});`);
 }
 
-// Mundo TEA: responde a situação atual do desafio com a atitude mais acolhedora ('melhor') ou com outra ('outra').
+// Mundo TEA: responde a cena atual da história em cenas com a atitude mais acolhedora ('melhor') ou com outra ('outra').
 const responderMundo = (qual) => js(`const id = location.hash.split('/')[1]; const d = MundoTEA.desafio(id);
   const i = Number(document.querySelector('.mt-top-k').innerText.match(/(\\d+) DE/i)[1]) - 1;
   const k = d.perguntas[i].alternativas.findIndex((a) => ${qual === 'melhor' ? 'a.melhor' : '!a.melhor'});
@@ -145,6 +145,15 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   await js(`localStorage.setItem('conectTea:token', ${JSON.stringify(prof.token)}); localStorage.setItem('conectTea:user', ${JSON.stringify(JSON.stringify(prof.user))});`);
   await ir(`${SITE}/biblioteca.html`);
   await esperar(`document.querySelectorAll('.bb-card').length > 0`, 10000);
+  ok(await js(`return [...document.querySelectorAll('.bb-card')].every((c) => c.querySelector('.bb-cover .bb-capa-ilu svg'))`), 'Biblioteca: todo cartão tem a ilustração do tema por baixo (nunca fica sem imagem)');
+  ok(await js(`return [...document.querySelectorAll('.bb-card[data-type="video"] .bb-thumb')].length > 0 && [...document.querySelectorAll('.bb-card[data-type="video"] .bb-thumb')].every((i) => i.src.startsWith('https://i.ytimg.com/'))`), 'Biblioteca: vídeos com a miniatura oficial do YouTube');
+  ok(await js(`return [...document.querySelectorAll('.bb-thumb')].every((i) => i.src.startsWith('https://i.ytimg.com/') || new URL(i.src).pathname.startsWith('/assets/capas/'))`), 'Biblioteca: as demais imagens vêm só de assets/capas (guardadas no site, migração 015)');
+  // capas do site: rola até carregar algumas e confere que abriram de verdade (WebP válido, enquadramento pelo formato)
+  await js(`document.querySelectorAll('.bb-thumb--doc, .bb-thumb--foto, .bb-thumb--arte').forEach((i) => { i.loading = 'eager'; });`);
+  ok(await esperar(`(() => { const c = [...document.querySelectorAll('.bb-thumb--doc, .bb-thumb--foto, .bb-thumb--arte')]; return c.length > 0 && c.every((i) => i.complete && i.naturalWidth > 100); })()`, 15000), 'Biblioteca: as capas guardadas no site carregam (nenhuma quebrada)');
+  ok(await js(`return [...document.querySelectorAll('.bb-thumb--doc')].every((i) => getComputedStyle(i).objectFit === 'contain' && i.closest('.bb-cover').classList.contains('has-doc'))`), 'Biblioteca: capa de documento aparece inteira, sem corte');
+  await js(`const i = document.querySelector('.bb-thumb'); i.closest('.bb-card').id = 'teste-miniatura'; i.src = 'data:image/png;base64,naoEumaImagem';`);
+  ok(await esperar(`!document.querySelector('#teste-miniatura .bb-thumb') && !document.querySelector('#teste-miniatura .bb-cover').classList.contains('has-thumb') && getComputedStyle(document.querySelector('#teste-miniatura .bb-capa')).visibility === 'visible'`, 10000), 'Biblioteca: miniatura que não carrega dá lugar à ilustração (sem imagem quebrada)');
   const nEditar = await js(`return document.querySelectorAll('.bb-card [data-edit]').length`);
   const nCartoes = await js(`return document.querySelectorAll('.bb-card').length`);
   ok(nCartoes > 0 && nEditar === 0, `nenhum botão "Editar" nos ${nCartoes} materiais de outras pessoas`, `${nEditar} botões`);
@@ -299,7 +308,15 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   await entrarComo(admF);
   await ir(`${SITE}/admin.html`);
   ok(await esperar(`document.querySelectorAll('#temas-lista tr').length >= 9`), 'o admin lista os temas com a contagem de materiais');
-  ok(await js(`return document.querySelector('[data-tema-remover="1"]').disabled === true`), 'tema com materiais não pode ser removido pela tela');
+  await clicar('[data-tema-ver="1"]');
+  ok(await esperar(`!document.getElementById('tema-det-1').hidden && document.querySelectorAll('#tema-det-1 .admin-tema-lista li').length > 0`, 10000), '"Ver materiais" mostra os materiais do tema');
+  await clicar('[data-tema-remover="1"]');
+  ok(await esperar(`document.querySelector('[data-tema-destino] #td-destino')`, 10000), 'tema com materiais: remover abre a escolha do tema de destino');
+  ok(await js(`return /Nenhum material será excluído/.test(document.querySelector('[data-tema-destino]').innerText)`), 'o diálogo avisa que nenhum material será excluído');
+  await clicar('[data-tema-destino] button[type="submit"]');
+  ok(await esperar(`/Escolha para qual tema/.test(document.getElementById('td-erro').textContent) && document.activeElement && document.activeElement.id === 'td-destino'`), 'sem destino, não remove: pede a escolha e leva o foco ao campo');
+  await tecla('Escape');
+  ok(await esperar(`!document.querySelector('[data-tema-destino]') && !!document.querySelector('[data-tema-remover="1"]')`), 'Esc fecha sem remover nada');
   const nomeTema = 'Tema fluxo ' + Date.now();
   await preencher('#tema-nome', nomeTema);
   ok(await js(`return /^tema-fluxo-\\d+$/.test(document.getElementById('tema-slug').value)`), 'o endereço curto (slug) é sugerido a partir do nome');
@@ -327,18 +344,23 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(topo.largura <= 360 && topo.tela === 360, 'celular (360 px): a página não rola para o lado', topo);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
-  console.log('6) Mundo TEA (desafio, história, conquistas, personagens e teclado) com a API real');
+  console.log('6) Mundo TEA (histórias em cenas e de vários finais, sem pontos, personagens e teclado) com a API real');
   const mundoConta = await loginApi('profissional@conecttea.local', '123456');
   await entrarComo(mundoConta);
   await ir(`${SITE}/mundo-tea.html`);
-  ok(await esperar(`document.querySelectorAll('.mt-door').length === 2`), 'Mundo TEA abre com as entradas de Desafios e Histórias');
+  ok(await esperar(`document.querySelectorAll('.mt-passos li').length === 3 && document.querySelectorAll('.mt-card--story').length >= 1`), 'Mundo TEA abre explicando como funciona e sugerindo histórias');
+  ok(await js(`return !/pontos|medalha|n[ií]vel \d|conquista/i.test(document.getElementById('mt-root').innerText) && !document.querySelector('a.mt-tab[href="#conquistas"], a.mt-tab[href="#desafios"]')`), 'sem pontos, níveis, medalhas nem aba de conquistas');
   ok(await js(`return !!document.querySelector('.sb-link.active[href="mundo-tea.html"]')`), 'o item "Mundo TEA" do menu lateral fica marcado');
-  await clicar('a.mt-tab[href="#desafios"]');
-  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.DESAFIOS.length`), 'a aba Desafios lista todos os desafios');
+  await clicar('a.mt-tab[href="#historias"]');
+  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.DESAFIOS.length + MundoTEA.HISTORIAS.length`), 'a aba Histórias lista as histórias de vários finais e as em cenas');
   await clicar('[data-cat="rotina"]');
-  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.DESAFIOS.filter((d) => d.cat === 'rotina').length`), 'o filtro por tema mostra só os desafios daquele tema');
-  await ir(`${SITE}/mundo-tea.html#desafio/tempo-de-resposta`);
-  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'o desafio mostra a situação e as alternativas');
+  ok(await esperar(`document.querySelectorAll('.mt-card').length === MundoTEA.todas().filter((d) => d.cat === 'rotina').length`), 'o filtro por tema mostra só as histórias daquele tema');
+  await ir(`${SITE}/mundo-tea.html#desafios`);
+  ok(await esperar(`location.hash === '#historias'`), 'endereço antigo #desafios leva às Histórias');
+  await ir(`${SITE}/mundo-tea.html#desafio/festa-da-turma`);
+  ok(await esperar(`location.hash === '#historia/aniversario-do-davi'`), 'desafio antigo incorporado leva à história em que o conteúdo dele está agora');
+  await ir(`${SITE}/mundo-tea.html#historia/tempo-de-resposta`);
+  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'a história em cenas mostra a situação e as alternativas');
   await responderMundo('outra');
   ok(await esperar(`document.querySelector('.mt-feedback.learn') && document.querySelector('.mt-alt.is-best')`), 'escolha menos acolhedora: explica e destaca a atitude mais acolhedora');
   ok(await js(`return document.activeElement && document.activeElement.id === 'mt-fb-h'`), 'depois de responder, o foco vai para a explicação (leitor de tela e teclado)');
@@ -349,19 +371,34 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(await esperar(`document.querySelector('.mt-feedback.good')`), 'dá para responder só com o teclado (Enter na alternativa)');
   await clicar('[data-prox]'); await sleep(300);
   await responderMundo('melhor'); await sleep(200); await clicar('[data-prox]');
-  ok(await esperar(`document.querySelector('.mt-result-pts b') && /^30/.test(document.querySelector('.mt-result-pts b').innerText)`, 10000), 'resultado do desafio: 30 de 40 pontos (1 escolha menos acolhedora e 2 mais acolhedoras)');
+  ok(await esperar(`document.getElementById('mt-res-h') && document.querySelectorAll('.mt-levar li').length === 3 && !document.querySelector('.mt-result-pts, .mt-new-medals')`, 10000), 'fim da história em cenas: o que levar para a vida, sem pontos nem medalhas');
   const progApi = await (await fetch(`${SITE}/api/mundo/progresso`, { headers: { Authorization: `Bearer ${mundoConta.token}` } })).json();
-  ok(progApi.atividades && progApi.atividades['tempo-de-resposta'].concluida, 'a conclusão do desafio fica salva na conta (API)');
+  ok(progApi.atividades && progApi.atividades['tempo-de-resposta'].concluida, 'a leitura fica salva na conta (API)');
   await ir(`${SITE}/mundo-tea.html#historia/primeiro-dia`);
   ok(await esperar(`document.querySelectorAll('[data-esc]').length === 3`), 'a história mostra a cena e as escolhas');
   await clicar('[data-esc="0"]');
   ok(await esperar(`document.getElementById('mt-cq-h') && document.activeElement && document.activeElement.id === 'mt-cq-h'`), 'cada escolha mostra a consequência e leva o foco até ela');
   await clicar('[data-esc="0"]');
-  ok(await esperar(`document.querySelector('.mt-ending.good h2') && /amizade em órbita/i.test(document.querySelector('.mt-ending h2').innerText)`, 10000), 'a história chega ao final escolhido, com a lição e os pontos');
+  ok(await esperar(`document.querySelector('.mt-ending.good h2') && /amizade em órbita/i.test(document.querySelector('.mt-ending h2').innerText)`, 10000), 'a história chega ao final escolhido, com a lição');
+  ok(await js(`const d = document.querySelector('.mt-pensar'); return !!d && d.querySelectorAll('li').length === 3`), '"Para pensar mais" traz as situações do antigo desafio incorporado a esta história');
   await ir(`${SITE}/mundo-tea.html#conquistas`);
-  ok(await esperar(`document.querySelectorAll('.mt-hist li').length >= 2 && document.querySelectorAll('.mt-medal-card:not(.locked)').length >= 1`), 'Conquistas mostra o histórico e as medalhas conquistadas');
+  ok(await esperar(`location.hash === '#inicio'`), 'endereço antigo #conquistas leva ao início do Mundo TEA');
   await ir(`${SITE}/mundo-tea.html#personagens`);
   ok(await esperar(`document.querySelectorAll('.mt-person svg[role="img"][aria-label]').length === MundoTEA.PERSONAGENS.length`), 'cada personagem tem ilustração com descrição para leitor de tela');
+
+  console.log('6b) Áreas reorganizadas: guias "Como agir" na Central de Conhecimento, redirecionamentos e menus sem áreas removidas');
+  await ir(`${SITE}/conhecimento.html`);
+  ok(await esperar(`document.querySelectorAll('#cx-grid .cx-card').length === ConectConhecimento.TEMAS.length && document.querySelectorAll('#cx-grid-guias .cx-card').length === ConectSituacoes.SITUACOES.length`), 'a Central de Conhecimento mostra os temas e os 12 guias "Como agir"');
+  await clicar('[data-grupo="guias"]');
+  ok(await esperar(`document.getElementById('cx-sec-temas').hidden && !document.getElementById('cx-sec-guias').hidden`), 'o filtro "Como agir" mostra só os guias');
+  await ir(`${SITE}/situacoes.html#sobrecarga-sensorial`);
+  ok(await esperar(`location.pathname.endsWith('conhecimento.html') && location.hash === '#guia/sobrecarga-sensorial' && /sobrecarga/i.test((document.getElementById('cx-h1') || {}).innerText || '')`, 10000), 'endereço antigo de uma situação abre o guia certo na Central de Conhecimento');
+  ok(await esperar(`document.querySelectorAll('[role="tab"]').length === 7`), 'o guia mantém as 7 partes em abas');
+  await tecla('Tab');
+  ok(await js(`return !!document.querySelector('.cx-favoritar, [data-favoritar], .cx-acoes button')`), 'o guia mantém os botões de favoritar e "já li"');
+  await ir(`${SITE}/comunicador.html`);
+  ok(await esperar(`location.pathname.endsWith('ferramentas.html')`, 10000), 'endereço antigo do Comunicador leva à Central de Ferramentas');
+  ok(await esperar(`document.querySelector('.sb') && !document.querySelector('a[href^="comunicador.html"], a[href^="situacoes.html"]')`), 'nenhum link do site aponta para as áreas removidas (menu lateral, celular e conteúdo)');
 
   console.log('7) Minha Rotina (modelo, concluir, teclado, editar, imagem, ordem, excluir, celular) com a API real');
   const rotConta = await loginApi('profissional@conecttea.local', '123456');
@@ -455,12 +492,12 @@ function servidorEstatico(porta) {   // "Live Server" mínimo, para o modo demon
   ok(await esperar(`/materiais?\.|ainda não cadastrou|Nenhum rascunho/.test(document.getElementById('pub-resumo').innerText)`, 10000), 'demonstração: "Minhas publicações" abre (catálogo sob demanda)');
   await js(`localStorage.clear();`); await ir('http://localhost:5577/demo.html'); await clicar('#login-user');
   ok(await esperar(`location.pathname.endsWith('painel.html')`), 'demonstração: entrar a partir de uma página sem catálogo cria os dados de exemplo');
-  await ir('http://localhost:5577/mundo-tea.html#desafio/manha-organizada');
-  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'demonstração: o Mundo TEA abre um desafio sem API');
+  await ir('http://localhost:5577/mundo-tea.html#historia/manha-organizada');
+  ok(await esperar(`document.querySelectorAll('.mt-alt').length === 3`), 'demonstração: o Mundo TEA abre uma história em cenas sem API');
   for (let q = 0; q < 3; q++) { await responderMundo('melhor'); await esperar(`document.querySelector('[data-prox]')`); await clicar('[data-prox]'); await sleep(250); }
-  ok(await esperar(`document.querySelector('.mt-result-pts b') && /^40/.test(document.querySelector('.mt-result-pts b').innerText) && /Primeira peça/.test(document.querySelector('.mt-new-medals').innerText)`, 8000), 'demonstração: 40 de 40 pontos e a medalha "Primeira peça"');
-  await ir('http://localhost:5577/mundo-tea.html#conquistas');
-  ok(await esperar(`document.querySelectorAll('.mt-hist li').length === 1`), 'demonstração: o progresso fica guardado neste navegador');
+  ok(await esperar(`document.getElementById('mt-res-h') && !document.querySelector('.mt-notice[role="alert"]')`, 8000), 'demonstração: a história chega ao fim e a leitura é registrada');
+  await ir('http://localhost:5577/mundo-tea.html#historias');
+  ok(await esperar(`document.querySelectorAll('.mt-status.ok').length === 1`), 'demonstração: a leitura fica guardada neste navegador (marcada como "Lida")');
   await ir('http://localhost:5577/minha-rotina.html');
   ok(await esperar(`document.querySelectorAll('.mr-model').length === 4`), 'demonstração: a Minha Rotina abre sem API');
   await clicar('[data-modelo="noite"]');

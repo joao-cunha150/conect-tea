@@ -2,13 +2,13 @@
 // Mundo TEA — conteúdo e regras (arquivo ÚNICO, usado no navegador E no servidor).
 //   · No navegador vira a variável global MundoTEA (mundo-tea.html e o modo demonstração de api.js).
 //   · No servidor é carregado com require() (backend/src/controllers/mundoController.js): os PONTOS são sempre
-//     calculados a partir das escolhas, nunca aceitos prontos do navegador.
+//     valida o caminho percorrido antes de registrar que uma história foi lida. Não há pontos, níveis nem medalhas.
 //
 // Princípios do conteúdo:
 //   · Educativo. NÃO é teste de diagnóstico, triagem nem classificação de autismo, de ninguém.
 //   · Personagens fictícios e diversos (idades, gêneros, jeitos de se comunicar). Cada pessoa autista é única:
 //     nenhum personagem representa "como pessoas autistas são".
-//   · Nos desafios há uma atitude MAIS ACOLHEDORA em cada situação, e todas as alternativas trazem explicação.
+//   · Nas histórias em cenas há uma atitude MAIS ACOLHEDORA em cada cena, e todas as alternativas trazem explicação.
 //   · Nas histórias todos os finais ensinam algo; nenhum final é "fracasso".
 //
 // Para acrescentar conteúdo: inclua um item em DESAFIOS ou HISTORIAS seguindo o formato dos demais.
@@ -671,45 +671,29 @@
     },
   ];
 
-  // ---------- pontos, níveis e medalhas ----------
-  // Pontos premiam a PARTICIPAÇÃO e a reflexão. Em cada atividade vale a MELHOR conclusão (refazer não acumula pontos sem fim).
-  const PONTOS = { desafioConcluido: 10, escolhaAcolhedora: 10, historiaConcluida: 20, finalAcolhedor: 20, finalAprendizado: 10 };
-  const NIVEIS = [
-    { n: 1, nome: 'Primeiros passos', min: 0 },
-    { n: 2, nome: 'Curiosidade', min: 60 },
-    { n: 3, nome: 'Escuta atenta', min: 150 },
-    { n: 4, nome: 'Ponte de inclusão', min: 260 },
-    { n: 5, nome: 'Embaixada do acolhimento', min: 380 },
-  ];
+  // ---------- organização (sem pontos, níveis nem medalhas) ----------
+  // Os desafios abaixo repetiam situações que as histórias já contam. Eles saem da lista, mas o conteúdo educativo
+  // (explicação e dica de cada situação) continua aqui e aparece no fim da história relacionada, em "Para pensar mais".
+  const INCORPORADOS = {
+    'mensagem-clara': 'mudanca-no-restaurante',   // Rafa e a comunicação na cozinha
+    'trabalho-em-grupo': 'primeiro-dia',          // Lia chegando à turma nova
+    'sobrecarga-no-mercado': 'onibus-lotado',     // sobrecarga sensorial em lugar público
+    'festa-da-turma': 'aniversario-do-davi',      // festa pensada para a pessoa
+    'lugar-para-todos': 'colega-nova',            // Bruna: acolher sem expor
+    'pedir-espaco': 'colega-nova',                // Bruna: descanso e ajustes no trabalho
+    'feriado-diferente': 'quando-o-plano-muda',   // antecipar mudanças na rotina
+  };
+  const TODOS_DESAFIOS = DESAFIOS.splice(0, DESAFIOS.length);
+  for (const d of TODOS_DESAFIOS) if (!INCORPORADOS[d.id]) DESAFIOS.push(d);
+  for (const d of TODOS_DESAFIOS) {
+    const alvo = INCORPORADOS[d.id];
+    if (!alvo) continue;
+    const a = DESAFIOS.find((x) => x.id === alvo) || HISTORIAS.find((x) => x.id === alvo);
+    if (!a) continue;
+    (a.paraPensar ||= []).push(...d.perguntas.map((p) => ({ de: d.titulo, situacao: p.situacao, texto: p.explicacao, dica: p.dica })));
+    a.personagensExtras = [...new Set([...(a.personagensExtras || []), ...d.personagens.filter((x) => !a.personagens.includes(x))])];
+  }
 
-  // Medalhas criadas antes da Fase 2 valem para o conjunto ORIGINAL de atividades: acrescentar conteúdo novo não pode
-  // tirar de ninguém uma medalha já conquistada. As atividades novas (novo: true) têm medalhas próprias.
-  const ORIGINAIS = (lista) => lista.filter((a) => !a.novo);
-  const porCat = (cat) => ORIGINAIS(DESAFIOS).filter((d) => d.cat === cat).map((d) => d.id);
-  const NOVAS = () => [...DESAFIOS, ...HISTORIAS].filter((a) => a.novo).map((a) => a.id);
-  const MEIO_CAMINHO = 240;   // metade dos 480 pontos do conjunto original
-  // check(estado) recebe o resumo acumulado até aquele momento (veja resumo()).
-  const MEDALHAS = [
-    { id: 'primeira-peca', nome: 'Primeira peça', desc: 'Concluiu a primeira atividade do Mundo TEA.', icone: 'puzzlePiece', cor: '#1F5FE0', check: (s) => s.concluidas >= 1 },
-    { id: 'voz-e-escuta', nome: 'Voz e escuta', desc: 'Concluiu todos os desafios de Comunicação.', icone: 'messageCircle', cor: '#3F72E0', check: (s) => porCat('comunicacao').every((id) => s.feitas.has(id)) },
-    { id: 'todo-mundo-junto', nome: 'Todo mundo junto', desc: 'Concluiu todos os desafios de Inclusão.', icone: 'users', cor: '#2E9B64', check: (s) => porCat('inclusao').every((id) => s.feitas.has(id)) },
-    { id: 'dia-previsivel', nome: 'Dia previsível', desc: 'Concluiu todos os desafios de Rotina.', icone: 'calendarClock', cor: '#D99218', check: (s) => porCat('rotina').every((id) => s.feitas.has(id)) },
-    { id: 'porto-seguro', nome: 'Porto seguro', desc: 'Concluiu todos os desafios de Acolhimento.', icone: 'heart', cor: '#E5604C', check: (s) => porCat('acolhimento').every((id) => s.feitas.has(id)) },
-    { id: 'olhar-atento', nome: 'Olhar atento', desc: 'Escolheu a atitude mais acolhedora em todas as perguntas de um desafio.', icone: 'eye', cor: '#0B84A5', check: (s) => s.desafiosPerfeitos >= 1 },
-    { id: 'contadora-de-historias', nome: 'Contador(a) de histórias', desc: 'Chegou ao final de todas as histórias.', icone: 'bookOpen', cor: '#B0569A', check: (s) => ORIGINAIS(HISTORIAS).every((h) => s.feitas.has(h.id)) },
-    { id: 'outros-caminhos', nome: 'Outros caminhos', desc: 'Descobriu dois finais diferentes na mesma história.', icone: 'compass', cor: '#6C7CF0', check: (s) => Object.values(s.finais).some((f) => f.size >= 2) },
-    { id: 'tentar-de-novo', nome: 'Tentar de novo', desc: 'Refez uma atividade para ver o que mudava.', icone: 'rotate', cor: '#2E9B64', check: (s) => s.refeitas >= 1 },
-    { id: 'meio-caminho', nome: 'Meio do caminho', desc: 'Alcançou metade dos pontos do Mundo TEA.', icone: 'target', cor: '#D99218', check: (s) => s.pontos >= MEIO_CAMINHO },
-    { id: 'mundo-completo', nome: 'Mundo completo', desc: 'Concluiu os 8 primeiros desafios e as 4 primeiras histórias.', icone: 'star', cor: '#E5604C', check: (s) => [...ORIGINAIS(DESAFIOS), ...ORIGINAIS(HISTORIAS)].every((a) => s.feitas.has(a.id)) },
-    // Fase 2
-    { id: 'quatro-cantos', nome: 'Quatro cantos', desc: 'Concluiu pelo menos um desafio de cada categoria.', icone: 'compass', cor: '#0B84A5', check: (s) => CATEGORIAS.every((c) => DESAFIOS.some((d) => d.cat === c.id && s.feitas.has(d.id))) },
-    { id: 'cotidiano-em-cena', nome: 'Cotidiano em cena', desc: 'Concluiu os novos desafios: consulta, festa, feriado e pedir espaço.', icone: 'calendar', cor: '#2E9B8A', check: (s) => DESAFIOS.filter((d) => d.novo).every((d) => s.feitas.has(d.id)) },
-    { id: 'novas-historias', nome: 'Novas histórias', desc: 'Chegou ao final das histórias do ônibus e da colega nova.', icone: 'bookOpen', cor: '#6C7CF0', check: (s) => HISTORIAS.filter((h) => h.novo).every((h) => s.feitas.has(h.id)) },
-    { id: 'tudo-explorado', nome: 'Tudo explorado', desc: 'Concluiu todas as atividades do Mundo TEA, inclusive as novas.', icone: 'starFilled', cor: '#D99218', check: (s) => [...DESAFIOS, ...HISTORIAS].every((a) => s.feitas.has(a.id)) },
-  ];
-
-  // ---------- regras ----------
-  // Para saber mais: materiais REAIS da Biblioteca (ids de js/catalog*.js, com link conferido; testado em conteudos.test.js).
   const MATERIAIS = {
     'tempo-de-resposta': [313, 674], 'mensagem-clara': [344, 646], 'trabalho-em-grupo': [654, 630], 'lugar-para-todos': [645, 650],
     'quando-o-plano-muda': [211, 323], 'manha-organizada': [205, 211], 'sobrecarga-no-mercado': [318, 206], 'contar-sobre-si': [527, 574],
@@ -722,29 +706,26 @@
   const historia = (id) => HISTORIAS.find((h) => h.id === id) || null;
   const atividade = (id) => desafio(id) || historia(id);
   const tipoDe = (id) => (desafio(id) ? 'desafio' : historia(id) ? 'historia' : null);
+  // Endereço antigo de um desafio incorporado: leva à história em que o conteúdo dele está agora.
+  const destinoDe = (id) => INCORPORADOS[id] || null;
   const personagem = (id) => PERSONAGENS.find((p) => p.id === id) || null;
   const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || null;
-  const maxDesafio = (d) => PONTOS.desafioConcluido + d.perguntas.length * PONTOS.escolhaAcolhedora;
-  const maxHistoria = () => PONTOS.historiaConcluida + PONTOS.finalAcolhedor;
-  function pontosMaximos() { return DESAFIOS.reduce((n, d) => n + maxDesafio(d), 0) + HISTORIAS.length * maxHistoria(); }
-  const nivelDe = (pontos) => NIVEIS.reduce((a, n) => (pontos >= n.min ? n : a), NIVEIS[0]);
+  // Todas as histórias, na ordem de exibição: primeiro as de vários finais, depois as em cenas.
+  const todas = () => [...HISTORIAS.map((h) => ({ ...h, formato: 'finais' })), ...DESAFIOS.map((d) => ({ ...d, formato: 'cenas' }))];
 
-  // Desafio: respostas = índice da alternativa ESCOLHIDA PRIMEIRO em cada pergunta (na ordem).
-  function pontuarDesafio(id, respostas) {
+  // História em cenas: respostas = índice da alternativa escolhida em cada cena (na ordem). Só confere se o caminho é válido.
+  function concluirCenas(id, respostas) {
     const d = desafio(id);
-    if (!d) return { erro: 'Desafio não encontrado.', status: 404 };
-    if (!Array.isArray(respostas) || respostas.length !== d.perguntas.length) return { erro: 'Responda todas as perguntas do desafio.', status: 400 };
-    let acolhedoras = 0;
+    if (!d) return { erro: 'História não encontrada.', status: 404 };
+    if (!Array.isArray(respostas) || respostas.length !== d.perguntas.length) return { erro: 'Passe por todas as cenas da história.', status: 400 };
     for (let i = 0; i < d.perguntas.length; i++) {
-      const r = respostas[i], alts = d.perguntas[i].alternativas;
-      if (!Number.isInteger(r) || r < 0 || r >= alts.length) return { erro: 'Resposta inválida.', status: 400 };
-      if (alts[r].melhor) acolhedoras++;
+      const r = respostas[i];
+      if (!Number.isInteger(r) || r < 0 || r >= d.perguntas[i].alternativas.length) return { erro: 'Resposta inválida.', status: 400 };
     }
-    return { kind: 'desafio', ref: id, score: acolhedoras, total: d.perguntas.length, outcome: null,
-      points: PONTOS.desafioConcluido + acolhedoras * PONTOS.escolhaAcolhedora, max: maxDesafio(d) };
+    return { kind: 'desafio', ref: id, score: null, total: d.perguntas.length, outcome: null, points: 0 };
   }
 
-  // História: caminho = índices das escolhas feitas, do início até um final.
+  // História de vários finais: caminho = índices das escolhas feitas, do início até um final.
   function percorrerHistoria(id, caminho) {
     const h = historia(id);
     if (!h) return { erro: 'História não encontrada.', status: 404 };
@@ -756,90 +737,37 @@
       atual = no.escolhas[c].prox;
       if (h.finais[atual]) {
         if (i !== caminho.length - 1) return { erro: 'Caminho inválido.', status: 400 };
-        const f = h.finais[atual];
-        return { kind: 'historia', ref: id, score: null, total: null, outcome: atual, tipo: f.tipo,
-          points: PONTOS.historiaConcluida + (f.tipo === 'acolhedor' ? PONTOS.finalAcolhedor : PONTOS.finalAprendizado), max: maxHistoria() };
+        return { kind: 'historia', ref: id, score: null, total: null, outcome: atual, tipo: h.finais[atual].tipo, points: 0 };
       }
     }
     return { erro: 'A história ainda não chegou a um final.', status: 400 };
   }
 
-  // Resumo a partir dos registros de conclusão [{ kind, ref, points, score, total, outcome, created_at }] (qualquer ordem).
-  // Registros de atividades que não existem mais são ignorados. Medalhas trazem a data em que foram conquistadas.
+  // Progresso: só o que a pessoa já leu (para marcar "concluída" e lembrar os finais já vistos). Sem pontuação.
+  // Registros de atividades que não existem mais (desafios incorporados) são ignorados, mas continuam guardados.
   function resumo(registros) {
     const lista = (Array.isArray(registros) ? registros : [])
       .filter((r) => r && tipoDe(r.ref) === r.kind)
-      .map((r) => ({ ...r, points: Number(r.points) || 0, at: r.created_at ? new Date(r.created_at).toISOString() : null }))
+      .map((r) => ({ ...r, at: r.created_at ? new Date(r.created_at).toISOString() : null }))
       .sort((a, b) => String(a.at).localeCompare(String(b.at)) || (Number(a.id) || 0) - (Number(b.id) || 0));
-    const s = { pontos: 0, concluidas: 0, feitas: new Set(), melhor: {}, vezes: {}, finais: {}, refeitas: 0, desafiosPerfeitos: 0 };
-    const medalhas = {};
-    for (const r of lista) {
-      s.vezes[r.ref] = (s.vezes[r.ref] || 0) + 1;
-      if (s.vezes[r.ref] === 2) s.refeitas++;
-      if (!s.feitas.has(r.ref)) { s.feitas.add(r.ref); s.concluidas++; }
-      const antes = s.melhor[r.ref] || 0;
-      if (r.points > antes) { s.pontos += r.points - antes; s.melhor[r.ref] = r.points; }
-      if (r.kind === 'historia' && r.outcome) (s.finais[r.ref] ||= new Set()).add(r.outcome);
-      if (r.kind === 'desafio' && Number(r.total) > 0 && Number(r.score) === Number(r.total) && !s[`perf:${r.ref}`]) { s[`perf:${r.ref}`] = true; s.desafiosPerfeitos++; }
-      for (const m of MEDALHAS) if (!medalhas[m.id] && m.check(s)) medalhas[m.id] = r.at;
-    }
-    const nivel = nivelDe(s.pontos);
-    const prox = NIVEIS.find((n) => n.min > s.pontos) || null;
     const atividades = {};
-    for (const a of [...DESAFIOS, ...HISTORIAS]) {
-      const tipo = tipoDe(a.id);
-      const feitos = lista.filter((r) => r.ref === a.id);
-      atividades[a.id] = { tipo, concluida: feitos.length > 0, vezes: feitos.length, melhor: s.melhor[a.id] || 0,
-        max: tipo === 'desafio' ? maxDesafio(a) : maxHistoria(), ultima: feitos.length ? feitos[feitos.length - 1].at : null,
-        finais: tipo === 'historia' ? [...(s.finais[a.id] || [])] : undefined,
+    for (const a of [...HISTORIAS, ...DESAFIOS]) {
+      const tipo = tipoDe(a.id), feitos = lista.filter((r) => r.ref === a.id);
+      atividades[a.id] = { tipo, concluida: feitos.length > 0, vezes: feitos.length, ultima: feitos.length ? feitos[feitos.length - 1].at : null,
+        finais: tipo === 'historia' ? [...new Set(feitos.map((r) => r.outcome).filter(Boolean))] : undefined,
         totalFinais: tipo === 'historia' ? Object.keys(a.finais).length : undefined };
     }
-    return {
-      pontos: s.pontos, pontosMaximos: pontosMaximos(), concluidas: s.concluidas, totalAtividades: DESAFIOS.length + HISTORIAS.length,
-      nivel: { n: nivel.n, nome: nivel.nome, min: nivel.min, proximo: prox ? { n: prox.n, nome: prox.nome, min: prox.min, faltam: prox.min - s.pontos } : null },
-      medalhas: MEDALHAS.map((m) => ({ id: m.id, nome: m.nome, desc: m.desc, icone: m.icone, cor: m.cor, conquistada: !!medalhas[m.id], em: medalhas[m.id] || null })),
-      atividades,
-    };
-  }
-
-  // Medalhas conquistadas por uma nova conclusão (compara o resumo antes e depois).
-  function novasMedalhas(antes, depois) {
-    const tinha = new Set(antes.medalhas.filter((m) => m.conquistada).map((m) => m.id));
-    return depois.medalhas.filter((m) => m.conquistada && !tinha.has(m.id)).map(({ id, nome, desc, icone, cor }) => ({ id, nome, desc, icone, cor }));
-  }
-
-  // Histórico legível (mais recentes primeiro, até 50) a partir dos registros.
-  function historico(registros) {
-    return (Array.isArray(registros) ? registros : []).filter((r) => r && tipoDe(r.ref) === r.kind)
-      .map((r) => ({ ...r, at: r.created_at ? new Date(r.created_at).toISOString() : null }))
-      .sort((a, b) => String(b.at).localeCompare(String(a.at)) || (Number(b.id) || 0) - (Number(a.id) || 0))
-      .slice(0, 50)
-      .map((r) => {
-        const h = r.kind === 'historia' ? historia(r.ref) : null;
-        const f = h && h.finais[r.outcome] ? h.finais[r.outcome] : null;
-        return { id: r.id, tipo: r.kind, ref: r.ref, titulo: atividade(r.ref).titulo, pontos: Number(r.points) || 0,
-          acolhedoras: r.score === null || r.score === undefined ? null : Number(r.score), perguntas: r.total === null || r.total === undefined ? null : Number(r.total),
-          final: f ? { id: r.outcome, titulo: f.titulo, tipo: f.tipo } : null, em: r.at };
-      });
+    return { concluidas: Object.values(atividades).filter((x) => x.concluida).length, totalAtividades: HISTORIAS.length + DESAFIOS.length, atividades };
   }
 
   // Progresso completo (formato de GET /api/mundo/progresso).
-  const progresso = (registros, persisted = true) => ({ persisted, ...resumo(registros), historico: historico(registros) });
+  const progresso = (registros, persisted = true) => ({ persisted, ...resumo(registros) });
 
-  // Resposta de uma conclusão (formato de POST .../concluir): compara antes e depois do novo registro.
+  // Resposta de uma conclusão (formato de POST .../concluir).
   function respostaConclusao(antes, resultado, depois) {
-    const ra = resumo(antes), rd = resumo(depois);
-    const melhorAntes = ra.atividades[resultado.ref].melhor;
-    return {
-      resultado: { tipo: resultado.kind, ref: resultado.ref, pontos: resultado.points, max: resultado.max,
-        acolhedoras: resultado.score, perguntas: resultado.total, final: resultado.outcome, tipoFinal: resultado.tipo || null,
-        ganhou: Math.max(0, resultado.points - melhorAntes),   // quanto o TOTAL subiu: em cada atividade vale a melhor conclusão
-        recorde: resultado.points > melhorAntes && melhorAntes > 0 },
-      novasMedalhas: novasMedalhas(ra, rd),
-      progresso: progresso(depois),
-    };
+    return { resultado: { tipo: resultado.kind, ref: resultado.ref, final: resultado.outcome, tipoFinal: resultado.tipo || null }, progresso: progresso(depois) };
   }
 
-  return { CATEGORIAS, PERSONAGENS, DESAFIOS, HISTORIAS, PONTOS, NIVEIS, MEDALHAS, desafio, historia, atividade, tipoDe, personagem, categoria,
-    pontosMaximos, nivelDe, MATERIAIS, materiais, pontuarDesafio, percorrerHistoria, resumo, novasMedalhas, historico, progresso, respostaConclusao };
+  return { CATEGORIAS, PERSONAGENS, DESAFIOS, HISTORIAS, INCORPORADOS, desafio, historia, atividade, tipoDe, destinoDe, personagem, categoria, todas,
+    MATERIAIS, materiais, concluirCenas, percorrerHistoria, resumo, progresso, respostaConclusao };
 });

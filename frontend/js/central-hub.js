@@ -13,7 +13,7 @@
     {
       id: 'comunicacao', mod: 'comunica', icone: 'messageCircle', nome: 'Comunicação',
       proposito: 'Dizer o que precisa, do jeito que funciona para você.',
-      principal: { href: 'comunicador.html', icone: 'volumeUp', nome: 'Comunicador Visual', desc: 'Monte frases tocando em cartões e ouça em voz alta ou mostre em tela cheia.' },
+      principal: { href: 'configuracoes-ferramentas.html?modo=comunicacao', icone: 'messageCircle', nome: 'Cartões de comunicação', desc: 'Frases prontas para mostrar ou ouvir em voz alta quando falar é difícil.' },
       itens: [
         { href: 'simulador.html', icone: 'users', nome: 'Simulador social', desc: 'Pratique conversas do dia a dia' },
         { href: 'chat.html', icone: 'sparkles', nome: 'Conect IA', desc: 'Tire dúvidas com linguagem simples' },
@@ -31,18 +31,18 @@
     {
       id: 'aprendizagem', mod: 'brincar', icone: 'puzzlePiece', nome: 'Aprendizagem e inclusão',
       proposito: 'Entender outros pontos de vista, sem certo nem errado.',
-      principal: { href: 'mundo-tea.html', icone: 'globe', nome: 'Mundo TEA', desc: 'Desafios e histórias interativas com personagens, pontos e medalhas.' },
+      principal: { href: 'mundo-tea.html', icone: 'globe', nome: 'Mundo TEA', desc: 'Histórias interativas com personagens e situações do dia a dia.' },
       itens: [
-        { href: 'mundo-tea.html#desafios', icone: 'target', nome: 'Desafios', desc: '12 situações para pensar junto' },
-        { href: 'mundo-tea.html#historias', icone: 'bookOpen', nome: 'Histórias', desc: '6 histórias com vários finais' },
+        { href: 'mundo-tea.html#historias', icone: 'bookOpen', nome: 'Histórias', desc: '11 histórias para ler e escolher' },
+        { href: 'mundo-tea.html#personagens', icone: 'users', nome: 'Personagens', desc: 'Quem aparece nas histórias' },
       ],
     },
     {
       id: 'informacao', mod: 'saber', icone: 'lightbulb', nome: 'Informação e orientação',
       proposito: 'Conhecimento confiável, com fonte, para todas as pessoas.',
-      principal: { href: 'conhecimento.html', icone: 'lightbulb', nome: 'Central de Conhecimento', desc: '15 temas sobre o autismo explicados em linguagem clara.' },
+      principal: { href: 'conhecimento.html', icone: 'lightbulb', nome: 'Central de Conhecimento', desc: '15 temas sobre o autismo e 12 guias de como agir no dia a dia, em linguagem clara.' },
       itens: [
-        { href: 'situacoes.html', icone: 'compass', nome: 'Situações do cotidiano', desc: 'Como agir com respeito' },
+        { href: 'conhecimento.html?grupo=guias', icone: 'compass', nome: 'Como agir no dia a dia', desc: '12 guias práticos na Central de Conhecimento' },
         { href: 'familias-educadores.html', icone: 'users', nome: 'Famílias e Educadores', desc: 'Orientações para quem apoia' },
         { href: 'biblioteca.html', icone: 'bookMarked', nome: 'Biblioteca', desc: 'Materiais com a fonte original' },
       ],

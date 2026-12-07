@@ -1,7 +1,9 @@
 /* =====================================================================
    Central de ferramentas — monta a página a partir de uma lista única de ferramentas.
-   - 5 categorias; em cada uma, a ferramenta principal tem destaque (cartão "grande" ou "largo").
-   - Filtro por categoria e busca por texto (título, descrição e palavras-chave); a busca mostra os resultados em grade simples.
+   - TODAS as ferramentas aparecem logo no começo, em cartões do mesmo tamanho (ícone, nome, descrição curta e detalhe),
+     separadas em 5 categorias; nada fica escondido atrás de cartões de destaque.
+   - Filtro por categoria e busca por texto (título, descrição e palavras-chave).
+   - No fim, "Também no Conect TEA": atalhos compactos para as outras áreas (conhecimento, histórias, apoio).
    - Todos os links são os mesmos de antes (configuracoes-ferramentas.html?modo=…, simulador.html).
    ===================================================================== */
 (async function () {
@@ -25,7 +27,6 @@
     { id: 'mapa', cat: 'auto', size: 'wide', c: '#F2866B', icon: 'compass', href: modo('mapa'), title: 'Mapa do meu momento', desc: 'Marque sua energia e seu conforto no mapa, diga onde está e o que precisa, e veja o que pode ajudar agora.', meta: '2 min', kw: 'energia conforto ambiente emoção registrar' },
     { id: 'estou', cat: 'auto', size: '', c: '#F29F5C', icon: 'heart', href: modo('estou'), title: 'Como estou', desc: 'Um termômetro de 1 a 5 para perceber o que sente e o que está pesando.', meta: '1 min', kw: 'emoção sentimento ansiedade termômetro humor' },
     { id: 'simulador', cat: 'com', size: 'wide', c: '#4D8DFF', icon: 'users', href: 'simulador.html', title: 'Simulador de situações sociais', desc: '', meta: '~5 min por cenário', kw: 'conversa amizade escola família praticar social cenário' },
-    { id: 'comunicador', cat: 'com', size: 'wide', c: '#3D8FD6', icon: 'volumeUp', href: 'comunicador.html', title: 'Comunicador visual', desc: 'Monte mensagens tocando em cartões, ouça em voz alta ou mostre em tela cheia. Crie cartões com símbolo ou imagem.', meta: 'Salvo na sua conta', kw: 'caa comunicação alternativa cartões figuras voz falar mensagem pictograma' },
     { id: 'precisando', cat: 'com', size: '', c: '#6C8CFF', icon: 'messageSquare', href: modo('precisando'), title: 'O que estou precisando', desc: 'Monte uma frase pedindo silêncio, ajuda, pausa ou mais tempo, e mostre ou leia em voz alta.', meta: '1 min', kw: 'pedir ajuda silêncio pausa mensagem frase' },
     { id: 'comunicacao', cat: 'com', size: '', c: '#4FB0E8', icon: 'messageCircle', href: modo('comunicacao'), title: 'Cartões de comunicação', desc: 'Frases prontas para mostrar ou falar em voz alta, mais os cartões que você criar.', meta: 'Sem digitar', kw: 'cartão fala voz comunicação alternativa' },
     { id: 'rotina', cat: 'org', size: 'big', c: '#2E9B8A', icon: 'calendarClock', href: 'minha-rotina.html', title: 'Minha Rotina', desc: 'Monte a sequência do dia em cartões com horário, ícone ou imagem, marque o que já fez e veja o progresso.', meta: 'Salvo na sua conta', kw: 'rotina visual manhã escola tarde noite sequência cartões organizar dia' },
@@ -42,19 +43,29 @@
   ];
   const sim = typeof SIM_SCENARIOS !== 'undefined' ? SIM_SCENARIOS : [];
   const nScen = sim.length || 18;
-  TOOLS.find((t) => t.id === 'simulador').desc = `${nScen} conversas do dia a dia, com personagens e várias respostas possíveis. Cada escolha tem uma leitura acolhedora, e você pode voltar e tentar outra. Sem certo nem errado.`;
-  TOOLS.find((t) => t.id === 'simulador').meta = `${nScen} cenários · ~5 min cada`;
+  TOOLS.find((t) => t.id === 'simulador').desc = `Pratique ${nScen} conversas do dia a dia, com várias respostas possíveis e sem certo nem errado.`;
+  TOOLS.find((t) => t.id === 'simulador').meta = `${nScen} cenários`;
 
   const ic = (n) => ICONS[n] || ICONS.star || '';
-  const art = (id) => (window.ToolArt && ToolArt[id]) || '';
 
   function card(t) {
-    return `<a class="ct-card${t.size ? ' ct-' + t.size : ''}" href="${t.href}" style="--tool:${t.c}" data-cat="${t.cat}" data-q="${esc((t.title + ' ' + t.desc + ' ' + t.kw).toLowerCase())}">
-      <div class="ct-art">${art(t.id)}<span class="ct-ico" aria-hidden="true">${ic(t.icon)}</span></div>
-      <div class="ct-body"><h3 class="ct-title">${esc(t.title)}</h3><p>${esc(t.desc)}</p>
-        <div class="ct-foot"><span class="ct-meta">${esc(t.meta)}</span><span class="ct-go" aria-hidden="true">${ic('arrowRight')}</span></div></div>
+    return `<a class="ctf-card" href="${t.href}" style="--tool:${t.c}" data-cat="${t.cat}" data-q="${esc((t.title + ' ' + t.desc + ' ' + t.kw).toLowerCase())}">
+      <span class="ctf-ic" aria-hidden="true">${ic(t.icon)}</span>
+      <span class="ctf-body"><span class="ctf-t">${esc(t.title)}</span><span class="ctf-d">${esc(t.desc)}</span>
+        <span class="ctf-foot"><span class="ctf-meta">${esc(t.meta)}</span><span class="ctf-go" aria-hidden="true">Abrir ${ic('arrowRight')}</span></span></span>
     </a>`;
   }
+  // Outras áreas do site (não são ferramentas rápidas, mas costumam ser procuradas aqui).
+  const MAIS = [
+    { href: 'mundo-tea.html', icon: 'globe', c: '#7A5AE0', title: 'Mundo TEA', desc: 'Histórias interativas com personagens e situações do dia a dia.' },
+    { href: 'conhecimento.html', icon: 'lightbulb', c: '#3D6FE0', title: 'Central de Conhecimento', desc: '15 temas sobre o autismo, em linguagem clara e com fontes.' },
+    { href: 'conhecimento.html?grupo=guias', icon: 'compass', c: '#2E9B8A', title: 'Como agir no dia a dia', desc: '12 guias práticos: sobrecarga, escola, festas, consultas e mais.' },
+    { href: 'familias-educadores.html', icon: 'users', c: '#2FA8B8', title: 'Famílias e Educadores', desc: 'Orientações para apoiar com respeito, em casa e na escola.' },
+    { href: 'biblioteca.html', icon: 'bookOpen', c: '#4D8DFF', title: 'Biblioteca', desc: 'Vídeos, livros, artigos e materiais com a fonte original.' },
+    { href: 'chat.html', icon: 'sparkles', c: '#E5667A', title: 'Conect IA', desc: 'Tire dúvidas sobre autismo em linguagem simples.' },
+  ];
+  const mais = (m) => `<li><a class="ctf-card ctf-card--mais" href="${m.href}" style="--tool:${m.c}"><span class="ctf-ic" aria-hidden="true">${ic(m.icon)}</span>
+    <span class="ctf-body"><span class="ctf-t">${esc(m.title)}</span><span class="ctf-d">${esc(m.desc)}</span></span><span class="ctf-seta" aria-hidden="true">${ic('arrowRight')}</span></a></li>`;
 
   const root = $('#ct-root');
   const perCat = (id) => TOOLS.filter((t) => t.cat === id);
@@ -63,12 +74,11 @@
       <div>
         <span class="ct-eyebrow">Central de ferramentas</span>
         <h1>Central de <em class="pg-em">Ferramentas</em></h1>
-        <p>Comunicar, organizar a rotina, aprender e se informar: tudo o que o Conect TEA oferece, reunido em um só lugar. Use só o que ajuda você.</p>
+        <p>Ferramentas simples para perceber como você está, se comunicar, organizar o dia, se regular e se preparar para mudanças. Use só o que ajuda você.</p>
       </div>
       <div class="ct-stats" aria-label="Resumo">
         <div class="ct-stat"><b>${TOOLS.length}</b><span>ferramentas</span></div>
-        <div class="ct-stat"><b>${nScen}</b><span>cenários</span></div>
-        <div class="ct-stat"><b>4</b><span>áreas</span></div>
+        <div class="ct-stat"><b>${CATS.length}</b><span>categorias</span></div>
       </div>
     </header>
 
@@ -82,10 +92,8 @@
       </div>
     </aside>
 
-    ${typeof CentralHub !== 'undefined' ? CentralHub.render({ id: 'areas', titulo: 'Escolha por objetivo', subtitulo: 'Quatro áreas, cada uma com a sua ferramenta principal e atalhos relacionados.' }) : ''}
-
     <section class="ct-rapidas" id="ferramentas-rapidas" aria-labelledby="ct-rapidas-h">
-    <div class="ct-rapidas-h"><h2 id="ct-rapidas-h">Ferramentas do dia a dia</h2><p>${TOOLS.length} ferramentas rápidas para perceber como você está, regular, se organizar e pedir apoio.</p></div>
+    <div class="ct-rapidas-h"><h2 id="ct-rapidas-h">Todas as ferramentas</h2><p>Escolha uma categoria ou pesquise pelo que você precisa.</p></div>
     <div class="ct-bar">
       <ul class="ct-chips" id="ct-chips" role="list" aria-label="Filtrar por categoria"></ul>
       <label class="ct-search"><span class="sr-only">Buscar ferramenta</span>${ic('search')}<input id="ct-q" type="search" placeholder="Buscar…" autocomplete="off" /></label>
@@ -94,14 +102,19 @@
 
     <div id="ct-secs">
       ${CATS.map((c) => `
-      <section class="ct-sec" id="cat-${c.id}" data-cat="${c.id}" style="--cat:${c.c}" aria-labelledby="h-${c.id}">
+      <section class="ct-sec ctf-sec" id="cat-${c.id}" data-cat="${c.id}" style="--cat:${c.c}" aria-labelledby="h-${c.id}">
         <div class="ct-sec-h"><span class="ct-sec-ic" aria-hidden="true">${ic(c.icon)}</span><div><h3 id="h-${c.id}">${esc(c.name)}</h3><p>${esc(c.desc)}</p></div><span class="ct-count">${perCat(c.id).length} ${perCat(c.id).length === 1 ? 'ferramenta' : 'ferramentas'}</span></div>
-        <div class="ct-grid">${perCat(c.id).map(card).join('')}</div>
+        <div class="ctf-grid">${perCat(c.id).map(card).join('')}</div>
       </section>`).join('')}
     </div>
     <div class="ct-empty" id="ct-empty" hidden><strong>Nenhuma ferramenta encontrada</strong>Tente outra palavra, como “respirar”, “tempo” ou “conversa”, ou escolha “Todas”.</div>
     </section>
-    <p class="ct-note">O Checklist e a Agenda são salvos na sua conta. As demais ferramentas guardam os dados somente neste navegador e nenhuma toca som sozinha.</p>`;
+
+    <section class="ctf-mais" aria-labelledby="ctf-mais-h">
+      <div class="ct-rapidas-h"><h2 id="ctf-mais-h">Também no Conect TEA</h2><p>Para aprender, se informar e apoiar outras pessoas.</p></div>
+      <ul class="ctf-grid ctf-grid--mais" role="list">${MAIS.map(mais).join('')}</ul>
+    </section>
+    <p class="ct-note">O Checklist, a Agenda e a Minha Rotina são salvos na sua conta. As demais ferramentas guardam os dados somente neste navegador, e nenhuma toca som sozinha.</p>`;
 
   // ---------- filtros ----------
   let cat = 'todas', q = '';
@@ -115,16 +128,15 @@
   function apply() {
     const tokens = norm(q).split(/\s+/).filter(Boolean);
     let visible = 0;
-    document.querySelectorAll('.ct-sec').forEach((sec) => {
+    document.querySelectorAll('.ctf-sec').forEach((sec) => {
       const inCat = cat === 'todas' || sec.dataset.cat === cat;
       let n = 0;
-      sec.querySelectorAll('.ct-card').forEach((c) => {
+      sec.querySelectorAll('.ctf-card').forEach((c) => {
         const hay = norm(c.dataset.q);
         const ok = inCat && tokens.every((t) => hay.includes(t));
         c.hidden = !ok; if (ok) n++;
       });
       sec.hidden = n === 0; visible += n;
-      sec.querySelector('.ct-grid').classList.toggle('is-flat', tokens.length > 0);
       const cnt = sec.querySelector('.ct-count'); if (cnt) cnt.textContent = `${n} ${n === 1 ? 'ferramenta' : 'ferramentas'}`;
     });
     $('#ct-empty').hidden = visible > 0;

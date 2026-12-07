@@ -1,6 +1,6 @@
 /* =====================================================================
    Famílias e Educadores (familias-educadores.html) — orientações separadas por público, ligadas ao que já existe
-   no site (Central de Conhecimento, Situações do Cotidiano, ferramentas e Biblioteca filtrada por público) + perguntas frequentes.
+   no site (Central de Conhecimento e seus guias "Como agir", ferramentas e Biblioteca filtrada por público) + perguntas frequentes.
    Endereço: #familias (padrão) ou #educadores. Conteúdo em js/apoio-dados.js. "Já li"/favoritos por seção na conta.
    ===================================================================== */
 (async function () {
@@ -18,7 +18,7 @@
   const linksHtml = (sec) => {
     const l = [
       ...(sec.conhecimento || []).map((id) => K.tema(id) && `<a href="conhecimento.html#tema/${id}">${ICONS.bookOpen}<span>${esc(K.tema(id).titulo)}</span></a>`),
-      ...(sec.situacoes || []).map((id) => S.situacao(id) && `<a href="situacoes.html#${id}">${ICONS.compass}<span>${esc(S.situacao(id).titulo)}</span></a>`),
+      ...(sec.situacoes || []).map((id) => S.situacao(id) && `<a href="conhecimento.html#guia/${id}">${ICONS.compass}<span>${esc(S.situacao(id).titulo)}</span></a>`),
       ...(sec.ferramentas || []).map((id) => K.FERRAMENTAS[id] && `<a href="${esc(K.FERRAMENTAS[id].href)}">${ICONS.puzzle}<span>${esc(K.FERRAMENTAS[id].nome)}</span></a>`),
     ].filter(Boolean);
     return l.length ? `<div class="cx-links"><p class="cx-links-t">Para aprofundar</p>${l.join('')}</div>` : '';
@@ -63,7 +63,7 @@
           <h2 id="cx-faq-t">Perguntas frequentes</h2>
           <div class="cx-faq">${faq.map((f) => `
             <details><summary>${esc(f.pergunta)}</summary><div><p>${esc(f.resposta)}</p>
-              ${[...f.conhecimento.map((id) => K.tema(id) && `<a href="conhecimento.html#tema/${id}">${esc(K.tema(id).titulo)}</a>`), ...f.situacoes.map((id) => S.situacao(id) && `<a href="situacoes.html#${id}">${esc(S.situacao(id).titulo)}</a>`)].filter(Boolean).join(' · ')}
+              ${[...f.conhecimento.map((id) => K.tema(id) && `<a href="conhecimento.html#tema/${id}">${esc(K.tema(id).titulo)}</a>`), ...f.situacoes.map((id) => S.situacao(id) && `<a href="conhecimento.html#guia/${id}">${esc(S.situacao(id).titulo)}</a>`)].filter(Boolean).join(' · ')}
             </div></details>`).join('')}
           </div>
         </section>

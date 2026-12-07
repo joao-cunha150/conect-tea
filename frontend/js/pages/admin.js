@@ -104,7 +104,7 @@
   }
   ['fbadm-kind', 'fbadm-status'].forEach((id) => { const el = document.getElementById(id); if (el) el.onchange = loadFeedback; });
 
-  // ---- temas (o servidor exige admin e recusa remover tema com materiais) ----
+  // ---- temas (o servidor exige admin; tema com materiais só é removido transferindo-os para outro tema) ----
   const slugDe = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
   $('tema-nome').addEventListener('input', () => { if (!$('tema-slug').dataset.mexeu) $('tema-slug').value = slugDe($('tema-nome').value); });
   $('tema-slug').addEventListener('input', () => { $('tema-slug').dataset.mexeu = '1'; });
@@ -115,27 +115,111 @@
       $('tema-novo').reset(); delete $('tema-slug').dataset.mexeu; showAlert('temas-alert', 'success', 'Tema criado.'); loadTemas();
     } catch (err) { showAlert('temas-alert', 'error', err.message); }
   });
+  // Diálogo para remover um tema COM materiais: obriga a escolher o tema de destino. Nada é excluído.
+  function escolherDestino({ tema, total, publicados, conversas, outros }) {
+    return new Promise((resolve) => {
+      document.querySelectorAll('[data-tema-destino]').forEach((el) => el.remove());
+      const root = document.createElement('div');
+      root.className = 'confirm-modal-overlay'; root.setAttribute('data-tema-destino', 'true');
+      const rasc = total - publicados;
+      root.innerHTML = `
+        <form class="confirm-modal tema-destino" role="dialog" aria-modal="true" aria-labelledby="td-titulo" aria-describedby="td-texto" novalidate>
+          <button class="confirm-modal-close" type="button" aria-label="Fechar">${ICONS.x || '×'}</button>
+          <div class="confirm-modal-content">
+            <div class="confirm-modal-icon danger">${ICONS.trash}</div>
+            <h3 id="td-titulo">Remover o tema “${escapeHtml(tema.name)}”?</h3>
+            <div id="td-texto">
+              <p>Este tema tem <b>${total} ${total === 1 ? 'material' : 'materiais'}</b> (${publicados} ${publicados === 1 ? 'publicado' : 'publicados'}${rasc ? `, ${rasc} ${rasc === 1 ? 'rascunho' : 'rascunhos'}` : ''})${conversas ? ` e ${conversas} ${conversas === 1 ? 'conversa' : 'conversas'} da Conect IA ligadas a ele` : ''}.</p>
+              <p><b>Nenhum material será excluído.</b> Antes de remover o tema, tudo é transferido para o tema que você escolher abaixo.</p>
+            </div>
+            <label class="label" for="td-destino">Transferir para</label>
+            <select class="input" id="td-destino" required>
+              <option value="">Escolha um tema…</option>
+              ${outros.map((c) => `<option value="${c.id}">${escapeHtml(c.name)} (${c.total} ${c.total === 1 ? 'material' : 'materiais'})</option>`).join('')}
+            </select>
+            <p class="field-hint" id="td-erro" role="alert"></p>
+          </div>
+          <div class="confirm-modal-actions">
+            <button type="button" class="confirm-modal-btn cancel">Manter o tema</button>
+            <button type="submit" class="confirm-modal-btn confirm danger">Transferir e remover</button>
+          </div>
+        </form>`;
+      document.body.appendChild(root);
+      let liberar = () => {};
+      const fechar = (v) => { liberar(); root.remove(); resolve(v); };
+      const form = root.querySelector('form'), sel = root.querySelector('#td-destino');
+      root.querySelector('.cancel').onclick = () => fechar(null);
+      root.querySelector('.confirm-modal-close').onclick = () => fechar(null);
+      root.addEventListener('click', (e) => { if (e.target === root) fechar(null); });
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (!sel.value) { root.querySelector('#td-erro').textContent = 'Escolha para qual tema os materiais vão.'; sel.setAttribute('aria-invalid', 'true'); sel.focus(); return; }
+        fechar(Number(sel.value));
+      };
+      liberar = ConectModal.ativar(form, { onEscape: () => fechar(null), foco: '#td-destino' });
+    });
+  }
+
+  let temasCache = [];
+  async function verMateriais(id, btn) {
+    const linha = document.getElementById('tema-det-' + id), aberto = btn.getAttribute('aria-expanded') === 'true';
+    if (aberto) { linha.hidden = true; btn.setAttribute('aria-expanded', 'false'); return; }
+    linha.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    const box = linha.querySelector('.admin-tema-mats'); box.innerHTML = '<p class="muted-copy">Carregando materiais…</p>';
+    try {
+      const d = await api.get(`/admin/categories/${id}/resources`);
+      box.innerHTML = (d.resources.length ? `<ul class="admin-tema-lista">${d.resources.map((r) => `<li>
+          <span class="pub-sit ${r.published ? 'is-pub' : 'is-draft'}">${r.published ? 'Publicado' : 'Rascunho'}</span>
+          ${r.published ? `<a href="artigo.html?id=${Number(r.id)}">${escapeHtml(r.title)}</a>` : `<span>${escapeHtml(r.title)}</span>`}
+          <small>${escapeHtml(r.type || '')}${r.author_name ? ' · ' + escapeHtml(r.author_name) : ''}</small></li>`).join('')}</ul>` : '<p class="muted-copy">Nenhum material neste tema.</p>')
+        + (d.conversas ? `<p class="muted-copy">${d.conversas} ${d.conversas === 1 ? 'conversa' : 'conversas'} da Conect IA também ${d.conversas === 1 ? 'está ligada' : 'estão ligadas'} a este tema.</p>` : '')
+        + '<p class="muted-copy">Para mudar um material de tema, edite-o em <a href="publicacoes.html">Publicações</a>.</p>';
+    } catch (err) { box.innerHTML = `<p class="muted-copy">${escapeHtml(err.message || 'Não foi possível carregar os materiais.')}</p>`; }
+  }
+
+  async function removerTema(id) {
+    const c = temasCache.find((x) => Number(x.id) === Number(id)); if (!c) return;
+    let d; try { d = await api.get(`/admin/categories/${id}/resources`); } catch (err) { showAlert('temas-alert', 'error', err.message); return; }
+    const total = d.resources.length, publicados = d.resources.filter((r) => r.published).length;
+    let url = `/categories/${id}`;
+    if (total === 0) {
+      const msg = 'O tema não tem materiais e deixa de aparecer na Biblioteca.' + (d.conversas ? ` ${d.conversas} ${d.conversas === 1 ? 'conversa da Conect IA ligada a ele fica' : 'conversas da Conect IA ligadas a ele ficam'} sem tema (nenhuma é apagada).` : '');
+      if (!(await confirmConectTea({ title: `Remover o tema “${c.name}”?`, message: msg, confirmText: 'Remover tema', cancelText: 'Manter', danger: true }))) return;
+    } else {
+      const outros = temasCache.filter((x) => Number(x.id) !== Number(id));
+      if (!outros.length) { showAlert('temas-alert', 'error', 'Crie outro tema antes: os materiais precisam de um tema de destino.'); return; }
+      const destino = await escolherDestino({ tema: c, total, publicados, conversas: d.conversas, outros });
+      if (!destino) return;
+      url += `?transferirPara=${destino}`;
+    }
+    try {
+      const r = await api.delete(url);
+      const destinoNome = r && r.transferidoPara ? (temasCache.find((x) => Number(x.id) === Number(r.transferidoPara)) || {}).name : '';
+      showAlert('temas-alert', 'success', r && r.transferidoPara ? `Tema removido. ${r.materiais} ${r.materiais === 1 ? 'material foi transferido' : 'materiais foram transferidos'} para “${destinoNome}”.` : 'Tema removido.');
+      loadTemas();
+    } catch (err) { showAlert('temas-alert', 'error', err.message); loadTemas(); }
+  }
+
   async function loadTemas() {
     if (typeof DEMO_MODE !== 'undefined' && DEMO_MODE) { $('temas-sec').hidden = true; return; }
     let dados; try { dados = await api.get('/admin/categories'); } catch (err) { showAlert('temas-alert', 'error', err.message); return; }
+    temasCache = dados.categories;
     $('temas-lista').innerHTML = dados.categories.map((c) => `<tr>
       <td data-label="Tema"><div class="admin-tema"><label class="sr-only" for="tc-${c.id}">Cor de ${escapeHtml(c.name)}</label><input type="color" class="admin-cor" id="tc-${c.id}" value="${/^#[0-9a-fA-F]{6}$/.test(c.color || '') ? c.color : '#5A93E0'}">
         <label class="sr-only" for="tn-${c.id}">Nome do tema</label><input class="input" id="tn-${c.id}" value="${escapeHtml(c.name)}" maxlength="100"></div></td>
-      <td data-label="Slug"><code>${escapeHtml(c.slug)}</code></td>
-      <td data-label="Materiais">${c.publicados} publicados${c.total - c.publicados ? ` · ${c.total - c.publicados} rascunhos` : ''}</td>
-      <td class="admin-acts-cell" data-label="Ações"><div class="admin-acts"><button type="button" class="admin-act" data-tema-salvar="${c.id}" aria-label="Salvar o tema ${escapeHtml(c.name)}">Salvar</button>
-        <button type="button" class="admin-act admin-act--danger" data-tema-remover="${c.id}" aria-label="Remover o tema ${escapeHtml(c.name)}" ${c.total ? `disabled title="Tem ${c.total} materiais: mude-os de tema antes"` : ''}>Remover</button></div></td>
-    </tr>`).join('');
+      <td data-label="Endereço"><code>${escapeHtml(c.slug)}</code></td>
+      <td data-label="Materiais"><button type="button" class="admin-link" data-tema-ver="${c.id}" aria-expanded="false" aria-controls="tema-det-${c.id}">${c.total} ${c.total === 1 ? 'material' : 'materiais'}${c.total ? ` <small>(${c.publicados} publ.${c.total - c.publicados ? `, ${c.total - c.publicados} rasc.` : ''})</small>` : ''}</button></td>
+      <td class="admin-acts-cell" data-label="Ações"><div class="admin-acts"><button type="button" class="admin-act" data-tema-salvar="${c.id}" aria-label="Salvar o tema ${escapeHtml(c.name)}">${ICONS.check}<span>Salvar</span></button>
+        <button type="button" class="admin-act admin-act--danger" data-tema-remover="${c.id}" aria-label="Remover o tema ${escapeHtml(c.name)}">${ICONS.trash}<span>Remover</span></button></div></td>
+    </tr>
+    <tr class="admin-tema-det" id="tema-det-${c.id}" hidden><td colspan="4"><div class="admin-tema-mats" aria-live="polite"></div></td></tr>`).join('');
+    document.querySelectorAll('[data-tema-ver]').forEach((b) => b.onclick = () => verMateriais(b.dataset.temaVer, b));
     document.querySelectorAll('[data-tema-salvar]').forEach((b) => b.onclick = async () => {
       const id = b.dataset.temaSalvar;
       try { await api.put(`/categories/${id}`, { name: $('tn-' + id).value.trim(), color: $('tc-' + id).value }); showAlert('temas-alert', 'success', 'Tema atualizado.'); loadTemas(); }
       catch (err) { showAlert('temas-alert', 'error', err.message); }
     });
-    document.querySelectorAll('[data-tema-remover]').forEach((b) => b.onclick = async () => {
-      if (!(await confirmConectTea({ title: 'Remover tema?', message: 'O tema não tem materiais. Ele deixa de aparecer na Biblioteca.', confirmText: 'Remover tema', cancelText: 'Manter', danger: true }))) return;
-      try { await api.delete(`/categories/${b.dataset.temaRemover}`); showAlert('temas-alert', 'success', 'Tema removido.'); loadTemas(); }
-      catch (err) { showAlert('temas-alert', 'error', err.message); }
-    });
+    document.querySelectorAll('[data-tema-remover]').forEach((b) => b.onclick = () => removerTema(b.dataset.temaRemover));
   }
 
   // ---- avaliações 👍/👎 da Conect IA (só contagens; a rota exige admin no servidor) ----

@@ -29,7 +29,7 @@
   // Ferramentas e páginas do próprio Conect TEA que os conteúdos podem indicar.
   const FERRAMENTAS = {
     rotina: { nome: 'Minha Rotina', href: 'minha-rotina.html' },
-    comunicador: { nome: 'Comunicador visual', href: 'comunicador.html' },
+    comunicacao: { nome: 'Cartões de comunicação', href: 'configuracoes-ferramentas.html?modo=comunicacao' },
     agora: { nome: 'Agora e depois', href: 'configuracoes-ferramentas.html?modo=agora' },
     mudanca: { nome: 'Preparador de mudanças', href: 'configuracoes-ferramentas.html?modo=mudanca' },
     precisando: { nome: 'O que estou precisando', href: 'configuracoes-ferramentas.html?modo=precisando' },
@@ -40,7 +40,7 @@
     simulador: { nome: 'Simulador de situações sociais', href: 'simulador.html' },
     mundo: { nome: 'Mundo TEA', href: 'mundo-tea.html' },
     biblioteca: { nome: 'Biblioteca', href: 'biblioteca.html' },
-    situacoes: { nome: 'Situações do cotidiano', href: 'situacoes.html' },
+    situacoes: { nome: 'Como agir no dia a dia', href: 'conhecimento.html?grupo=guias' },
     apoio: { nome: 'Famílias e Educadores', href: 'familias-educadores.html' },
   };
 
@@ -168,7 +168,7 @@
         'Quando não entender, diga com calma e peça para mostrar de outro jeito.',
       ],
       fontes: [313, 506, 315, 674],
-      relacionados: { conhecimento: ['caracteristicas-do-espectro', 'inclusao-escolar'], situacoes: ['dificuldade-de-comunicacao', 'interacao-com-outras-pessoas'], ferramentas: ['comunicador', 'precisando', 'simulador'] },
+      relacionados: { conhecimento: ['caracteristicas-do-espectro', 'inclusao-escolar'], situacoes: ['dificuldade-de-comunicacao', 'interacao-com-outras-pessoas'], ferramentas: ['comunicacao', 'precisando', 'simulador'] },
       palavras: 'fala não verbal caa comunicação alternativa aumentativa pecs prancha figuras contato visual tempo de resposta',
     },
     {

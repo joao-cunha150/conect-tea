@@ -182,6 +182,64 @@ describe('Cabeçalhos de segurança, CSP e CORS', () => {
 // ---------------------------------------------------------------------
 // Folga dos limites SÓ para testes locais (LIMITES_TESTE_LOCAL): nunca pode valer fora do ambiente local.
 // ---------------------------------------------------------------------
+describe('Trava de ambiente: Preview só usa banco de testes; produção nunca usa banco de testes', () => {
+  const { ambienteImplantacao, decidir, travaDeAmbiente } = require('../src/config/ambiente');
+  it('identifica o ambiente pelo VERCEL_ENV (e local fora do Vercel)', () => {
+    assert.equal(ambienteImplantacao({}), 'local');
+    assert.equal(ambienteImplantacao({ VERCEL: '1', VERCEL_ENV: 'preview' }), 'preview');
+    assert.equal(ambienteImplantacao({ VERCEL: '1', VERCEL_ENV: 'production' }), 'production');
+    assert.equal(ambienteImplantacao({ VERCEL: '1' }), 'production', 'no Vercel sem VERCEL_ENV: trata como produção');
+    assert.equal(ambienteImplantacao({ EXIGIR_BANCO_DE_TESTE: 'true' }), 'preview');
+  });
+  it('Preview sem a marca de testes é recusado; com a marca, liberado', () => {
+    assert.equal(decidir('preview', null).ok, false);
+    assert.equal(decidir('preview', 'producao').ok, false);
+    assert.equal(decidir('development', null).ok, false);
+    assert.equal(decidir('preview', 'teste').ok, true);
+  });
+  it('produção recusa o banco de testes e aceita o banco normal', () => {
+    assert.equal(decidir('production', 'teste').ok, false);
+    assert.equal(decidir('production', null).ok, true);
+    assert.equal(decidir('local', null).ok, true);
+  });
+  const resposta = () => { const r = { codigo: 200, corpo: null }; r.status = (c) => { r.codigo = c; return r; }; r.json = (b) => { r.corpo = b; return r; }; return r; };
+  const poolFalso = (marca, consultas) => ({ query: async (sql) => {
+    consultas.push(sql);
+    if (marca === undefined) { const e = new Error('tabela não existe'); e.code = 'ER_NO_SUCH_TABLE'; throw e; }
+    return [[{ valor: marca }]];
+  } });
+  it('middleware: Preview com banco sem marca responde 503 sem chamar a rota e só lê a marca', async () => {
+    const consultas = [];
+    const trava = travaDeAmbiente({ obterPool: () => poolFalso(undefined, consultas), env: { VERCEL: '1', VERCEL_ENV: 'preview' } });
+    const res = resposta(); let seguiu = false;
+    await trava({}, res, () => { seguiu = true; });
+    assert.equal(seguiu, false); assert.equal(res.codigo, 503); assert.equal(res.corpo.ambiente, 'preview');
+    assert.equal(consultas.length, 1); assert.match(consultas[0], /^SELECT valor FROM conect_ambiente/);
+  });
+  it('middleware: Preview com banco de testes segue para a rota; produção com banco de testes é bloqueada', async () => {
+    let seguiu = false;
+    await travaDeAmbiente({ obterPool: () => poolFalso('teste', []), env: { VERCEL: '1', VERCEL_ENV: 'preview' } })({}, resposta(), () => { seguiu = true; });
+    assert.equal(seguiu, true);
+    const res = resposta(); seguiu = false;
+    await travaDeAmbiente({ obterPool: () => poolFalso('teste', []), env: { VERCEL: '1', VERCEL_ENV: 'production' } })({}, res, () => { seguiu = true; });
+    assert.equal(seguiu, false); assert.equal(res.codigo, 503);
+  });
+  it('middleware: se não der para ler a marca, Preview bloqueia (falha fechada) e produção segue para a rota', async () => {
+    const quebrado = { query: async () => { throw Object.assign(new Error('conexão recusada'), { code: 'ECONNREFUSED' }); } };
+    const res = resposta(); let seguiu = false;
+    await travaDeAmbiente({ obterPool: () => quebrado, env: { VERCEL: '1', VERCEL_ENV: 'preview' } })({}, res, () => { seguiu = true; });
+    assert.equal(seguiu, false); assert.equal(res.codigo, 503);
+    seguiu = false;
+    await travaDeAmbiente({ obterPool: () => quebrado, env: { VERCEL: '1', VERCEL_ENV: 'production' } })({}, resposta(), () => { seguiu = true; });
+    assert.equal(seguiu, true);
+  });
+  it('middleware: fora do Vercel não consulta o banco', async () => {
+    const consultas = []; let seguiu = false;
+    await travaDeAmbiente({ obterPool: () => poolFalso(undefined, consultas), env: {} })({}, resposta(), () => { seguiu = true; });
+    assert.equal(seguiu, true); assert.equal(consultas.length, 0);
+  });
+});
+
 describe('Limites de acesso: folga de teste local não vale em produção', () => {
   const { folgaDeTesteAtiva, maxEfetivo } = require('../src/middlewares/rateLimit');
   const LOCAL = { LIMITES_TESTE_LOCAL: 'true', SOMENTE_BANCO_LOCAL: 'true', NODE_ENV: 'development' };

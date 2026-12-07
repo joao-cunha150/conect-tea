@@ -1,6 +1,6 @@
-// Mundo TEA: desafios do cotidiano, histórias interativas e conquistas.
+// Mundo TEA: histórias interativas (de vários finais e em cenas). Sem pontos, níveis ou medalhas.
 // O conteúdo e as regras ficam em frontend/js/mundo-tea-dados.js (o MESMO arquivo que o navegador usa).
-// Os pontos são SEMPRE calculados aqui, a partir das escolhas enviadas: o navegador nunca diz quantos pontos ganhou.
+// O servidor confere o caminho percorrido antes de registrar que a história foi lida.
 const MundoTEA = require('../../../frontend/js/mundo-tea-dados.js');
 const mundo = require('../models/mundoModel');
 const v = require('../utils/validators');
@@ -15,7 +15,7 @@ async function getProgress(req, res, next) {
   } catch (err) { next(err); }
 }
 
-// Grava uma conclusão já validada e devolve o resultado, as medalhas novas e o progresso atualizado.
+// Grava uma conclusão já validada e devolve o resultado e o progresso atualizado.
 async function registrar(req, res, resultado) {
   const uid = req.user.id;
   const antes = await mundo.list(uid);
@@ -29,9 +29,9 @@ async function registrar(req, res, resultado) {
 
 async function completeChallenge(req, res, next) {
   try {
-    if (!ID_RE.test(req.params.id)) return res.status(400).json({ error: 'Desafio inválido.' });
+    if (!ID_RE.test(req.params.id)) return res.status(400).json({ error: 'História inválida.' });
     const b = v.isPlainObject(req.body) ? req.body : {};
-    const r = MundoTEA.pontuarDesafio(req.params.id, b.respostas);
+    const r = MundoTEA.concluirCenas(req.params.id, b.respostas);
     if (r.erro) return res.status(r.status).json({ error: r.erro });
     await registrar(req, res, r);
   } catch (err) { next(err); }

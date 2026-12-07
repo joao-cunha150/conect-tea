@@ -151,10 +151,11 @@
 
 /* ---------- Configurações ---------- */
 .pg-main .settings-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 40px; gap: 56px; gap: clamp(28px, 4vw, 56px); grid-template-columns: clamp(184px, 18%, 220px) minmax(0, 1fr); }
-.pg-main .settings-sidebar { padding: 0; gap: 2px; background: none !important; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; gap: 4px; }
-.pg-main .settings-sidebar a { height: 44px; padding: 0 14px; border-radius: 12px; font: 500 15px var(--sans); color: var(--ink-soft); background: transparent !important; height: 48px; padding: 0 16px; }
-.pg-main .settings-sidebar a:hover { background: color-mix(in srgb, var(--ink) 6%, transparent) !important; color: var(--ink); }
-.pg-main .settings-sidebar a.active { color: var(--ink) !important; font-weight: 600; background: color-mix(in srgb, var(--brand-vivid) 16%, transparent) !important; box-shadow: none; }
+/* menu das Configurações: cartão com a seção atual marcada (Acolhida 2) */
+.pg-main .settings-sidebar { align-self: start; padding: 8px; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--sh-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pg-main .settings-sidebar a { height: 46px; padding: 0 14px; border-radius: 12px; font: 550 15px var(--font); color: var(--ink-soft); background: transparent; }
+.pg-main .settings-sidebar a:hover { background: var(--surface-2); color: var(--ink); }
+.pg-main .settings-sidebar a.active { color: var(--brand-ink); font-weight: 650; background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); }
 .pg-main .settings-content > h3:first-child { margin: 0 0 6px !important; font: 600 24px/1.15 var(--display); letter-spacing: -.03em; margin: 0 0 10px !important; }
 .pg-main .settings-content > p { max-width: 60ch; margin-bottom: 24px !important; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); margin-bottom: 36px !important; line-height: 1.65; }
 .pg-main .tools-tabs { gap: 8px; margin: 20px 0 20px; gap: 12px; margin: 28px 0 32px; }
@@ -271,6 +272,7 @@
   .pg-main .settings-sidebar { position: static; display: flex; padding: 4px; gap: 4px; border: 1px solid var(--glass-border); border-radius: 99px; overflow-x: auto; scrollbar-width: none; }
   .pg-main .settings-sidebar::-webkit-scrollbar { display: none; }
   .pg-main .settings-sidebar a { flex: 1 0 auto; justify-content: center; height: 40px; padding: 0 12px; border-radius: 99px; font-size: 14px; }
+  .pg-main .settings-sidebar a.active { box-shadow: none; }   /* no celular as seções viram pílulas: sem a barra lateral do computador */
   .pf-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .pf-side { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
   .pf-main { max-width: none; }

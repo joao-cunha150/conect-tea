@@ -57,14 +57,12 @@ function renderTopNav(user, activePage) {
         <details class="sb-group" data-grupo="aprender">
           <summary>Aprender${ICONS.chevronDown}</summary>
           <a href="conhecimento.html" class="sb-link ${cls('conhecimento')}" data-tip="Central de Conhecimento">${ICONS.lightbulb}<span>Central de Conhecimento</span></a>
-          <a href="situacoes.html" class="sb-link ${cls('situacoes')}" data-tip="Situações do cotidiano">${ICONS.puzzlePiece || ICONS.compass}<span>Situações do cotidiano</span></a>
           <a href="familias-educadores.html" class="sb-link ${cls('familias-educadores')}" data-tip="Famílias e Educadores">${ICONS.users}<span>Famílias e Educadores</span></a>
           <a href="mundo-tea.html" class="sb-link ${cls('mundo-tea')}" data-tip="Mundo TEA">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
         </details>
         <details class="sb-group" data-grupo="dia">
           <summary>Dia a dia${ICONS.chevronDown}</summary>
           <a href="minha-rotina.html" class="sb-link ${cls('minha-rotina')}" data-tip="Minha Rotina">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
-          <a href="comunicador.html" class="sb-link ${cls('comunicador')}" data-tip="Comunicador visual">${ICONS.volumeUp || ICONS.messageSquare}<span>Comunicador visual</span></a>
           <a href="ferramentas.html" class="sb-link ${isTools ? 'active' : ''}" data-tip="Ferramentas">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
           <a href="meu-plano.html" class="sb-link ${cls('meu-plano')}" data-tip="Meu plano">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
         </details>
@@ -98,10 +96,12 @@ function renderTopNav(user, activePage) {
         <button class="tb-search" id="btn-global-search" type="button" aria-label="Pesquisar em todo o Conect TEA">${ICONS.search}<span>Pesquisar no Conect TEA…</span></button>
         <div class="tb-actions">
           <span class="tb-comfort" id="tb-comfort"></span>
+          <div class="tb-tools">
           <button class="theme-btn" id="tb-theme" type="button" aria-label="Alternar tema claro e escuro"><span id="theme-icon"></span></button>
           <button class="icon-btn notification-nav-btn" id="btn-notifications" aria-label="Notificações">${ICONS.bell || ICONS.lightbulb}<span class="notification-dot" id="notification-dot"></span></button>
           <a class="icon-btn tb-help" id="btn-help" href="ajuda.html" aria-label="Central de ajuda" title="Central de ajuda">${ICONS.helpCircle || ICONS.lightbulb}</a>
           <button class="icon-btn tb-crisis" id="btn-crisis" aria-label="Modo crise">${ICONS.lifebuoy}</button>
+          </div>
           <div class="topnav-profile">
             <button class="topnav-avatar-btn" id="btn-profile-menu">
               <div class="topnav-avatar">${avatarInnerHtml(user)}</div>${ICONS.chevronDown}
@@ -135,12 +135,10 @@ function renderTopNav(user, activePage) {
         <div class="mb-grid">
           <p class="mb-sec">Aprender</p>
           <a href="conhecimento.html" class="${cls('conhecimento')}">${ICONS.lightbulb}<span>Conhecimento</span></a>
-          <a href="situacoes.html" class="${cls('situacoes')}">${ICONS.puzzlePiece || ICONS.compass}<span>Situações</span></a>
           <a href="familias-educadores.html" class="${cls('familias-educadores')}">${ICONS.users}<span>Famílias e Educadores</span></a>
           <a href="mundo-tea.html" class="${cls('mundo-tea')}">${ICONS.globe || ICONS.star}<span>Mundo TEA</span></a>
           <p class="mb-sec">Dia a dia</p>
           <a href="minha-rotina.html" class="${cls('minha-rotina')}">${ICONS.calendarClock || ICONS.clock}<span>Minha Rotina</span></a>
-          <a href="comunicador.html" class="${cls('comunicador')}">${ICONS.volumeUp || ICONS.messageSquare}<span>Comunicador</span></a>
           <a href="ferramentas.html" class="${isTools ? 'active' : ''}">${ICONS.timer || ICONS.wind}<span>Ferramentas</span></a>
           <a href="meu-plano.html" class="${cls('meu-plano')}">${ICONS.target || ICONS.checkCircle}<span>Meu plano</span></a>
           <p class="mb-sec">Meu espaço</p>
@@ -157,9 +155,42 @@ function renderTopNav(user, activePage) {
       </div>
     </div>`;
 
+  // ----- Acolhida 2: cada item do menu leva a cor do seu módulo (css/ui.css, [data-mod]) -----
+  const MOD_DO_LINK = { 'painel.html': 'inicio', 'explorar.html': 'saber', 'chat.html': 'comunica', 'biblioteca.html': 'saber',
+    'conhecimento.html': 'saber', 'familias-educadores.html': 'cotidiano', 'mundo-tea.html': 'brincar',
+    'minha-rotina.html': 'rotina', 'ferramentas.html': 'rotina', 'meu-plano.html': 'rotina', 'evolucao.html': 'rotina' };
+  el.querySelectorAll('.sb-link').forEach((a) => {
+    a.dataset.mod = MOD_DO_LINK[a.getAttribute('href')] || 'neutro';
+    const svg = a.querySelector(':scope > svg');
+    if (svg) { const i = document.createElement('i'); i.className = 'sb-ic'; i.setAttribute('aria-hidden', 'true'); svg.replaceWith(i); i.appendChild(svg); }
+  });
+  // Contexto no topo ("Aprender › Central de Conhecimento"): só visual; o título da página continua sendo o h1.
+  const ativo = el.querySelector('.sb-link.active');
+  if (ativo) {
+    const grupo = ativo.closest('details.sb-group');
+    const secao = grupo ? (grupo.querySelector('summary').textContent || '').trim() : 'Conect TEA';
+    const ctx = document.createElement('div'); ctx.className = 'tb-ctx'; ctx.setAttribute('aria-hidden', 'true'); ctx.dataset.mod = ativo.dataset.mod;
+    ctx.innerHTML = `<i class="tb-ctx-ic">${ativo.querySelector('svg') ? ativo.querySelector('svg').outerHTML : ''}</i><span><small>${escapeHtml(secao)}</small><b>${escapeHtml(ativo.querySelector('span').textContent)}</b></span>`;
+    el.querySelector('.tb-inner').insertBefore(ctx, el.querySelector('.tb-search'));
+  }
+  // Cabeçalho de página padrão: ícone do módulo ao lado do título (as páginas montam o cabeçalho depois, por isso o observador).
+  const iconeDaPagina = ativo && ativo.querySelector('svg') ? ativo.querySelector('svg').outerHTML : '';
+  const decorarCabecalhos = () => {
+    document.querySelectorAll('.pg-hero:not([data-ph]), .bb-hero:not([data-ph]), .ct-head:not([data-ph])').forEach((h) => {
+      h.dataset.ph = '1';
+      const alvo = h.querySelector('.pg-copy, .bb-hero-copy') || h.firstElementChild;
+      if (!iconeDaPagina || !alvo) return;
+      const ic = document.createElement('span'); ic.className = 'ph-ic'; ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = iconeDaPagina;
+      alvo.prepend(ic); h.classList.add('has-ph-ic');
+    });
+  };
+  decorarCabecalhos();
+  const mainEl = document.querySelector('main');
+  if (mainEl && 'MutationObserver' in window) new MutationObserver(decorarCabecalhos).observe(mainEl, { childList: true, subtree: true });
+
   // ----- identidade visual: cor e ilustração do módulo da página (css/identidade.css, body[data-modulo]) -----
-  const MODULOS = { biblioteca: 'saber', conhecimento: 'saber', artigo: 'saber', explorar: 'saber', situacoes: 'cotidiano', 'familias-educadores': 'cotidiano',
-    comunicador: 'comunica', chat: 'comunica', 'mundo-tea': 'brincar', simulador: 'brincar', 'minha-rotina': 'rotina', 'meu-plano': 'rotina', evolucao: 'rotina' };
+  const MODULOS = { biblioteca: 'saber', conhecimento: 'saber', artigo: 'saber', explorar: 'saber', 'familias-educadores': 'cotidiano',
+    chat: 'comunica', 'mundo-tea': 'brincar', simulador: 'brincar', 'minha-rotina': 'rotina', 'meu-plano': 'rotina', evolucao: 'rotina' };
   if (!document.body.dataset.modulo) { const m = isTools ? 'rotina' : MODULOS[current]; if (m) document.body.dataset.modulo = m; }
   const marcarRolagem = () => document.body.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', marcarRolagem, { passive: true }); marcarRolagem();
@@ -254,12 +285,12 @@ function renderTopNav(user, activePage) {
         const pages = [
           ['Meu plano','Defina objetivos e acompanhe seu progresso','meu-plano.html',ICONS.checkCircle],
           ['Simulador de situações sociais','Pratique conversas do dia a dia, sem certo ou errado','simulador.html',ICONS.users],
-          ['Mundo TEA','Desafios do cotidiano, histórias interativas, personagens e conquistas','mundo-tea.html',ICONS.globe || ICONS.star],
+          ['Mundo TEA','Histórias interativas com personagens e situações do dia a dia','mundo-tea.html',ICONS.globe || ICONS.star],
           ['Minha Rotina','Rotina visual: atividades do dia em cartões, com horário, ícone e progresso','minha-rotina.html',ICONS.calendarClock || ICONS.clock],
           ['Central de Conhecimento','15 temas sobre autismo em linguagem simples, com fontes confiáveis','conhecimento.html',ICONS.lightbulb],
-          ['Situações do cotidiano','Como agir com respeito: sobrecarga, escola, festas, consultas e mais','situacoes.html',ICONS.puzzlePiece || ICONS.compass],
+          ['Como agir no dia a dia','Guias da Central de Conhecimento: sobrecarga, escola, festas, consultas e mais','conhecimento.html?grupo=guias',ICONS.puzzlePiece || ICONS.compass],
           ['Famílias e Educadores','Orientações para apoiar sem tirar a autonomia, inclusão na escola e perguntas frequentes','familias-educadores.html',ICONS.users],
-          ['Comunicador visual','Monte mensagens com cartões, ouça em voz alta e crie seus cartões','comunicador.html',ICONS.volumeUp || ICONS.messageSquare],
+          ['Cartões de comunicação','Frases prontas para mostrar ou ouvir quando falar é difícil','configuracoes-ferramentas.html?modo=comunicacao',ICONS.messageSquare || ICONS.messageCircle],
           ['Central de ferramentas','Respiração, foco, checklist, agenda e simulador','ferramentas.html',ICONS.timer || ICONS.wind],
           ['Explorar','Descubra conteúdos, ferramentas e jornadas','explorar.html',ICONS.compass || ICONS.search],
           ['Respiração guiada','Ferramenta de regulação','configuracoes-ferramentas.html?modo=respiracao',ICONS.wind],
@@ -271,11 +302,11 @@ function renderTopNav(user, activePage) {
           ['Agora e depois','Uma etapa de cada vez, na sua ordem','configuracoes-ferramentas.html?modo=agora',ICONS.clock],
           ['Modo foco','Disco de tempo para se concentrar','configuracoes-ferramentas.html?modo=foco',ICONS.timer],
         ].filter(x => foldQ(x[0]+' '+x[1]).includes(foldQ(q)));
-        // temas da Central de Conhecimento e Situações do cotidiano (arquivos carregados só quando a busca é usada)
+        // temas e guias "Como agir" da Central de Conhecimento (arquivos carregados só quando a busca é usada)
         await carregarConteudosBusca();
         const conteudos = [
           ...(window.ConectConhecimento ? ConectConhecimento.buscar(q).slice(0, 4).map((t) => [t.titulo, t.resumo, 'conhecimento.html#tema/' + t.id, ICONS.lightbulb, 'tema']) : []),
-          ...(window.ConectSituacoes ? ConectSituacoes.buscar(q).slice(0, 4).map((s) => [s.titulo, s.resumo, 'situacoes.html#' + s.id, ICONS.puzzlePiece || ICONS.compass, 'situação']) : []),
+          ...(window.ConectSituacoes ? ConectSituacoes.buscar(q).slice(0, 4).map((s) => [s.titulo, s.resumo, 'conhecimento.html#guia/' + s.id, ICONS.puzzlePiece || ICONS.compass, 'como agir']) : []),
         ];
         const conteudoHtml = conteudos.map(t => `<a class="global-result" href="${t[2]}"><span class="result-icon">${t[3]}</span><span><strong>${escapeHtml(t[0])}</strong><small>${escapeHtml(t[1])}</small></span><span class="result-kind">${t[4]}</span></a>`).join('');
         const resourceHtml = (data.resources || []).slice(0,8).map(r => `<a class="global-result" href="artigo.html?id=${r.id}"><span class="result-icon">${ICONS.bookOpen}</span><span><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.summary || 'Recurso da Biblioteca')}</small></span><span class="result-kind">${escapeHtml(r.type || 'recurso')}</span></a>`).join('');

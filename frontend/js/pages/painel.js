@@ -194,10 +194,9 @@
   function atalhosModulos() {
     const A = [
       ['minha-rotina.html', 'rotina', 'calendarClock', 'Minha Rotina', 'Seu dia em etapas visuais'],
-      ['comunicador.html', 'comunica', 'volumeUp', 'Comunicador', 'Monte e fale sua mensagem'],
       ['conhecimento.html', 'saber', 'lightbulb', 'Central de Conhecimento', '15 temas explicados'],
-      ['situacoes.html', 'cotidiano', 'compass', 'Situações do cotidiano', 'Como agir com respeito'],
-      ['mundo-tea.html', 'brincar', 'star', 'Mundo TEA', 'Desafios e histórias'],
+      ['familias-educadores.html', 'cotidiano', 'users', 'Famílias e Educadores', 'Apoiar com respeito'],
+      ['mundo-tea.html', 'brincar', 'star', 'Mundo TEA', 'Histórias interativas'],
       ['ferramentas.html', 'rotina', 'wind', 'Ferramentas', 'Respirar, focar, acalmar'],
     ];
     return `<section class="pn-mods" aria-labelledby="dash-mods-h">

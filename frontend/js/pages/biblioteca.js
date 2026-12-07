@@ -237,11 +237,27 @@
     return tokens;
   }
 
-  // ---------- capa editorial (Fase 3): cor do tema + padrão do formato + ícone + tema + fonte ----------
-  // Substitui a peça 3D: todas as capas seguem o mesmo sistema; vídeos do YouTube continuam com a miniatura real.
+  // ---------- imagem do cartão ----------
+  // Ordem: 1) capa oficial cadastrada pelo administrador (resources.cover_url, só https);
+  //        2) miniatura oficial do vídeo do YouTube (i.ytimg.com, derivada do link);
+  //        3) ilustração do ASSUNTO: ícone do tema do material na cor do tema, com o ícone do formato.
+  // Nenhuma capa é inventada: sem imagem oficial, o cartão mostra a ilustração (e não uma foto qualquer).
+  // A ilustração fica SEMPRE por baixo: se a imagem não carregar (sem internet, vídeo removido), ela aparece no lugar.
+  const ICONE_TEMA = { entendendo: 'puzzlePiece', comunicacao: 'messageCircle', sensorial: 'volume', rotina: 'calendarClock', direitos: 'shield',
+    educacao: 'pencil', 'vida-adulta': 'compass', 'bem-estar': 'heart', familia: 'home', diagnostico: 'listChecks', vozes: 'mic',
+    trabalho: 'trendingUp', tecnologia: 'smartphone', mitos: 'helpCircle', relacoes: 'users' };
+  const iconeTema = (r) => ICONS[ICONE_TEMA[r.category_slug]] || ICONS.bookOpen;
+  // https de fora, ou arquivo guardado no próprio projeto (assets/…), que funciona também sem internet
+  const capaOficial = (r) => (/^(https:\/\/[^\s"'<>]+|assets\/[\w./-]+\.(jpe?g|png|webp|avif))$/i.test(r.cover_url || '') && !String(r.cover_url).includes('..') ? r.cover_url : '');
+  // As capas guardadas no site (migração 015) trazem o FORMATO no nome: -d documento (capa/1ª página), -q arte quadrada
+  // (podcast), -f foto. Assim o cartão já sabe como enquadrar a imagem antes de ela carregar (sem "pulo" na tela).
+  const FORMA_CAPA = { d: 'bb-thumb--doc', q: 'bb-thumb--arte', f: 'bb-thumb--foto' };
+  const classeCapa = (url) => { const m = /-([dqf])\.webp$/.exec(url || ''); return m ? FORMA_CAPA[m[1]] : ''; };
+  // proporção reservada antes de a imagem chegar (documento em pé, arte quadrada, foto/vídeo deitado)
+  const dimCapa = (url) => ({ 'bb-thumb--doc': 'width="400" height="566"', 'bb-thumb--arte': 'width="400" height="400"' }[classeCapa(url)] || 'width="480" height="360"');
   function capaHtml(r, meta, src) {
     return `<div class="bb-capa" data-padrao="${esc(r.type)}" aria-hidden="true">
-      <span class="bb-capa-ic">${meta.icon()}</span>
+      <span class="bb-capa-ilu"><span class="bb-capa-tema-ic">${iconeTema(r)}</span><span class="bb-capa-ic">${meta.icon()}</span></span>
       <span class="bb-capa-tema">${esc(r.category_name || 'Biblioteca')}</span>
       ${src ? `<span class="bb-capa-src">${esc(src)}</span>` : ''}
     </div>`;
@@ -268,12 +284,13 @@
     const ctaHtml = cta.external
       ? `<a class="bb-cta bb-cta-ext" href="${esc(cta.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(meta.cta)}: ${titleRaw} (abre a fonte em nova aba)">${meta.cta}${ICONS.externalLink}</a>`
       : `<span class="bb-cta" aria-hidden="true">${meta.cta}${ICONS.arrowRight}</span>`;
-    const thumb = window.ConectFormatos ? ConectFormatos.miniatura(r) : '';
+    const capa = capaOficial(r), thumb = capa || (window.ConectFormatos ? ConectFormatos.miniatura(r) : '');
     const fmt = fmtOf(r), fmtLabel = fmt && FORMATS[fmt] && !['artigo', 'video', 'podcast', 'cartilha'].includes(fmt) ? FORMATS[fmt] : meta.label;
     return `
     <article class="bb-card" data-resource-id="${r.id}" data-type="${esc(r.type)}" data-format="${esc(fmt)}" style="--c:${color};--tc:${meta.color}">
-      <div class="bb-cover${thumb ? ' has-thumb' : ''}">
-        ${thumb ? `<img class="bb-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">` : capaHtml(r, meta, src)}
+      <div class="bb-cover${thumb ? ' has-thumb' : ''}${/bb-thumb--(doc|arte)/.test(classeCapa(capa)) ? ' has-doc' : ''}">
+        ${capaHtml(r, meta, src)}
+        ${thumb ? `<img class="bb-thumb${capa ? ' bb-thumb--capa ' + classeCapa(capa) : ''}" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${dimCapa(capa)}>` : ''}
         <div class="bb-cover-top">
           <span class="bb-fmt">${meta.icon()}<span>${esc(fmtLabel)}</span></span>
           ${isRecent(r) ? '<span class="bb-new">Novo</span>' : ''}
@@ -543,8 +560,11 @@
   $('age-filter').addEventListener('change', (e) => { age = e.target.value; refresh(); });
   $('stage-filter').addEventListener('change', (e) => { stage = e.target.value; refresh(); });
   $('free-filter').addEventListener('change', (e) => { freeOnly = e.target.checked; refresh(); });
-  // miniatura que não carregou (vídeo removido, sem internet): some e fica o fundo colorido da capa
-  $('resource-grid').addEventListener('error', (e) => { if (e.target.classList && e.target.classList.contains('bb-thumb')) e.target.remove(); }, true);
+  // imagem que não carregou (vídeo removido, sem internet): some e fica a ilustração do tema por baixo
+  const semImagem = (t) => { const c = t.closest('.bb-cover'); t.remove(); if (c) c.classList.remove('has-thumb'); };
+  $('resource-grid').addEventListener('error', (e) => { const t = e.target; if (t.classList && t.classList.contains('bb-thumb')) semImagem(t); }, true);
+  // vídeo removido do YouTube: em vez de erro, vem uma imagem cinza de 120×90 — também conta como "sem imagem"
+  $('resource-grid').addEventListener('load', (e) => { const t = e.target; if (t.classList && t.classList.contains('bb-thumb') && !t.classList.contains('bb-thumb--capa') && t.naturalWidth > 0 && t.naturalWidth <= 120) semImagem(t); }, true);
   $('format-filter').addEventListener('change', (e) => { format = e.target.value; refresh(); });
   $('origin-filter').addEventListener('change', (e) => { origin = e.target.value; refresh(); });
   $('lang-filter').addEventListener('change', (e) => { lang = e.target.value; refresh(); });

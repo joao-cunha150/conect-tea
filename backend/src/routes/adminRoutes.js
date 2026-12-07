@@ -12,6 +12,7 @@ router.get('/users', adminController.listUsers);
 router.put('/users/:id/role', adminController.updateUserRole);
 router.delete('/users/:id', adminController.deleteUser);
 router.get('/categories', categoryController.listAdmin);
+router.get('/categories/:id/resources', categoryController.resources);
 router.get('/feedback', meController.adminFeedback);
 router.put('/feedback/:id/status', meController.adminFeedbackStatus);
 // Avaliações das respostas da Conect IA: só contagens, sem texto das conversas e sem quem avaliou.

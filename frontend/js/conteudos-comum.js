@@ -66,7 +66,7 @@
     const K = window.ConectConhecimento, S = window.ConectSituacoes;
     const links = [];
     for (const id of rel.conhecimento || []) { const t = K && K.tema(id); if (t) links.push({ href: `conhecimento.html#tema/${id}`, rotulo: 'Central de Conhecimento', nome: t.titulo }); }
-    for (const id of rel.situacoes || []) { const s = S && S.situacao(id); if (s) links.push({ href: `situacoes.html#${id}`, rotulo: 'Situação do cotidiano', nome: s.titulo }); }
+    for (const id of rel.situacoes || []) { const s = S && S.situacao(id); if (s) links.push({ href: `conhecimento.html#guia/${id}`, rotulo: 'Como agir no dia a dia', nome: s.titulo }); }
     const F = K ? K.FERRAMENTAS : {};
     for (const id of rel.ferramentas || []) { const f = F[id]; if (f) links.push({ href: f.href, rotulo: 'Ferramenta do Conect TEA', nome: f.nome }); }
     if (!links.length) return '';
